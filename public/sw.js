@@ -1,15 +1,33 @@
-const STATIC_CACHE = "cashier-static-v1";
-const PAGES_CACHE = "cashier-pages-v1";
+const STATIC_CACHE = "cashier-static-v2";
+const PAGES_CACHE = "cashier-pages-v2";
 
 const PRECACHE_URLS = [
+  "/",
+  "/sell",
+  "/menu",
+  "/invoices",
+  "/purchases",
+  "/more",
+  "/offline-invoice",
   "/manifest.webmanifest",
   "/logo.png",
-  "/offline-invoice",
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE).then((cache) => cache.addAll(PRECACHE_URLS).catch(() => {})),
+    caches.open(STATIC_CACHE).then((cache) =>
+      Promise.all(
+        PRECACHE_URLS.map((url) =>
+          fetch(url, { credentials: "same-origin" })
+            .then((res) => {
+              if (res.ok && !res.redirected) {
+                return cache.put(url, res);
+              }
+            })
+            .catch(() => {}),
+        ),
+      ),
+    ),
   );
   self.skipWaiting();
 });
@@ -42,7 +60,7 @@ self.addEventListener("fetch", (event) => {
     url.pathname === "/manifest.webmanifest"
   ) {
     event.respondWith(
-      caches.match(req).then((cached) => {
+      caches.match(req, { ignoreSearch: true }).then((cached) => {
         if (cached) return cached;
         return fetch(req).then((res) => {
           if (res.ok) {
@@ -56,24 +74,23 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Pages & RSC navigations: network-first, fallback to cache
+  // Pages & RSC navigations: network-first, fallback to cache (ignoring ?_rsc=... query params)
   event.respondWith(
     fetch(req)
       .then((res) => {
-        if (res.ok && res.type === "basic") {
+        if (res.ok && res.type === "basic" && !res.redirected) {
           const copy = res.clone();
-          caches.open(PAGES_CACHE).then((c) => c.put(req, copy));
+          caches.open(PAGES_CACHE).then((c) => c.put(url.pathname, copy));
         }
         return res;
       })
       .catch(async () => {
-        const cached = await caches.match(req);
-        if (cached) return cached;
-        // Strip query params (e.g. /offline-invoice?uuid=...) to match cached shell
-        const withoutQuery = await caches.match(url.pathname);
-        if (withoutQuery) return withoutQuery;
+        const cachedExact = await caches.match(req, { ignoreSearch: true });
+        if (cachedExact) return cachedExact;
+        const cachedPath = await caches.match(url.pathname, { ignoreSearch: true });
+        if (cachedPath) return cachedPath;
         if (req.mode === "navigate") {
-          const home = await caches.match("/");
+          const home = await caches.match("/", { ignoreSearch: true });
           if (home) return home;
         }
         return new Response("غير متصل بالإنترنت", {
