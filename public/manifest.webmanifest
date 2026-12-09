@@ -1,0 +1,26 @@
+{
+  "name": "Cashier · دفتر الحسابات",
+  "short_name": "Cashier",
+  "description": "نظام كاشير ودفتر حسابات شامل يعمل مع وبدون إنترنت",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "theme_color": "#4d56a7",
+  "background_color": "#f5f6fb",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

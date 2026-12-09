@@ -1,0 +1,66 @@
+import { db } from "@/lib/db";
+import { requirePermission } from "@/lib/auth";
+import { formatMoney } from "@/lib/money";
+import { fmtDateTime, todayYmd } from "@/lib/time";
+import AppShell from "@/components/AppShell";
+import ConfirmButton from "@/app/menu/ConfirmButton";
+import PurchaseForm from "./PurchaseForm";
+import ExpenseForm from "./ExpenseForm";
+import { deleteExpense } from "./actions";
+
+const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني" } as const;
+
+export default async function PurchasesPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
+  const user = await requirePermission("purchases:manage");
+  const { e } = await searchParams;
+  const today = todayYmd();
+  const [suppliers, tracked, purchases, expenses] = await Promise.all([
+    db.supplier.findMany({ where: { branchId: user.branchId }, orderBy: { name: "asc" } }),
+    db.product.findMany({ where: { branchId: user.branchId, deleted: false, tracksStock: true }, orderBy: { name: "asc" } }),
+    db.purchase.findMany({ where: { branchId: user.branchId }, orderBy: { purchasedAt: "desc" }, take: 30, include: { items: true, supplier: true } }),
+    db.expense.findMany({ where: { branchId: user.branchId }, orderBy: { spentAt: "desc" }, take: 30 }),
+  ]);
+  return (
+    <AppShell user={user} title="المشتريات والمصروفات">
+      {e && <p role="alert" className="rounded-xl bg-[#fdeaea] p-3 text-sm font-bold text-[#d64545]">{e}</p>}
+
+      <PurchaseForm suppliers={suppliers.map((s) => s.name)} products={tracked.map((p) => ({ id: p.id, name: p.name }))} today={today} />
+
+      <ExpenseForm today={today} />
+
+      <h2 className="font-extrabold text-[#1b1f3b]">المخزون</h2>
+      {tracked.length === 0 && <p className="ck-card text-sm text-[#646b8c]">لا توجد أصناف بتتبّع مخزون. فعّله من «الأصناف» عند الصنف، ثم اربط به المشتريات.</p>}
+      {tracked.map((p) => (
+        <div key={p.id} className="ck-card flex items-center justify-between">
+          <b className="text-sm">{p.name}</b>
+          <span className={`ck-num text-sm ${Number(p.stockQty) <= 0 ? "font-bold text-[#d64545]" : ""}`}>{Number(p.stockQty)} · تكلفة {formatMoney(p.costCents)}</span>
+        </div>
+      ))}
+
+      <h2 className="font-extrabold text-[#1b1f3b]">آخر المشتريات</h2>
+      {purchases.length === 0 && <p className="text-sm text-[#646b8c]">لا مشتريات بعد</p>}
+      {purchases.map((p) => (
+        <div key={p.id} className="ck-card flex flex-col gap-1">
+          <div className="flex items-center justify-between"><b className="text-sm">{p.supplier?.name ?? "بدون مورد"}</b><b className="ck-num text-sm text-[#4d56a7]">{formatMoney(p.totalCents)}</b></div>
+          <div className="text-xs text-[#646b8c]"><span dir="ltr">{fmtDateTime(p.purchasedAt)}</span> · {METHOD[p.method]}</div>
+          <div className="text-xs">{p.items.map((i) => `${i.name} × ${Number(i.qty)}`).join("، ")}</div>
+        </div>
+      ))}
+
+      <h2 className="font-extrabold text-[#1b1f3b]">آخر المصروفات</h2>
+      {expenses.length === 0 && <p className="text-sm text-[#646b8c]">لا مصروفات بعد</p>}
+      {expenses.map((x) => (
+        <div key={x.id} className="ck-card flex items-center justify-between gap-2">
+          <div><b className="text-sm">{x.title}</b><div className="text-xs text-[#646b8c]"><span dir="ltr">{fmtDateTime(x.spentAt)}</span></div></div>
+          <div className="flex items-center gap-2">
+            <b className="ck-num text-sm">{formatMoney(x.amountCents)}</b>
+            <form action={deleteExpense}>
+              <input type="hidden" name="id" value={x.id} />
+              <ConfirmButton message={`حذف المصروف «${x.title}»؟ سيُسجَّل الحذف في سجل العمليات.`} className="min-h-9 rounded-xl border border-[#f5c6cf] bg-[#fde8ec] px-3 text-xs font-bold text-[#c0334d]">حذف</ConfirmButton>
+            </form>
+          </div>
+        </div>
+      ))}
+    </AppShell>
+  );
+}

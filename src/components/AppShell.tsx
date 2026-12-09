@@ -1,0 +1,135 @@
+import Image from "next/image";
+import Link from "next/link";
+import { userCan } from "@/lib/permissions";
+import { getBusinessConfig } from "@/lib/business";
+import type { SessionUser } from "@/lib/session";
+import { logout } from "@/app/login/actions";
+import BottomNav, { type NavItem } from "./BottomNav";
+import OfflineProvider from "./OfflineProvider";
+
+export default function AppShell({
+  user,
+  title,
+  hero,
+  children,
+}: {
+  user: SessionUser;
+  title?: string;
+  hero?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  // Platform owner (SUPER_ADMIN) only sees the subscriber management workspace — no cashier nav or screens.
+  if (user.role === "SUPER_ADMIN") {
+    return (
+      <div className="flex min-h-dvh flex-col print:block" style={{ paddingBlockEnd: "32px" }}>
+        <header
+          className="ck-header print:hidden"
+          style={{ paddingBlock: "14px 18px", borderEndStartRadius: "18px", borderEndEndRadius: "18px" }}
+        >
+          <div className="ck-container">
+            <div className="ck-header__top">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-white p-1 shadow-sm">
+                  <Image src="/logo.png" alt="Cashier" width={32} height={32} className="size-8 object-contain" />
+                </div>
+                <div className="ck-header__shop">
+                  <h1 className="ck-header__title truncate" style={{ fontSize: "1.2rem" }}>
+                    {title ?? "إدارة المشتركين"}
+                  </h1>
+                  <p className="ck-header__subtitle truncate">لوحة المدير العام · {user.name}</p>
+                </div>
+              </div>
+              <form action={logout}>
+                <button
+                  type="submit"
+                  className="shrink-0 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-white/25"
+                >
+                  تسجيل الخروج
+                </button>
+              </form>
+            </div>
+          </div>
+        </header>
+
+        <main className="ck-container flex flex-1 flex-col gap-4 pt-4 print:max-w-none print:p-0">
+          {children}
+        </main>
+      </div>
+    );
+  }
+
+  const biz = getBusinessConfig(user.businessType);
+  const canMenu = userCan(user, "menu:manage") || userCan(user, "menu:edit");
+  const canInvoices = userCan(user, "invoices:read_all");
+
+  // RTL order: rightItems appear on the right, fab in center, leftItems on the left.
+  // For RESTAURANT mode, the first tab is "الطاولات" (/) instead of "الرئيسية".
+  const rightItems: NavItem[] = [
+    biz.hasTables
+      ? { href: "/", label: "الطاولات", icon: "tables", match: ["/", "/tables"] }
+      : { href: "/", label: "الرئيسية", icon: "home", match: ["/"] },
+    ...(canMenu ? [{ href: "/menu", label: biz.itemsLabel, icon: "items" as const, match: ["/menu"] }] : []),
+  ];
+
+  const leftItems: NavItem[] = [
+    ...(canInvoices ? [{ href: "/invoices", label: "الفواتير", icon: "invoices" as const, match: ["/invoices"] }] : []),
+    { href: "/more", label: "المزيد", icon: "more", match: ["/more", "/purchases", "/reports", "/tables"] },
+  ];
+
+  const warmRoutes = [
+    "/",
+    ...(biz.hasTables ? [] : ["/sell"]),
+    ...(canMenu ? ["/menu"] : []),
+    ...(canInvoices ? ["/invoices"] : []),
+    ...(userCan(user, "purchases:manage") ? ["/purchases"] : []),
+    "/more",
+    "/offline-invoice",
+  ];
+
+  return (
+    <div className="flex min-h-dvh flex-col print:block">
+      <header
+        className="ck-header print:hidden"
+        style={hero ? undefined : { paddingBlock: "14px 18px", borderEndStartRadius: "18px", borderEndEndRadius: "18px" }}
+      >
+        <div className="ck-container">
+          <div className="ck-header__top">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Link href="/more" aria-label="القائمة والمزيد" className="ck-header__icon-btn shrink-0">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+              </Link>
+              <Link href="/" className="grid size-10 shrink-0 place-items-center rounded-xl bg-white p-1 shadow-sm">
+                <Image src="/logo.png" alt="Cashier" width={32} height={32} className="size-8 object-contain" />
+              </Link>
+              <div className="ck-header__shop">
+                <h1 className="ck-header__title truncate" style={hero ? undefined : { fontSize: "1.2rem" }}>
+                  {title ?? user.branchName}
+                </h1>
+                <p className="ck-header__subtitle truncate">
+                  {title ? `${user.branchName} · ${biz.shortLabel}` : biz.shortLabel}
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/more"
+              className="shrink-0 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/20"
+            >
+              {user.name}
+            </Link>
+          </div>
+          {hero}
+        </div>
+      </header>
+
+      <OfflineProvider warmRoutes={warmRoutes} />
+
+      <main className={`ck-container flex flex-1 flex-col gap-4 ${hero ? "" : "pt-4"} print:max-w-none print:p-0`}>
+        {children}
+      </main>
+
+      <BottomNav rightItems={rightItems} leftItems={leftItems} fab={biz.hasTables ? undefined : { href: "/sell", label: "بيع" }} />
+    </div>
+  );
+}

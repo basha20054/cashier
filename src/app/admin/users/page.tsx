@@ -1,0 +1,128 @@
+import { db } from "@/lib/db";
+import { requirePermission } from "@/lib/auth";
+import { BUSINESS_OPTIONS, getBusinessConfig } from "@/lib/business";
+import AppShell from "@/components/AppShell";
+import UserForm from "./UserForm";
+import { resetSubscriberPassword, setUserActive, updateSubscriber } from "./actions";
+
+const field = "min-h-10 rounded-xl border border-[#e3e6f2] bg-white px-3 text-xs";
+
+export default async function UsersPage() {
+  const admin = await requirePermission("users:manage");
+  const subscribers = await db.user.findMany({
+    where: { role: { not: "SUPER_ADMIN" } },
+    include: { branch: { select: { name: true, businessType: true } } },
+    orderBy: { createdAt: "desc" },
+  });
+
+  const activeCount = subscribers.filter((u) => u.active).length;
+
+  return (
+    <AppShell user={admin} title="إدارة المشتركين">
+      <div className="grid grid-cols-3 gap-2">
+        <div className="ck-card text-center">
+          <div className="text-[11px] font-bold text-[#646b8c]">المشتركون</div>
+          <b className="ck-num text-xl text-[#4d56a7]">{subscribers.length}</b>
+        </div>
+        <div className="ck-card text-center">
+          <div className="text-[11px] font-bold text-[#646b8c]">الفعّالون</div>
+          <b className="ck-num text-xl text-[#1c8a5f]">{activeCount}</b>
+        </div>
+        <div className="ck-card text-center">
+          <div className="text-[11px] font-bold text-[#646b8c]">الموقوفون</div>
+          <b className="ck-num text-xl text-[#d64545]">{subscribers.length - activeCount}</b>
+        </div>
+      </div>
+
+      <UserForm />
+
+      <div className="ck-section-head">
+        <h2 className="ck-section-title">المستخدمون المسجلون</h2>
+        <span className="text-xs text-[#646b8c]">{subscribers.length} حساب</span>
+      </div>
+
+      {subscribers.length === 0 ? (
+        <div className="ck-card text-sm text-[#646b8c]">
+          لا يوجد مشتركون بعد. استخدم النموذج بالأعلى لإضافة أول مستخدم وتحديد خدمته.
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3">
+          {subscribers.map((u) => {
+            const biz = getBusinessConfig(u.branch.businessType);
+            return (
+              <div key={u.id} className="ck-card flex flex-col gap-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <b className="text-sm text-[#1b1f3b]">{u.branch.name}</b>
+                      <span className="ck-badge ck-badge--info">{biz.label}</span>
+                      <span className={`ck-badge ${u.active ? "ck-badge--paid" : "ck-badge--unpaid"}`}>
+                        {u.active ? "فعّال" : "موقوف"}
+                      </span>
+                    </div>
+                    <div className="mt-0.5 text-xs text-[#646b8c]">
+                      {u.name} · <span dir="ltr">{u.username}</span>
+                    </div>
+                  </div>
+                  <form action={setUserActive}>
+                    <input type="hidden" name="id" value={u.id} />
+                    <input type="hidden" name="active" value={u.active ? "0" : "1"} />
+                    <button
+                      className={`min-h-9 rounded-xl border px-3 text-xs font-bold ${
+                        u.active
+                          ? "border-[#ffc7ad] bg-[#fff0ea] text-[#c95224]"
+                          : "border-[#ccd1ef] bg-[#eef0fa] text-[#4d56a7]"
+                      }`}
+                    >
+                      {u.active ? "إيقاف" : "تفعيل"}
+                    </button>
+                  </form>
+                </div>
+
+                <form action={updateSubscriber} className="flex flex-wrap gap-2 border-t border-[#e3e6f2] pt-2.5">
+                  <input type="hidden" name="id" value={u.id} />
+                  <input
+                    name="shopName"
+                    defaultValue={u.branch.name}
+                    required
+                    aria-label="اسم المحل"
+                    className={`${field} min-w-0 flex-1`}
+                  />
+                  <select
+                    name="businessType"
+                    defaultValue={u.branch.businessType}
+                    aria-label="نوع الخدمة"
+                    className={field}
+                  >
+                    {BUSINESS_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                  <button className="min-h-10 rounded-xl bg-[#4d56a7] px-3 text-xs font-bold text-white">
+                    حفظ الخدمة
+                  </button>
+                </form>
+
+                <form action={resetSubscriberPassword} className="flex gap-2">
+                  <input type="hidden" name="id" value={u.id} />
+                  <input
+                    name="password"
+                    type="password"
+                    minLength={8}
+                    required
+                    dir="ltr"
+                    placeholder="تعيين كلمة مرور جديدة (8+ أحرف)"
+                    className={`${field} min-w-0 flex-1 text-left`}
+                  />
+                  <button className="min-h-10 rounded-xl border border-[#e3e6f2] bg-[#f5f6fb] px-3 text-xs font-bold text-[#1b1f3b]">
+                    تغيير كلمة المرور
+                  </button>
+                </form>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </AppShell>
+  );
+}

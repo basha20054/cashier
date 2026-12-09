@@ -1,0 +1,110 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+export type NavIcon = "home" | "items" | "sell" | "invoices" | "tables" | "more";
+export type NavItem = { href: string; label: string; icon: NavIcon; match: string[] };
+
+const ICONS: Record<NavIcon, React.ReactNode> = {
+  home: (
+    <>
+      <path d="M3 10.5L12 3l9 7.5" />
+      <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+    </>
+  ),
+  items: (
+    <>
+      <rect x="3" y="4" width="7" height="7" rx="1.5" />
+      <rect x="14" y="4" width="7" height="7" rx="1.5" />
+      <rect x="3" y="13" width="7" height="7" rx="1.5" />
+      <path d="M14 16.5h7M17.5 13v7" />
+    </>
+  ),
+  sell: (
+    <>
+      <path d="M12 5v14M5 12h14" />
+    </>
+  ),
+  invoices: (
+    <>
+      <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
+      <path d="M9 8h6M9 12h6" />
+    </>
+  ),
+  tables: (
+    <>
+      <rect x="4" y="5" width="16" height="4" rx="1" />
+      <path d="M7 9v10M17 9v10M4 14h16" />
+    </>
+  ),
+  more: (
+    <>
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </>
+  ),
+};
+
+export default function BottomNav({
+  rightItems,
+  leftItems,
+  fab,
+}: {
+  rightItems: NavItem[];
+  leftItems: NavItem[];
+  fab?: { href: string; label: string };
+}) {
+  const pathname = usePathname();
+  const isActive = (match: string[]) =>
+    match.some((m) => (m === "/" ? pathname === "/" : pathname === m || pathname.startsWith(m + "/")));
+
+  const fabActive = fab ? isActive([fab.href]) : false;
+  const rCols = Math.max(1, rightItems.length);
+  const lCols = Math.max(1, leftItems.length);
+  const totalNoFab = Math.max(1, rightItems.length + leftItems.length);
+  const gridStyle = fab
+    ? rCols === 2 && lCols === 2
+      ? undefined
+      : { gridTemplateColumns: `repeat(${rCols}, 1fr) calc(var(--ck-fab-size) + 8px) repeat(${lCols}, 1fr)` }
+    : { gridTemplateColumns: `repeat(${totalNoFab}, 1fr)` };
+
+  const renderItem = (i: NavItem) => {
+    const active = isActive(i.match);
+    return (
+      <Link
+        key={i.href}
+        href={i.href}
+        aria-current={active ? "page" : undefined}
+        className={`ck-nav-item ${active ? "is-active" : ""}`}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          {ICONS[i.icon]}
+        </svg>
+        <span>{i.label}</span>
+      </Link>
+    );
+  };
+
+  return (
+    <nav aria-label="التنقل" className="ck-bottom-nav print:hidden">
+      <div className="ck-bottom-nav__inner" style={gridStyle}>
+        {rightItems.map(renderItem)}
+        {fab && (
+          <div className="ck-nav-fab-slot">
+            <Link
+              href={fab.href}
+              aria-current={fabActive ? "page" : undefined}
+              aria-label={fab.label}
+              className="ck-nav-fab"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {ICONS.sell}
+              </svg>
+              <span>{fab.label}</span>
+            </Link>
+          </div>
+        )}
+        {leftItems.map(renderItem)}
+      </div>
+    </nav>
+  );
+}

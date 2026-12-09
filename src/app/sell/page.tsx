@@ -1,0 +1,47 @@
+import { redirect } from "next/navigation";
+import { db } from "@/lib/db";
+import { requirePermission } from "@/lib/auth";
+import { getBusinessConfig } from "@/lib/business";
+import AppShell from "@/components/AppShell";
+import QuickSaleClient from "./QuickSaleClient";
+
+export default async function SellPage() {
+  await requirePermission("orders:write");
+  const user = await requirePermission("payments:create");
+  if (getBusinessConfig(user.businessType).hasTables) redirect("/");
+
+  const categories = await db.category.findMany({
+    where: { branchId: user.branchId, deleted: false },
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    include: {
+      products: {
+        where: { deleted: false, available: true },
+        orderBy: { name: "asc" },
+      },
+    },
+  });
+
+  return (
+    <AppShell user={user} title="بيع سريع">
+      <QuickSaleClient
+        businessType={user.businessType}
+        branchName={user.branchName}
+        cashierName={user.name}
+        categories={categories
+          .filter((c) => c.products.length > 0)
+          .map((c) => ({
+            id: c.id,
+            name: c.name,
+            products: c.products.map((p) => ({
+              id: p.id,
+              name: p.name,
+              unit: p.unit,
+              priceCents: p.priceCents,
+              tracksStock: p.tracksStock,
+              stockQty: Number(p.stockQty),
+            })),
+          }))}
+      />
+    </AppShell>
+  );
+}

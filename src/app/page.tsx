@@ -1,0 +1,390 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { db } from "@/lib/db";
+import { requireUser } from "@/lib/auth";
+import { formatMoney } from "@/lib/money";
+import { userCan } from "@/lib/permissions";
+import { formatQty, getBusinessConfig } from "@/lib/business";
+import { addDays, fmtTime, startOfDay, todayYmd } from "@/lib/time";
+import AppShell from "@/components/AppShell";
+import AddTableFab from "@/components/AddTableFab";
+
+const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني" } as const;
+const TABLE_STATUS = {
+  AVAILABLE: { label: "متاحة", cls: "ck-table--available" },
+  OCCUPIED: { label: "مشغولة", cls: "ck-table--occupied" },
+  AWAITING_PAYMENT: { label: "بانتظار الدفع", cls: "ck-table--awaiting" },
+} as const;
+
+export default async function Home({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
+  const user = await requireUser();
+  if (user.role === "SUPER_ADMIN") redirect("/admin/users");
+  const { denied } = await searchParams;
+  const biz = getBusinessConfig(user.businessType);
+
+  // Restaurant / Cafe accounts land directly on the Tables view ONLY.
+  if (biz.hasTables) {
+    const tables = await db.diningTable.findMany({
+      where: { branchId: user.branchId, deleted: false },
+      include: { orders: { where: { status: "OPEN" }, include: { items: true } } },
+    });
+    tables.sort((a, b) => a.name.localeCompare(b.name, "ar", { numeric: true }));
+
+    return (
+      <AppShell user={user} title="الطاولات">
+        {denied && (
+          <p role="alert" className="rounded-xl bg-[#fdeaea] p-3 text-sm font-bold text-[#d64545]">
+            ليست لديك صلاحية لهذه الصفحة
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="ck-legend">
+            <span className="ck-legend__item"><span className="ck-dot ck-dot--available" /> متاحة</span>
+            <span className="ck-legend__item"><span className="ck-dot ck-dot--occupied" /> مشغولة</span>
+            <span className="ck-legend__item"><span className="ck-dot ck-dot--awaiting" /> بانتظار الدفع</span>
+          </div>
+          {userCan(user, "tables:manage") && (
+            <Link href="/tables/manage" className="text-xs font-bold text-[#4d56a7] underline">
+              إدارة الطاولات
+            </Link>
+          )}
+        </div>
+
+        {user.role === "WAITER" && userCan(user, "tables:add") && <AddTableFab />}
+
+        {tables.length === 0 ? (
+          <p className="ck-card text-sm text-[#646b8c]">
+            لا توجد طاولات بعد.{" "}
+            {userCan(user, "tables:manage") ? (
+              <Link href="/tables/manage" className="font-bold text-[#4d56a7] underline">
+                أضف طاولة من إدارة الطاولات
+              </Link>
+            ) : (
+              "اضغط «إضافة طاولة» بالأعلى."
+            )}
+          </p>
+        ) : (
+          <div className="ck-tables">
+            {tables.map((t) => {
+              const total = t.orders
+                .flatMap((o) => o.items)
+                .reduce((s, i) => s + Math.round(Number(i.qty) * i.unitPriceCents), 0);
+              const st = TABLE_STATUS[t.status];
+              return (
+                <Link key={t.id} href={`/tables/${t.id}`} className={`ck-table ${st.cls}`}>
+                  <h3 className="ck-table__name">{t.name}</h3>
+                  <p className="ck-table__meta">{st.label}</p>
+                  <span className="ck-table__amount ck-num">{total > 0 ? formatMoney(total) : "—"}</span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </AppShell>
+    );
+  }
+
+  const canReadAll = userCan(user, "invoices:read_all");
+  const canPurchases = userCan(user, "purchases:manage");
+  const canMenu = userCan(user, "menu:manage") || userCan(user, "menu:edit");
+
+  const today = todayYmd();
+  const gte = startOfDay(today);
+  const lt = startOfDay(addDays(today, 1));
+
+  const invoiceScope = {
+    branchId: user.branchId,
+    createdAt: { gte, lt },
+    status: "PAID" as const,
+    ...(canReadAll ? {} : { createdById: user.id }),
+  };
+
+  const [salesAgg, byMethod, latestInvoices, expensesAgg, cashPurchasesAgg, lowStock, openTables] = await Promise.all([
+    db.invoice.aggregate({ where: invoiceScope, _count: true, _sum: { totalCents: true, cogsCents: true } }),
+    db.payment.groupBy({ by: ["method"], where: { invoice: invoiceScope }, _sum: { amountCents: true } }),
+    db.invoice.findMany({ where: invoiceScope, orderBy: { number: "desc" }, take: 5, include: { payments: true } }),
+    canReadAll
+      ? db.expense.aggregate({ where: { branchId: user.branchId, spentAt: { gte, lt } }, _sum: { amountCents: true } })
+      : Promise.resolve({ _sum: { amountCents: 0 } }),
+    canReadAll
+      ? db.purchase.aggregate({ where: { branchId: user.branchId, purchasedAt: { gte, lt }, method: "CASH" }, _sum: { totalCents: true } })
+      : Promise.resolve({ _sum: { totalCents: 0 } }),
+    canReadAll
+      ? db.product.findMany({
+          where: { branchId: user.branchId, deleted: false, tracksStock: true, stockQty: { lte: 5 } },
+          orderBy: { stockQty: "asc" },
+          take: 5,
+        })
+      : Promise.resolve([]),
+    biz.hasTables
+      ? db.diningTable.findMany({
+          where: { branchId: user.branchId, deleted: false, status: { not: "AVAILABLE" } },
+          include: { orders: { where: { status: "OPEN" }, include: { items: true } } },
+        })
+      : Promise.resolve([]),
+  ]);
+
+  const todaySales = salesAgg._sum.totalCents ?? 0;
+  const todayCogs = salesAgg._sum.cogsCents ?? 0;
+  const todayCount = salesAgg._count;
+  const todayCash = byMethod.find((x) => x.method === "CASH")?._sum.amountCents ?? 0;
+  const todayDigital = byMethod.find((x) => x.method === "DIGITAL")?._sum.amountCents ?? 0;
+  const todayExpenses = expensesAgg._sum.amountCents ?? 0;
+  const todayCashBuy = cashPurchasesAgg._sum.totalCents ?? 0;
+  const todayProfit = todaySales - todayCogs - todayExpenses;
+  const cashInDrawer = todayCash - todayCashBuy - todayExpenses;
+
+  const hero = (
+    <>
+      <div className="ck-hero">
+        <p className="ck-hero__label">{canReadAll ? "مبيعات اليوم" : "مبيعاتي اليوم"}</p>
+        <div className="ck-hero__amount">{formatMoney(todaySales)}</div>
+      </div>
+      <div className="ck-stats">
+        <div className="ck-stat">
+          <span className="ck-stat__label">نقدي</span>
+          <span className="ck-stat__value ck-num">{formatMoney(todayCash)}</span>
+        </div>
+        <div className="ck-stat">
+          <span className="ck-stat__label">إلكتروني</span>
+          <span className="ck-stat__value ck-num">{formatMoney(todayDigital)}</span>
+        </div>
+        {canReadAll ? (
+          <div className="ck-stat ck-stat--profit">
+            <span className="ck-stat__label">صافي الربح</span>
+            <span className="ck-stat__value ck-num">{formatMoney(todayProfit)}</span>
+          </div>
+        ) : (
+          <div className="ck-stat ck-stat--profit">
+            <span className="ck-stat__label">الفواتير</span>
+            <span className="ck-stat__value ck-num">{todayCount}</span>
+          </div>
+        )}
+      </div>
+    </>
+  );
+
+  return (
+    <AppShell user={user} hero={hero}>
+      {/* Overlapping Cash in Drawer card */}
+      <div className={canReadAll ? "ck-overlap" : "mt-4"}>
+        {canReadAll && (
+          <Link href="/invoices" className="ck-card ck-card--cash">
+            <span className="ck-card__label">
+              <span className="ck-card__icon" aria-hidden="true">₪</span>
+              الصندوق اليوم (نقدي − مصروفات)
+            </span>
+            <strong className="ck-card__value ck-num">{formatMoney(cashInDrawer)}</strong>
+          </Link>
+        )}
+      </div>
+
+      {denied && (
+        <p role="alert" className="rounded-xl bg-[#fdeaea] p-3 text-sm font-bold text-[#d64545]">
+          ليست لديك صلاحية لهذه الصفحة
+        </p>
+      )}
+
+      {/* Quick Actions */}
+      <section>
+        <div className="ck-section-head">
+          <h2 className="ck-section-title">إجراءات سريعة</h2>
+          {userCan(user, "reports:export") && <Link href="/reports" className="ck-section-link">التقارير ‹</Link>}
+        </div>
+        <div className="ck-quick-actions">
+          <Link href="/sell" className="ck-tile ck-tile--sale !text-white">
+            <span className="ck-tile__icon !text-white" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </span>
+            <span className="ck-tile__title !text-white">بيع سريع</span>
+            <span className="ck-tile__hint !text-white/90">فاتورة فورية</span>
+          </Link>
+
+          {canPurchases ? (
+            <Link href="/purchases" className="ck-tile ck-tile--purchase !text-white">
+              <span className="ck-tile__icon !text-white" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="9" cy="20" r="1.5" />
+                  <circle cx="18" cy="20" r="1.5" />
+                  <path d="M3 4h2l2.4 11h11l2-8H6.5" />
+                </svg>
+              </span>
+              <span className="ck-tile__title !text-white">المشتريات</span>
+              <span className="ck-tile__hint !text-white/90">ومصاريف</span>
+            </Link>
+          ) : (
+            <Link href="/more" className="ck-tile ck-tile--purchase !text-white">
+              <span className="ck-tile__icon !text-white" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+              </span>
+              <span className="ck-tile__title !text-white">المزيد</span>
+              <span className="ck-tile__hint !text-white/90">الخيارات</span>
+            </Link>
+          )}
+
+          {canMenu ? (
+            <Link href="/menu" className="ck-tile ck-tile--menu !text-white">
+              <span className="ck-tile__icon !text-white" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="4" y="4" width="7" height="7" rx="1.5" />
+                  <rect x="13" y="4" width="7" height="7" rx="1.5" />
+                  <rect x="4" y="13" width="7" height="7" rx="1.5" />
+                  <rect x="13" y="13" width="7" height="7" rx="1.5" />
+                </svg>
+              </span>
+              <span className="ck-tile__title !text-white">{biz.itemsLabel}</span>
+              <span className="ck-tile__hint !text-white/90">الأسعار</span>
+            </Link>
+          ) : (
+            <Link href="/sell" className="ck-tile ck-tile--menu !text-white">
+              <span className="ck-tile__icon !text-white" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
+                </svg>
+              </span>
+              <span className="ck-tile__title !text-white">طلب جديد</span>
+              <span className="ck-tile__hint !text-white/90">سريع</span>
+            </Link>
+          )}
+
+          {biz.hasTables ? (
+            <Link href="/tables" className="ck-tile ck-tile--debts !text-white">
+              <span className="ck-tile__icon !text-white" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <rect x="4" y="5" width="16" height="4" rx="1" />
+                  <path d="M7 9v10M17 9v10M4 14h16" />
+                </svg>
+              </span>
+              <span className="ck-tile__title !text-white">الطاولات</span>
+              <span className="ck-tile__hint !text-white/90">{openTables.length} مفتوحة</span>
+            </Link>
+          ) : canReadAll ? (
+            <Link href="/invoices" className="ck-tile ck-tile--debts !text-white">
+              <span className="ck-tile__icon !text-white" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
+                  <path d="M9 8h6M9 12h6" />
+                </svg>
+              </span>
+              <span className="ck-tile__title !text-white">الفواتير</span>
+              <span className="ck-tile__hint !text-white/90">{todayCount} اليوم</span>
+            </Link>
+          ) : (
+            <Link href="/more" className="ck-tile ck-tile--debts !text-white">
+              <span className="ck-tile__icon !text-white" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 8v4l3 2" />
+                </svg>
+              </span>
+              <span className="ck-tile__title !text-white">حسابي</span>
+              <span className="ck-tile__hint !text-white/90">الإعدادات</span>
+            </Link>
+          )}
+        </div>
+      </section>
+
+      {/* Active Tables preview only in Restaurant/Cafe mode */}
+      {biz.hasTables && (
+        <section>
+          <div className="ck-section-head">
+            <h2 className="ck-section-title">الطاولات المفتوحة</h2>
+            <Link href="/tables" className="ck-section-link">عرض كل الطاولات ‹</Link>
+          </div>
+          {openTables.length === 0 ? (
+            <Link href="/tables" className="ck-card ck-card--interactive flex items-center justify-between text-sm text-[#646b8c]">
+              <span>كل الطاولات متاحة حالياً</span>
+              <span className="font-bold text-[#4d56a7]">فتح واجهة الطاولات ‹</span>
+            </Link>
+          ) : (
+            <div className="ck-tables">
+              {openTables.slice(0, 4).map((t) => {
+                const total = t.orders
+                  .flatMap((o) => o.items)
+                  .reduce((s, i) => s + Math.round(Number(i.qty) * i.unitPriceCents), 0);
+                const awaiting = t.status === "AWAITING_PAYMENT";
+                return (
+                  <Link
+                    key={t.id}
+                    href={`/tables/${t.id}`}
+                    className={`ck-table ${awaiting ? "ck-table--awaiting" : "ck-table--occupied"}`}
+                  >
+                    <h3 className="ck-table__name">{t.name}</h3>
+                    <p className="ck-table__meta">{awaiting ? "بانتظار الدفع" : "مشغولة"}</p>
+                    <span className="ck-table__amount ck-num">{formatMoney(total)}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Low Stock Alerts */}
+      {lowStock.length > 0 && (
+        <section className="ck-card ck-alerts">
+          <div className="ck-alerts__head">
+            <span>تنبيهات المخزون</span>
+            <Link href="/purchases" className="text-xs font-bold text-[#4d56a7]">تزويد المخزون</Link>
+          </div>
+          <ul className="ck-alerts__list">
+            {lowStock.map((p) => {
+              const q = Number(p.stockQty);
+              return (
+                <li key={p.id} className={`ck-alert ${q <= 0 ? "ck-alert--danger" : "ck-alert--warning"}`}>
+                  <div className="ck-alert__icon" aria-hidden="true">!</div>
+                  <div className="ck-alert__body">
+                    <p className="ck-alert__title">{p.name}</p>
+                    <p className="ck-alert__text">
+                      المتبقي: <b className="ck-num">{formatQty(q)}</b> {p.unit}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {/* Latest Invoices Today */}
+      <section>
+        <div className="ck-section-head">
+          <h2 className="ck-section-title">آخر فواتير اليوم</h2>
+          {canReadAll && <Link href="/invoices" className="ck-section-link">كل الفواتير ‹</Link>}
+        </div>
+        {latestInvoices.length === 0 ? (
+          <div className="ck-card text-sm text-[#646b8c]">
+            لا توجد فواتير اليوم بعد. اضغط على زر <b>بيع</b> بالأسفل لإصدار أول فاتورة.
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2">
+            {latestInvoices.map((inv) => (
+              <Link
+                key={inv.id}
+                href={`/invoices/${inv.id}`}
+                className="ck-card ck-card--interactive flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <b className="ck-num text-sm">#{String(inv.number).padStart(4, "0")}</b>
+                    <span className="truncate text-sm font-semibold">{inv.tableName}</span>
+                  </div>
+                  <div className="text-xs text-[#646b8c]">
+                    {inv.payments.map((p) => METHOD[p.method]).join("، ")} ·{" "}
+                    <span dir="ltr">{fmtTime(inv.createdAt)}</span>
+                  </div>
+                </div>
+                <b className="ck-num text-base text-[#4d56a7]">{formatMoney(inv.totalCents)}</b>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+    </AppShell>
+  );
+}

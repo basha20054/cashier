@@ -1,0 +1,496 @@
+"use client";
+import { useEffect, useRef, useState, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { formatMoney, parseMoneyToCents } from "@/lib/money";
+import { formatQty, type BusinessType } from "@/lib/business";
+import { newUuid } from "@/lib/uuid";
+import { enqueueSyncItem, saveOfflineInvoice, setOfflineCache } from "@/lib/offline-db";
+import { createQuickSale } from "./actions";
+
+type Product = {
+  id: string;
+  name: string;
+  unit: string;
+  priceCents: number;
+  tracksStock: boolean;
+  stockQty: number;
+};
+
+type Category = {
+  id: string;
+  name: string;
+  products: Product[];
+};
+
+type CartLine = {
+  key: string;
+  productId: string | null;
+  name: string;
+  unit: string;
+  qty: number;
+  unitPriceCents: number;
+};
+
+const WEIGHT_UNITS = new Set(["كيلو", "كجم", "كغ"]);
+const WEIGHT_PRESETS = [0.25, 0.5, 1, 1.5, 2, 3];
+
+export default function QuickSaleClient({
+  categories,
+  businessType,
+  branchName,
+  cashierName,
+}: {
+  categories: Category[];
+  businessType: BusinessType;
+  branchName: string;
+  cashierName: string;
+}) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (categories.length > 0) {
+      setOfflineCache("sell_categories", categories);
+    }
+  }, [categories]);
+  const [activeCat, setActiveCat] = useState<string>("ALL");
+  const [search, setSearch] = useState("");
+  const [cart, setCart] = useState<CartLine[]>([]);
+  const [label, setLabel] = useState("");
+  const [editingQtyKey, setEditingQtyKey] = useState<string | null>(null);
+  const [customQtyText, setCustomQtyText] = useState("");
+
+  // Quick freeform item ("صنف حر / مبلغ مباشر")
+  const [showCustom, setShowCustom] = useState(categories.length === 0);
+  const [customName, setCustomName] = useState("");
+  const [customPrice, setCustomPrice] = useState("");
+  const [customQty, setCustomQty] = useState("1");
+
+  const [confirm, setConfirm] = useState<"CASH" | "DIGITAL" | null>(null);
+  const [error, setError] = useState("");
+  const payId = useRef<string | null>(null);
+
+  const allProducts = categories.flatMap((c) => c.products);
+  const visibleProducts = (activeCat === "ALL" ? allProducts : categories.find((c) => c.id === activeCat)?.products ?? []).filter(
+    (p) => !search.trim() || p.name.toLowerCase().includes(search.trim().toLowerCase()),
+  );
+
+  const totalCents = cart.reduce((s, l) => s + Math.round(l.qty * l.unitPriceCents), 0);
+
+  const addProduct = (p: Product) => {
+    setError("");
+    setConfirm(null);
+    payId.current = null;
+    setCart((prev) => {
+      const idx = prev.findIndex((x) => x.productId === p.id);
+      if (idx >= 0) {
+        const next = [...prev];
+        next[idx] = { ...next[idx], qty: Number((next[idx].qty + 1).toFixed(3)) };
+        return next;
+      }
+      return [...prev, { key: p.id, productId: p.id, name: p.name, unit: p.unit, qty: 1, unitPriceCents: p.priceCents }];
+    });
+  };
+
+  const updateQty = (key: string, nextQty: number) => {
+    setError("");
+    setConfirm(null);
+    payId.current = null;
+    const rounded = Number(nextQty.toFixed(3));
+    if (!Number.isFinite(rounded) || rounded <= 0) {
+      setCart((prev) => prev.filter((x) => x.key !== key));
+      if (editingQtyKey === key) setEditingQtyKey(null);
+      return;
+    }
+    setCart((prev) => prev.map((x) => (x.key === key ? { ...x, qty: rounded } : x)));
+  };
+
+  const addCustomItem = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    const price = parseMoneyToCents(customPrice);
+    const qty = Number(customQty.replace(",", "."));
+    if (price === null || price <= 0) {
+      setError("أدخل سعراً صالحاً للصنف الحر");
+      return;
+    }
+    if (!Number.isFinite(qty) || qty <= 0) {
+      setError("أدخل كمية أكبر من صفر");
+      return;
+    }
+    const defaultName = businessType === "PRODUCE" ? "خضار / فواكه" : "بيع سريع";
+    const name = customName.trim() || defaultName;
+    payId.current = null;
+    setCart((prev) => [
+      ...prev,
+      {
+        key: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        productId: null,
+        name,
+        unit: businessType === "PRODUCE" ? "كيلو" : "قطعة",
+        qty: Number(qty.toFixed(3)),
+        unitPriceCents: price,
+      },
+    ]);
+    setCustomName("");
+    setCustomPrice("");
+    setCustomQty("1");
+    setShowCustom(false);
+  };
+
+  const checkout = (method: "CASH" | "DIGITAL") =>
+    startTransition(async () => {
+      setError("");
+      payId.current ??= newUuid();
+      const uuid = payId.current;
+      const payload = {
+        clientUuid: uuid,
+        method,
+        label: label.trim() || undefined,
+        items: cart.map((l) => ({
+          productId: l.productId,
+          name: l.name,
+          qty: l.qty,
+          unitPriceCents: l.unitPriceCents,
+        })),
+      };
+
+      const saveOfflineAndOpen = async () => {
+        await saveOfflineInvoice({
+          uuid,
+          branchName,
+          cashierName,
+          tableName: payload.label ?? "بيع مباشر",
+          method,
+          totalCents,
+          createdAt: new Date().toISOString(),
+          items: cart.map((l) => ({ name: l.name, qty: l.qty, unitPriceCents: l.unitPriceCents })),
+        });
+        await enqueueSyncItem({
+          id: uuid,
+          kind: "QUICK_SALE",
+          label: `بيع سريع · ${formatMoney(totalCents)}`,
+          payload,
+          createdAt: Date.now(),
+        });
+        router.push(`/offline-invoice?uuid=${uuid}`);
+      };
+
+      if (!navigator.onLine) {
+        await saveOfflineAndOpen();
+        return;
+      }
+
+      try {
+        const res = await createQuickSale(payload);
+        if (res.invoiceId) router.push(`/invoices/${res.invoiceId}`);
+        else setError(res.error ?? "تعذّر إتمام البيع");
+      } catch {
+        // Network dropped mid-request: save locally and sync automatically when back online
+        await saveOfflineAndOpen();
+      }
+    });
+
+  return (
+    <div className="ck-stack">
+      {/* Search + Custom item toggle */}
+      <div className="flex gap-2">
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="ابحث عن صنف..."
+          className="min-h-12 min-w-0 flex-1 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm"
+        />
+        <button
+          type="button"
+          onClick={() => setShowCustom((v) => !v)}
+          className={`min-h-12 shrink-0 rounded-xl border px-3 text-sm font-bold transition ${
+            showCustom ? "border-[#4d56a7] bg-[#4d56a7] text-white" : "border-[#4d56a7] bg-[#eef0fa] text-[#4d56a7]"
+          }`}
+        >
+          + مبلغ حر
+        </button>
+      </div>
+
+      {/* Quick custom / freeform item form */}
+      {showCustom && (
+        <form onSubmit={addCustomItem} className="ck-card ck-stack-sm flex flex-col gap-2 border-[#ccd1ef] bg-[#eef0fa]">
+          <div className="flex items-center justify-between">
+            <b className="text-sm text-[#3d4592]">إضافة صنف أو مبلغ سريع</b>
+            {categories.length > 0 && (
+              <button type="button" onClick={() => setShowCustom(false)} className="text-xs font-bold text-[#646b8c]">
+                إغلاق
+              </button>
+            )}
+          </div>
+          <input
+            value={customName}
+            onChange={(e) => setCustomName(e.target.value)}
+            placeholder={businessType === "PRODUCE" ? "اسم الصنف (مثال: بندورة بلدية)" : "اسم الصنف (اختياري)"}
+            className="min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm"
+          />
+          <div className="flex gap-2">
+            <input
+              value={customPrice}
+              onChange={(e) => setCustomPrice(e.target.value)}
+              inputMode="decimal"
+              dir="ltr"
+              placeholder="السعر ₪"
+              required
+              className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#e3e6f2] bg-white px-3 text-left text-sm"
+            />
+            <input
+              value={customQty}
+              onChange={(e) => setCustomQty(e.target.value)}
+              inputMode="decimal"
+              dir="ltr"
+              placeholder="الكمية / الوزن"
+              className="min-h-11 w-28 rounded-xl border border-[#e3e6f2] bg-white px-3 text-left text-sm"
+            />
+            <button type="submit" className="min-h-11 rounded-xl bg-[#4d56a7] px-4 text-sm font-bold text-white">
+              إضافة
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Categories & Products */}
+      {categories.length === 0 ? (
+        <div className="ck-card text-sm text-[#646b8c]">
+          لا توجد أصناف مسجلة بعد. يمكنك استخدام <b>+ مبلغ حر</b> بالأعلى أو{" "}
+          <Link href="/menu" className="font-bold text-[#4d56a7] underline">
+            إضافة أصنافك من هنا
+          </Link>
+          .
+        </div>
+      ) : (
+        <>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            <button
+              type="button"
+              onClick={() => setActiveCat("ALL")}
+              className={`min-h-10 whitespace-nowrap rounded-full border px-4 text-sm font-bold ${
+                activeCat === "ALL" ? "border-[#4d56a7] bg-[#4d56a7] text-white" : "border-[#e3e6f2] bg-white text-[#1b1f3b]"
+              }`}
+            >
+              الكل
+            </button>
+            {categories.map((c) => (
+              <button
+                type="button"
+                key={c.id}
+                onClick={() => setActiveCat(c.id)}
+                className={`min-h-10 whitespace-nowrap rounded-full border px-4 text-sm font-bold ${
+                  activeCat === c.id ? "border-[#4d56a7] bg-[#4d56a7] text-white" : "border-[#e3e6f2] bg-white text-[#1b1f3b]"
+                }`}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {visibleProducts.map((p) => (
+              <button
+                type="button"
+                key={p.id}
+                disabled={pending}
+                onClick={() => addProduct(p)}
+                className="ck-card ck-card--interactive flex min-h-22 flex-col items-start justify-between gap-1.5 text-right active:scale-[0.98]"
+              >
+                <div className="flex w-full items-start justify-between gap-1">
+                  <b className="line-clamp-2 text-sm leading-snug">{p.name}</b>
+                  <span className="shrink-0 rounded-full bg-[#eef0fa] px-2 py-0.5 text-[10px] font-bold text-[#4d56a7]">
+                    {p.unit}
+                  </span>
+                </div>
+                <div className="flex w-full items-center justify-between text-xs">
+                  <span className="ck-num font-extrabold text-[#4d56a7]">{formatMoney(p.priceCents)}</span>
+                  {p.tracksStock && (
+                    <span className={p.stockQty <= 5 ? "font-bold text-[#d64545]" : "text-[#646b8c]"}>
+                      متوفر {formatQty(p.stockQty)}
+                    </span>
+                  )}
+                </div>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* Current Cart / Bill */}
+      <section className="ck-card ck-card--elevated flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-extrabold text-[#1b1f3b]">الفاتورة الحالية</h2>
+          {cart.length > 0 && (
+            <button
+              type="button"
+              onClick={() => { setCart([]); setConfirm(null); setError(""); }}
+              className="text-xs font-bold text-[#d64545]"
+            >
+              إفراغ
+            </button>
+          )}
+        </div>
+
+        {cart.length === 0 ? (
+          <p className="text-sm text-[#646b8c]">اضغط على أي صنف لإضافته إلى الفاتورة.</p>
+        ) : (
+          <div className="flex flex-col gap-2.5">
+            {cart.map((item) => {
+              const step = WEIGHT_UNITS.has(item.unit) || businessType === "PRODUCE" ? 0.5 : 1;
+              const isEditing = editingQtyKey === item.key;
+              return (
+                <div key={item.key} className="flex flex-col gap-2 rounded-xl border border-[#e3e6f2] bg-[#f5f6fb]/70 p-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate font-bold text-sm">{item.name}</div>
+                      <div className="text-xs text-[#646b8c]">
+                        <span className="ck-num">{formatMoney(item.unitPriceCents)}</span> / {item.unit} ·{" "}
+                        <b className="ck-num text-[#4d56a7]">{formatMoney(Math.round(item.qty * item.unitPriceCents))}</b>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={pending}
+                        aria-label="إنقاص"
+                        onClick={() => updateQty(item.key, item.qty - step)}
+                        className="size-10 rounded-xl border border-[#e3e6f2] bg-white text-lg font-bold"
+                      >
+                        −
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingQtyKey(isEditing ? null : item.key);
+                          setCustomQtyText(formatQty(item.qty));
+                        }}
+                        className="ck-num min-w-12 rounded-xl border border-[#e2e5f7] bg-[#eef0fa] px-2 py-2 text-center text-sm font-extrabold text-[#4d56a7]"
+                        title="تعديل الكمية أو الوزن"
+                      >
+                        {formatQty(item.qty)}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={pending}
+                        aria-label="زيادة"
+                        onClick={() => updateQty(item.key, item.qty + step)}
+                        className="size-10 rounded-xl bg-[#4d56a7] text-lg font-bold text-white"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+
+                  {isEditing && (
+                    <div className="flex flex-wrap items-center gap-1.5 border-t border-[#e3e6f2] pt-2">
+                      {WEIGHT_PRESETS.map((w) => (
+                        <button
+                          key={w}
+                          type="button"
+                          onClick={() => { updateQty(item.key, w); setEditingQtyKey(null); }}
+                          className="rounded-lg border border-[#e3e6f2] bg-white px-2.5 py-1 text-xs font-bold text-[#4d56a7]"
+                        >
+                          {w}
+                        </button>
+                      ))}
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const val = Number(customQtyText.replace(",", "."));
+                          if (Number.isFinite(val)) updateQty(item.key, val);
+                          setEditingQtyKey(null);
+                        }}
+                        className="flex flex-1 items-center gap-1"
+                      >
+                        <input
+                          value={customQtyText}
+                          onChange={(e) => setCustomQtyText(e.target.value)}
+                          inputMode="decimal"
+                          dir="ltr"
+                          className="h-8 w-20 rounded-lg border border-[#e3e6f2] bg-white px-2 text-center text-xs"
+                        />
+                        <button type="submit" className="h-8 rounded-lg bg-[#4d56a7] px-2.5 text-xs font-bold text-white">
+                          تطبيق
+                        </button>
+                      </form>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            <input
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              maxLength={40}
+              placeholder="اسم الزبون أو ملاحظة (اختياري — الافتراضي: بيع مباشر)"
+              className="min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm"
+            />
+          </div>
+        )}
+
+        <div className="flex items-center justify-between border-t border-[#e3e6f2] pt-3 text-xl font-extrabold">
+          <span>الإجمالي</span>
+          <span className="ck-num text-[#4d56a7]">{formatMoney(totalCents)}</span>
+        </div>
+
+        {error && (
+          <p role="alert" className="rounded-xl bg-[#fdeaea] p-3 text-sm font-bold text-[#d64545]">
+            {error}
+          </p>
+        )}
+
+        {cart.length > 0 && (
+          confirm ? (
+            <div className="flex flex-col gap-2 rounded-2xl border-2 border-[#4d56a7] bg-[#eef0fa] p-3">
+              <p className="text-center text-base font-extrabold text-[#2e3575]">
+                تأكيد تحصيل <span className="ck-num">{formatMoney(totalCents)}</span>{" "}
+                {confirm === "CASH" ? "نقداً" : "إلكترونياً"}؟
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => checkout(confirm)}
+                  className="min-h-13 flex-1 rounded-xl bg-[#4d56a7] font-bold text-white disabled:opacity-50"
+                >
+                  {pending ? "جارٍ الحفظ..." : "تأكيد وإصدار الفاتورة"}
+                </button>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => setConfirm(null)}
+                  className="min-h-13 flex-1 rounded-xl border border-[#e3e6f2] bg-white font-bold"
+                >
+                  إلغاء
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => setConfirm("CASH")}
+                className="min-h-13 flex-1 rounded-xl bg-[#4d56a7] font-bold text-white shadow-sm disabled:opacity-50"
+              >
+                دفع نقدي
+              </button>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => setConfirm("DIGITAL")}
+                className="min-h-13 flex-1 rounded-xl bg-[#e87744] font-bold text-white shadow-sm disabled:opacity-50"
+              >
+                دفع إلكتروني
+              </button>
+            </div>
+          )
+        )}
+      </section>
+    </div>
+  );
+}

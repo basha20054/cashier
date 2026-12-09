@@ -1,0 +1,88 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { db } from "@/lib/db";
+import { requireUser } from "@/lib/auth";
+import { userCan } from "@/lib/permissions";
+import { formatMoney } from "@/lib/money";
+import { formatQty, getBusinessConfig } from "@/lib/business";
+import { fmtDateTime } from "@/lib/time";
+import AppShell from "@/components/AppShell";
+import PrintButton from "./PrintButton";
+
+const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني" } as const;
+
+export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requireUser();
+  const biz = getBusinessConfig(user.businessType);
+  const { id } = await params;
+  const inv = await db.invoice.findFirst({
+    where: { id, branchId: user.branchId },
+    include: { items: true, payments: true, createdBy: true, branch: true },
+  });
+  if (!inv) notFound();
+  if (!userCan(user, "invoices:read_all") && inv.createdById !== user.id) redirect("/?denied=1");
+
+  const when = fmtDateTime(inv.createdAt);
+  return (
+    <AppShell user={user} title={`فاتورة #${String(inv.number).padStart(4, "0")}`}>
+      <article className="ck-card flex flex-col gap-3 print:border-0 print:shadow-none">
+        <header className="text-center">
+          <h2 className="text-xl font-extrabold">{inv.branch.name}</h2>
+          <p className="text-sm text-[#646b8c]">فاتورة رقم {String(inv.number).padStart(4, "0")}</p>
+          {inv.status === "VOID" && <p className="font-bold text-[#d64545]">ملغاة</p>}
+        </header>
+        <div className="flex justify-between text-xs text-[#646b8c]">
+          <span>{inv.tableName}</span>
+          <span dir="ltr">{when}</span>
+        </div>
+        <div className="text-xs text-[#646b8c]">الكاشير: {inv.createdBy.name}</div>
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-[#e3e6f2] text-right text-[#646b8c]">
+              <th className="py-1.5">الصنف</th>
+              <th>الكمية</th>
+              <th>السعر</th>
+              <th>المجموع</th>
+            </tr>
+          </thead>
+          <tbody>
+            {inv.items.map((i) => {
+              const q = Number(i.qty);
+              return (
+                <tr key={i.id} className="border-b border-[#f5f6fb]">
+                  <td className="py-1.5">{i.productName}</td>
+                  <td className="ck-num">{formatQty(q)}</td>
+                  <td className="ck-num">{formatMoney(i.unitPriceCents)}</td>
+                  <td className="ck-num font-bold">{formatMoney(Math.round(q * i.unitPriceCents))}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <div className="flex justify-between text-xl font-extrabold">
+          <span>الإجمالي</span>
+          <span className="ck-num text-[#4d56a7]">{formatMoney(inv.totalCents)}</span>
+        </div>
+        <div className="text-xs text-[#646b8c]">طريقة الدفع: {inv.payments.map((p) => METHOD[p.method]).join("، ")}</div>
+      </article>
+      <div className="flex flex-wrap gap-2 print:hidden">
+        <PrintButton />
+        {!biz.hasTables && (
+          <Link href="/sell" className="flex min-h-12 flex-1 items-center justify-center rounded-xl bg-[#e87744] px-3 font-bold text-white">
+            بيع جديد
+          </Link>
+        )}
+        {biz.hasTables && (
+          <Link href="/" className="flex min-h-12 flex-1 items-center justify-center rounded-xl border border-[#e3e6f2] bg-white px-3 font-bold">
+            الطاولات
+          </Link>
+        )}
+        {userCan(user, "invoices:read_all") && (
+          <Link href="/invoices" className="flex min-h-12 flex-1 items-center justify-center rounded-xl border border-[#e3e6f2] bg-white px-3 font-bold">
+            كل الفواتير
+          </Link>
+        )}
+      </div>
+    </AppShell>
+  );
+}
