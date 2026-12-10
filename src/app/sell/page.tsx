@@ -27,6 +27,7 @@ export default async function SellPage() {
         businessType={user.businessType}
         branchName={user.branchName}
         cashierName={user.name}
+        currency={user.currency}
         categories={categories
           .filter((c) => c.products.length > 0)
           .map((c) => ({

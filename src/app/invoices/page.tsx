@@ -59,15 +59,16 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
   const profit = total - cogs - exp; // net profit = sales - cost of goods sold - operating expenses
   const cashflow = total - buy - exp; // cash view: purchases count when paid
 
+  const cur = user.currency;
   const cards = [
-    { label: "إجمالي المبيعات", value: formatMoney(total) },
+    { label: "إجمالي المبيعات", value: formatMoney(total, cur) },
     { label: "عدد الفواتير", value: String(sales._count) },
-    { label: "نقدي", value: formatMoney(byM("CASH")) },
-    { label: "إلكتروني", value: formatMoney(byM("DIGITAL")) },
-    { label: "تكلفة البضاعة المباعة", value: formatMoney(cogs) },
-    { label: "المصروفات التشغيلية", value: formatMoney(exp) },
-    { label: "المشتريات", value: formatMoney(buy) },
-    { label: "صافي الدفق النقدي", value: formatMoney(cashflow) },
+    { label: "نقدي", value: formatMoney(byM("CASH"), cur) },
+    { label: "إلكتروني", value: formatMoney(byM("DIGITAL"), cur) },
+    { label: "تكلفة البضاعة المباعة", value: formatMoney(cogs, cur) },
+    { label: "المصروفات التشغيلية", value: formatMoney(exp, cur) },
+    { label: "المشتريات", value: formatMoney(buy, cur) },
+    { label: "صافي الدفق النقدي", value: formatMoney(cashflow, cur) },
   ];
 
   // Sales per day for the chart (only when the range is 2-31 days).
@@ -94,7 +95,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
 
       <div className={`rounded-2xl p-4 text-white ${profit >= 0 ? "bg-gradient-to-l from-[#4d56a7] to-[#666dbf]" : "bg-[#d64545]"}`}>
         <div className="text-sm opacity-90">صافي الربح التقديري ({from === to ? from : `${from} → ${to}`})</div>
-        <b className="ck-num text-3xl">{formatMoney(profit)}</b>
+        <b className="ck-num text-3xl">{formatMoney(profit, cur)}</b>
         <div className="mt-1 text-xs opacity-90">= المبيعات − تكلفة البضاعة المباعة − المصروفات التشغيلية</div>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -156,7 +157,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
               {inv.status === "VOID" && <b className="text-[#d64545]"> · ملغاة</b>}
             </div>
           </div>
-          <b className={`ck-num ${inv.status === "VOID" ? "text-[#646b8c] line-through" : "text-[#4d56a7]"}`}>{formatMoney(inv.totalCents)}</b>
+          <b className={`ck-num ${inv.status === "VOID" ? "text-[#646b8c] line-through" : "text-[#4d56a7]"}`}>{formatMoney(inv.totalCents, cur)}</b>
         </Link>
       ))}
       {invoices.length === 200 && <p className="text-center text-xs text-[#646b8c]">يُعرض آخر 200 فاتورة. ضيّق الفترة لعرض الباقي.</p>}

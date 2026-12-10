@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cairo } from "next/font/google";
+import { getLang } from "@/lib/i18n-server";
+import { tDict } from "@/lib/i18n";
 import "./globals.css";
 import "../styles/cashier-theme.css";
 
@@ -18,9 +20,11 @@ export const viewport: Viewport = {
   themeColor: "#4d56a7",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await getLang();
+  const dir = tDict(lang).dir;
   return (
-    <html lang="ar" dir="rtl">
+    <html lang={lang} dir={dir}>
       <body className={`${cairo.className} cashier-app antialiased`}>{children}</body>
     </html>
   );

@@ -33,6 +33,7 @@ export type SessionUser = {
   branchId: string;
   branchName: string;
   businessType: BusinessType;
+  currency: string;
   grants: string[];
 };
 
@@ -41,11 +42,21 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   if (!token) return null;
   const s = await db.session.findUnique({
     where: { tokenHash: hashToken(token) },
-    include: { user: { include: { branch: { select: { name: true, businessType: true } } } } },
+    include: { user: { include: { branch: { select: { name: true, businessType: true, currency: true } } } } },
   });
   if (!s || s.expiresAt < new Date() || !s.user.active) return null;
   const { id, name, username, role, branchId, grants, branch } = s.user;
-  return { id, name, username, role, branchId, branchName: branch.name, businessType: branch.businessType, grants };
+  return {
+    id,
+    name,
+    username,
+    role,
+    branchId,
+    branchName: branch.name,
+    businessType: branch.businessType,
+    currency: branch.currency,
+    grants,
+  };
 });
 
 export async function destroySession() {

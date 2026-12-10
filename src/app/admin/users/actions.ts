@@ -11,6 +11,7 @@ const createSchema = z.object({
   username: z.string().trim().toLowerCase().regex(/^[a-z0-9._-]{3,30}$/),
   password: z.string().min(8).max(200),
   businessType: z.enum(["RESTAURANT", "SHOP", "PRODUCE"]),
+  currency: z.enum(["ILS", "EUR"]).default("ILS"),
 });
 
 export type UserFormState = { error?: string; ok?: boolean } | undefined;
@@ -21,14 +22,14 @@ export async function createUser(_prev: UserFormState, fd: FormData): Promise<Us
   if (!parsed.success) {
     return { error: "تحقق من البيانات: الاسم، واسم دخول إنجليزي (3 أحرف فأكثر)، وكلمة مرور 8 أحرف فأكثر، ونوع الخدمة" };
   }
-  const { name, shopName, username, password, businessType } = parsed.data;
+  const { name, shopName, username, password, businessType, currency } = parsed.data;
   const branchName = shopName?.trim() || name;
 
   try {
     const passwordHash = await hashPassword(password);
     await db.$transaction(async (tx) => {
       const branch = await tx.branch.create({
-        data: { name: branchName, currency: "ILS", businessType },
+        data: { name: branchName, currency, businessType },
       });
       const created = await tx.user.create({
         data: {
@@ -64,6 +65,7 @@ const updateSchema = z.object({
   id: z.string().uuid(),
   shopName: z.string().trim().min(2).max(60),
   businessType: z.enum(["RESTAURANT", "SHOP", "PRODUCE"]),
+  currency: z.enum(["ILS", "EUR"]).default("ILS"),
 });
 
 export async function updateSubscriber(fd: FormData): Promise<void> {
@@ -71,12 +73,12 @@ export async function updateSubscriber(fd: FormData): Promise<void> {
   const parsed = updateSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return;
 
-  const { id, shopName, businessType } = parsed.data;
+  const { id, shopName, businessType, currency } = parsed.data;
   const target = await db.user.findUnique({ where: { id }, select: { id: true, role: true, branchId: true } });
   if (!target || target.role === "SUPER_ADMIN") return;
 
   await db.$transaction([
-    db.branch.update({ where: { id: target.branchId }, data: { name: shopName, businessType } }),
+    db.branch.update({ where: { id: target.branchId }, data: { name: shopName, businessType, currency } }),
     db.activityLog.create({
       data: {
         branchId: target.branchId,
@@ -84,7 +86,7 @@ export async function updateSubscriber(fd: FormData): Promise<void> {
         action: "SUBSCRIBER_UPDATED",
         entity: "User",
         entityId: target.id,
-        details: { shopName, businessType },
+        details: { shopName, businessType, currency },
       },
     }),
   ]);

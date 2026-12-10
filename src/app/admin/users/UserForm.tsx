@@ -19,6 +19,10 @@ export default function UserForm() {
       <div className="flex gap-2">
         <input name="username" placeholder="اسم الدخول (إنجليزي)" required dir="ltr" className={`${input} min-w-0 flex-1 text-left`} />
         <input name="password" type="password" placeholder="كلمة المرور (8+ أحرف)" required dir="ltr" className={`${input} min-w-0 flex-1 text-left`} />
+        <select name="currency" defaultValue="ILS" aria-label="العملة" className={`${input} w-28`}>
+          <option value="ILS">₪ شيكل</option>
+          <option value="EUR">€ يورو</option>
+        </select>
       </div>
 
       <div className="flex flex-col gap-1.5">

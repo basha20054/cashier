@@ -1,7 +1,9 @@
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { BUSINESS_OPTIONS, getBusinessConfig } from "@/lib/business";
+import { getLang } from "@/lib/i18n-server";
 import AppShell from "@/components/AppShell";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 import UserForm from "./UserForm";
 import { resetSubscriberPassword, setUserActive, updateSubscriber } from "./actions";
 
@@ -9,9 +11,10 @@ const field = "min-h-10 rounded-xl border border-[#e3e6f2] bg-white px-3 text-xs
 
 export default async function UsersPage() {
   const admin = await requirePermission("users:manage");
+  const lang = await getLang();
   const subscribers = await db.user.findMany({
     where: { role: { not: "SUPER_ADMIN" } },
-    include: { branch: { select: { name: true, businessType: true } } },
+    include: { branch: { select: { name: true, businessType: true, currency: true } } },
     orderBy: { createdAt: "desc" },
   });
 
@@ -19,6 +22,10 @@ export default async function UsersPage() {
 
   return (
     <AppShell user={admin} title="إدارة المشتركين">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-bold text-[#646b8c]">اللغة / Language</span>
+        <LanguageSwitcher lang={lang} compact />
+      </div>
       <div className="grid grid-cols-3 gap-2">
         <div className="ck-card text-center">
           <div className="text-[11px] font-bold text-[#646b8c]">المشتركون</div>
@@ -97,6 +104,15 @@ export default async function UsersPage() {
                     {BUSINESS_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
                     ))}
+                  </select>
+                  <select
+                    name="currency"
+                    defaultValue={u.branch.currency}
+                    aria-label="العملة"
+                    className={field}
+                  >
+                    <option value="ILS">₪ شيكل</option>
+                    <option value="EUR">€ يورو</option>
                   </select>
                   <button className="min-h-10 rounded-xl bg-[#4d56a7] px-3 text-xs font-bold text-white">
                     حفظ الخدمة

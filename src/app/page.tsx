@@ -5,6 +5,8 @@ import { requireUser } from "@/lib/auth";
 import { formatMoney } from "@/lib/money";
 import { userCan } from "@/lib/permissions";
 import { formatQty, getBusinessConfig } from "@/lib/business";
+import { getLang } from "@/lib/i18n-server";
+import { tDict } from "@/lib/i18n";
 import { addDays, fmtTime, startOfDay, todayYmd } from "@/lib/time";
 import AppShell from "@/components/AppShell";
 import AddTableFab from "@/components/AddTableFab";
@@ -21,6 +23,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   if (user.role === "SUPER_ADMIN") redirect("/admin/users");
   const { denied } = await searchParams;
   const biz = getBusinessConfig(user.businessType);
+  const lang = await getLang();
+  const t = tDict(lang);
+  const cur = user.currency;
 
   // Restaurant / Cafe accounts land directly on the Tables view ONLY.
   if (biz.hasTables) {
@@ -75,7 +80,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                 <Link key={t.id} href={`/tables/${t.id}`} className={`ck-table ${st.cls}`}>
                   <h3 className="ck-table__name">{t.name}</h3>
                   <p className="ck-table__meta">{st.label}</p>
-                  <span className="ck-table__amount ck-num">{total > 0 ? formatMoney(total) : "—"}</span>
+                  <span className="ck-table__amount ck-num">{total > 0 ? formatMoney(total, cur) : "—"}</span>
                 </Link>
               );
             })}
@@ -138,26 +143,26 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const hero = (
     <>
       <div className="ck-hero">
-        <p className="ck-hero__label">{canReadAll ? "مبيعات اليوم" : "مبيعاتي اليوم"}</p>
-        <div className="ck-hero__amount">{formatMoney(todaySales)}</div>
+        <p className="ck-hero__label">{canReadAll ? t.todaySales : t.myTodaySales}</p>
+        <div className="ck-hero__amount">{formatMoney(todaySales, cur)}</div>
       </div>
       <div className="ck-stats">
         <div className="ck-stat">
-          <span className="ck-stat__label">نقدي</span>
-          <span className="ck-stat__value ck-num">{formatMoney(todayCash)}</span>
+          <span className="ck-stat__label">{t.cash}</span>
+          <span className="ck-stat__value ck-num">{formatMoney(todayCash, cur)}</span>
         </div>
         <div className="ck-stat">
-          <span className="ck-stat__label">إلكتروني</span>
-          <span className="ck-stat__value ck-num">{formatMoney(todayDigital)}</span>
+          <span className="ck-stat__label">{t.digital}</span>
+          <span className="ck-stat__value ck-num">{formatMoney(todayDigital, cur)}</span>
         </div>
         {canReadAll ? (
           <div className="ck-stat ck-stat--profit">
-            <span className="ck-stat__label">صافي الربح</span>
-            <span className="ck-stat__value ck-num">{formatMoney(todayProfit)}</span>
+            <span className="ck-stat__label">{t.netProfit}</span>
+            <span className="ck-stat__value ck-num">{formatMoney(todayProfit, cur)}</span>
           </div>
         ) : (
           <div className="ck-stat ck-stat--profit">
-            <span className="ck-stat__label">الفواتير</span>
+            <span className="ck-stat__label">{t.invoices}</span>
             <span className="ck-stat__value ck-num">{todayCount}</span>
           </div>
         )}
@@ -172,10 +177,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         {canReadAll && (
           <Link href="/invoices" className="ck-card ck-card--cash">
             <span className="ck-card__label">
-              <span className="ck-card__icon" aria-hidden="true">₪</span>
-              الصندوق اليوم (نقدي − مصروفات)
+              <span className="ck-card__icon" aria-hidden="true">{cur === "EUR" ? "€" : "₪"}</span>
+              {t.cashInDrawer}
             </span>
-            <strong className="ck-card__value ck-num">{formatMoney(cashInDrawer)}</strong>
+            <strong className="ck-card__value ck-num">{formatMoney(cashInDrawer, cur)}</strong>
           </Link>
         )}
       </div>
@@ -189,8 +194,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       {/* Quick Actions */}
       <section>
         <div className="ck-section-head">
-          <h2 className="ck-section-title">إجراءات سريعة</h2>
-          {userCan(user, "reports:export") && <Link href="/reports" className="ck-section-link">التقارير ‹</Link>}
+          <h2 className="ck-section-title">{t.quickActions}</h2>
+          {userCan(user, "reports:export") && <Link href="/reports" className="ck-section-link">{t.reports} ‹</Link>}
         </div>
         <div className="ck-quick-actions">
           <Link href="/sell" className="ck-tile ck-tile--sale !text-white">
@@ -199,8 +204,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                 <path d="M12 5v14M5 12h14" />
               </svg>
             </span>
-            <span className="ck-tile__title !text-white">بيع سريع</span>
-            <span className="ck-tile__hint !text-white/90">فاتورة فورية</span>
+            <span className="ck-tile__title !text-white">{t.quickSale}</span>
+            <span className="ck-tile__hint !text-white/90">{t.instantInvoice}</span>
           </Link>
 
           {canPurchases ? (
@@ -212,8 +217,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                   <path d="M3 4h2l2.4 11h11l2-8H6.5" />
                 </svg>
               </span>
-              <span className="ck-tile__title !text-white">المشتريات</span>
-              <span className="ck-tile__hint !text-white/90">ومصاريف</span>
+              <span className="ck-tile__title !text-white">{t.purchases}</span>
+              <span className="ck-tile__hint !text-white/90">{t.andExpenses}</span>
             </Link>
           ) : (
             <Link href="/more" className="ck-tile ck-tile--purchase !text-white">
@@ -222,8 +227,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                   <path d="M4 7h16M4 12h16M4 17h16" />
                 </svg>
               </span>
-              <span className="ck-tile__title !text-white">المزيد</span>
-              <span className="ck-tile__hint !text-white/90">الخيارات</span>
+              <span className="ck-tile__title !text-white">{t.navMore}</span>
+              <span className="ck-tile__hint !text-white/90">{t.navMore}</span>
             </Link>
           )}
 
@@ -237,8 +242,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                   <rect x="13" y="13" width="7" height="7" rx="1.5" />
                 </svg>
               </span>
-              <span className="ck-tile__title !text-white">{biz.itemsLabel}</span>
-              <span className="ck-tile__hint !text-white/90">الأسعار</span>
+              <span className="ck-tile__title !text-white">{biz.hasTables ? t.navMenu : t.navItems}</span>
+              <span className="ck-tile__hint !text-white/90">{t.prices}</span>
             </Link>
           ) : (
             <Link href="/sell" className="ck-tile ck-tile--menu !text-white">
@@ -247,8 +252,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                   <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
                 </svg>
               </span>
-              <span className="ck-tile__title !text-white">طلب جديد</span>
-              <span className="ck-tile__hint !text-white/90">سريع</span>
+              <span className="ck-tile__title !text-white">{t.quickSale}</span>
+              <span className="ck-tile__hint !text-white/90">{t.instantInvoice}</span>
             </Link>
           )}
 
@@ -260,8 +265,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                   <path d="M7 9v10M17 9v10M4 14h16" />
                 </svg>
               </span>
-              <span className="ck-tile__title !text-white">الطاولات</span>
-              <span className="ck-tile__hint !text-white/90">{openTables.length} مفتوحة</span>
+              <span className="ck-tile__title !text-white">{t.navTables}</span>
+              <span className="ck-tile__hint !text-white/90">{openTables.length} {t.openCount}</span>
             </Link>
           ) : canReadAll ? (
             <Link href="/invoices" className="ck-tile ck-tile--debts !text-white">
@@ -271,8 +276,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                   <path d="M9 8h6M9 12h6" />
                 </svg>
               </span>
-              <span className="ck-tile__title !text-white">الفواتير</span>
-              <span className="ck-tile__hint !text-white/90">{todayCount} اليوم</span>
+              <span className="ck-tile__title !text-white">{t.invoices}</span>
+              <span className="ck-tile__hint !text-white/90">{todayCount} {t.todayCount}</span>
             </Link>
           ) : (
             <Link href="/more" className="ck-tile ck-tile--debts !text-white">
@@ -282,8 +287,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                   <path d="M12 8v4l3 2" />
                 </svg>
               </span>
-              <span className="ck-tile__title !text-white">حسابي</span>
-              <span className="ck-tile__hint !text-white/90">الإعدادات</span>
+              <span className="ck-tile__title !text-white">{t.navMore}</span>
+              <span className="ck-tile__hint !text-white/90">{t.navMore}</span>
             </Link>
           )}
         </div>
@@ -329,8 +334,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       {lowStock.length > 0 && (
         <section className="ck-card ck-alerts">
           <div className="ck-alerts__head">
-            <span>تنبيهات المخزون</span>
-            <Link href="/purchases" className="text-xs font-bold text-[#4d56a7]">تزويد المخزون</Link>
+            <span>{t.stockAlerts}</span>
+            <Link href="/purchases" className="text-xs font-bold text-[#4d56a7]">{t.restock}</Link>
           </div>
           <ul className="ck-alerts__list">
             {lowStock.map((p) => {
@@ -341,7 +346,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                   <div className="ck-alert__body">
                     <p className="ck-alert__title">{p.name}</p>
                     <p className="ck-alert__text">
-                      المتبقي: <b className="ck-num">{formatQty(q)}</b> {p.unit}
+                      {t.remaining}: <b className="ck-num">{formatQty(q)}</b> {p.unit}
                     </p>
                   </div>
                 </li>
@@ -354,12 +359,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       {/* Latest Invoices Today */}
       <section>
         <div className="ck-section-head">
-          <h2 className="ck-section-title">آخر فواتير اليوم</h2>
-          {canReadAll && <Link href="/invoices" className="ck-section-link">كل الفواتير ‹</Link>}
+          <h2 className="ck-section-title">{t.latestInvoicesToday}</h2>
+          {canReadAll && <Link href="/invoices" className="ck-section-link">{t.allInvoices} ‹</Link>}
         </div>
         {latestInvoices.length === 0 ? (
           <div className="ck-card text-sm text-[#646b8c]">
-            لا توجد فواتير اليوم بعد. اضغط على زر <b>بيع</b> بالأسفل لإصدار أول فاتورة.
+            {t.noInvoicesToday}
           </div>
         ) : (
           <div className="flex flex-col gap-2">
@@ -379,7 +384,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                     <span dir="ltr">{fmtTime(inv.createdAt)}</span>
                   </div>
                 </div>
-                <b className="ck-num text-base text-[#4d56a7]">{formatMoney(inv.totalCents)}</b>
+                <b className="ck-num text-base text-[#4d56a7]">{formatMoney(inv.totalCents, cur)}</b>
               </Link>
             ))}
           </div>

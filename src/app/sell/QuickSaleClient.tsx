@@ -40,11 +40,13 @@ export default function QuickSaleClient({
   businessType,
   branchName,
   cashierName,
+  currency = "ILS",
 }: {
   categories: Category[];
   businessType: BusinessType;
   branchName: string;
   cashierName: string;
+  currency?: string;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -306,7 +308,7 @@ export default function QuickSaleClient({
                   </span>
                 </div>
                 <div className="flex w-full items-center justify-between text-xs">
-                  <span className="ck-num font-extrabold text-[#4d56a7]">{formatMoney(p.priceCents)}</span>
+                  <span className="ck-num font-extrabold text-[#4d56a7]">{formatMoney(p.priceCents, currency)}</span>
                   {p.tracksStock && (
                     <span className={p.stockQty <= 5 ? "font-bold text-[#d64545]" : "text-[#646b8c]"}>
                       متوفر {formatQty(p.stockQty)}
@@ -347,8 +349,8 @@ export default function QuickSaleClient({
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-bold text-sm">{item.name}</div>
                       <div className="text-xs text-[#646b8c]">
-                        <span className="ck-num">{formatMoney(item.unitPriceCents)}</span> / {item.unit} ·{" "}
-                        <b className="ck-num text-[#4d56a7]">{formatMoney(Math.round(item.qty * item.unitPriceCents))}</b>
+                        <span className="ck-num">{formatMoney(item.unitPriceCents, currency)}</span> / {item.unit} ·{" "}
+                        <b className="ck-num text-[#4d56a7]">{formatMoney(Math.round(item.qty * item.unitPriceCents), currency)}</b>
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
@@ -434,7 +436,7 @@ export default function QuickSaleClient({
 
         <div className="flex items-center justify-between border-t border-[#e3e6f2] pt-3 text-xl font-extrabold">
           <span>الإجمالي</span>
-          <span className="ck-num text-[#4d56a7]">{formatMoney(totalCents)}</span>
+          <span className="ck-num text-[#4d56a7]">{formatMoney(totalCents, currency)}</span>
         </div>
 
         {error && (
@@ -447,7 +449,7 @@ export default function QuickSaleClient({
           confirm ? (
             <div className="flex flex-col gap-2 rounded-2xl border-2 border-[#4d56a7] bg-[#eef0fa] p-3">
               <p className="text-center text-base font-extrabold text-[#2e3575]">
-                تأكيد تحصيل <span className="ck-num">{formatMoney(totalCents)}</span>{" "}
+                تأكيد تحصيل <span className="ck-num">{formatMoney(totalCents, currency)}</span>{" "}
                 {confirm === "CASH" ? "نقداً" : "إلكترونياً"}؟
               </p>
               <div className="flex gap-2">

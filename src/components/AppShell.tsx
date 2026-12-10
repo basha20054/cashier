@@ -2,12 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { userCan } from "@/lib/permissions";
 import { getBusinessConfig } from "@/lib/business";
+import { getLang } from "@/lib/i18n-server";
+import { tDict } from "@/lib/i18n";
 import type { SessionUser } from "@/lib/session";
 import { logout } from "@/app/login/actions";
 import BottomNav, { type NavItem } from "./BottomNav";
 import OfflineProvider from "./OfflineProvider";
 
-export default function AppShell({
+export default async function AppShell({
   user,
   title,
   hero,
@@ -18,6 +20,9 @@ export default function AppShell({
   hero?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const lang = await getLang();
+  const t = tDict(lang);
+
   // Platform owner (SUPER_ADMIN) only sees the subscriber management workspace — no cashier nav or screens.
   if (user.role === "SUPER_ADMIN") {
     return (
@@ -34,9 +39,9 @@ export default function AppShell({
                 </div>
                 <div className="ck-header__shop">
                   <h1 className="ck-header__title truncate" style={{ fontSize: "1.2rem" }}>
-                    {title ?? "إدارة المشتركين"}
+                    {t.superAdminTitle}
                   </h1>
-                  <p className="ck-header__subtitle truncate">لوحة المدير العام · {user.name}</p>
+                  <p className="ck-header__subtitle truncate">{t.superAdminSub} · {user.name}</p>
                 </div>
               </div>
               <form action={logout}>
@@ -44,7 +49,7 @@ export default function AppShell({
                   type="submit"
                   className="shrink-0 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-white/25"
                 >
-                  تسجيل الخروج
+                  {t.logout}
                 </button>
               </form>
             </div>
@@ -66,14 +71,16 @@ export default function AppShell({
   // For RESTAURANT mode, the first tab is "الطاولات" (/) instead of "الرئيسية".
   const rightItems: NavItem[] = [
     biz.hasTables
-      ? { href: "/", label: "الطاولات", icon: "tables", match: ["/", "/tables"] }
-      : { href: "/", label: "الرئيسية", icon: "home", match: ["/"] },
-    ...(canMenu ? [{ href: "/menu", label: biz.itemsLabel, icon: "items" as const, match: ["/menu"] }] : []),
+      ? { href: "/", label: t.navTables, icon: "tables", match: ["/", "/tables"] }
+      : { href: "/", label: t.navHome, icon: "home", match: ["/"] },
+    ...(canMenu
+      ? [{ href: "/menu", label: biz.hasTables ? t.navMenu : t.navItems, icon: "items" as const, match: ["/menu"] }]
+      : []),
   ];
 
   const leftItems: NavItem[] = [
-    ...(canInvoices ? [{ href: "/invoices", label: "الفواتير", icon: "invoices" as const, match: ["/invoices"] }] : []),
-    { href: "/more", label: "المزيد", icon: "more", match: ["/more", "/purchases", "/reports", "/tables"] },
+    ...(canInvoices ? [{ href: "/invoices", label: t.navInvoices, icon: "invoices" as const, match: ["/invoices"] }] : []),
+    { href: "/more", label: t.navMore, icon: "more", match: ["/more", "/purchases", "/reports", "/tables"] },
   ];
 
   const warmRoutes = [
@@ -123,13 +130,13 @@ export default function AppShell({
         </div>
       </header>
 
-      <OfflineProvider warmRoutes={warmRoutes} />
+      <OfflineProvider warmRoutes={warmRoutes} lang={lang} />
 
       <main className={`ck-container flex flex-1 flex-col gap-4 ${hero ? "" : "pt-4"} print:max-w-none print:p-0`}>
         {children}
       </main>
 
-      <BottomNav rightItems={rightItems} leftItems={leftItems} fab={biz.hasTables ? undefined : { href: "/sell", label: "بيع" }} />
+      <BottomNav rightItems={rightItems} leftItems={leftItems} fab={biz.hasTables ? undefined : { href: "/sell", label: t.navSell }} />
     </div>
   );
 }

@@ -52,8 +52,8 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                 <tr key={i.id} className="border-b border-[#f5f6fb]">
                   <td className="py-1.5">{i.productName}</td>
                   <td className="ck-num">{formatQty(q)}</td>
-                  <td className="ck-num">{formatMoney(i.unitPriceCents)}</td>
-                  <td className="ck-num font-bold">{formatMoney(Math.round(q * i.unitPriceCents))}</td>
+                  <td className="ck-num">{formatMoney(i.unitPriceCents, inv.branch.currency)}</td>
+                  <td className="ck-num font-bold">{formatMoney(Math.round(q * i.unitPriceCents), inv.branch.currency)}</td>
                 </tr>
               );
             })}
@@ -61,7 +61,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         </table>
         <div className="flex justify-between text-xl font-extrabold">
           <span>الإجمالي</span>
-          <span className="ck-num text-[#4d56a7]">{formatMoney(inv.totalCents)}</span>
+          <span className="ck-num text-[#4d56a7]">{formatMoney(inv.totalCents, inv.branch.currency)}</span>
         </div>
         <div className="text-xs text-[#646b8c]">طريقة الدفع: {inv.payments.map((p) => METHOD[p.method]).join("، ")}</div>
       </article>

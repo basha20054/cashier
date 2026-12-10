@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+import { tDict, type Lang } from "@/lib/i18n";
 import {
   getSyncQueue,
   markOfflineInvoiceSynced,
@@ -19,7 +20,8 @@ const subscribeOnline = (cb: () => void) => {
   };
 };
 
-export default function OfflineProvider({ warmRoutes }: { warmRoutes: string[] }) {
+export default function OfflineProvider({ warmRoutes, lang = "ar" }: { warmRoutes: string[]; lang?: Lang }) {
+  const t = tDict(lang);
   const router = useRouter();
   const online = useSyncExternalStore(
     subscribeOnline,
@@ -135,10 +137,10 @@ export default function OfflineProvider({ warmRoutes }: { warmRoutes: string[] }
     <div className="ck-container mt-3 print:hidden">
       {!online && (
         <div className="flex items-center justify-between gap-2 rounded-xl border border-[#ffd5a8] bg-[#fff3e4] px-3 py-2 text-xs font-bold text-[#7a4212]">
-          <span>وضع بدون إنترنت — يتم الحفظ محلياً</span>
+          <span>{t.offlineBanner}</span>
           {queue.length > 0 && (
             <span className="rounded-full bg-[#e87744] px-2 py-0.5 text-[11px] text-white">
-              {queue.length} بانتظار النت
+              {queue.length} {t.waitingNet}
             </span>
           )}
         </div>
@@ -146,14 +148,14 @@ export default function OfflineProvider({ warmRoutes }: { warmRoutes: string[] }
 
       {online && syncing && (
         <div className="flex items-center justify-between gap-2 rounded-xl border border-[#ccd1ef] bg-[#eef0fa] px-3 py-2 text-xs font-bold text-[#3d4592]">
-          <span>جارٍ مزامنة {queue.length} عملية محفوظة...</span>
+          <span>{t.syncingNow} ({queue.length})</span>
         </div>
       )}
 
       {online && !syncing && queue.length > 0 && (
         <div className="flex items-center justify-between gap-2 rounded-xl border border-[#ffc7ad] bg-[#fff0ea] px-3 py-2 text-xs font-bold text-[#c95224]">
           <span>
-            بانتظار المزامنة ({queue.length})
+            {t.pendingSync} ({queue.length})
             {queue[0]?.error ? ` · ${queue[0].error}` : ""}
           </span>
           <button
@@ -161,14 +163,14 @@ export default function OfflineProvider({ warmRoutes }: { warmRoutes: string[] }
             onClick={syncNow}
             className="rounded-lg bg-[#4d56a7] px-2.5 py-1 text-[11px] font-bold text-white"
           >
-            مزامنة الآن
+            {t.syncNowBtn}
           </button>
         </div>
       )}
 
       {online && !syncing && queue.length === 0 && justSynced > 0 && (
         <div className="rounded-xl border border-[#c4e2d0] bg-[#e0f5ec] px-3 py-2 text-xs font-bold text-[#1c8a5f]">
-          تمت مزامنة {justSynced} عملية مع السيرفر بنجاح ✓
+          {t.syncedOk} ({justSynced})
         </div>
       )}
     </div>
