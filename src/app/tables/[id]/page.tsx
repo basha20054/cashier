@@ -41,7 +41,7 @@ export default async function TablePage({ params }: { params: Promise<{ id: stri
           .map((c) => ({
             id: c.id,
             name: c.name,
-            products: c.products.map((p) => ({ id: p.id, name: p.name, priceCents: p.priceCents })),
+            products: c.products.map((p) => ({ id: p.id, name: p.name, priceCents: p.priceCents, imageUrl: p.imageUrl })),
           }))}
       />
     </AppShell>

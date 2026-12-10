@@ -15,7 +15,7 @@ import {
 import { addItem, payOrder, requestBill, setItemQty } from "../actions";
 
 type Item = { id: string; productId: string; name: string; qty: number; unitPriceCents: number };
-type Category = { id: string; name: string; products: { id: string; name: string; priceCents: number }[] };
+type Category = { id: string; name: string; products: { id: string; name: string; priceCents: number; imageUrl?: string | null }[] };
 type Method = "CASH" | "DIGITAL";
 
 export default function OrderScreen(props: {
@@ -229,10 +229,16 @@ export default function OrderScreen(props: {
                 key={p.id}
                 disabled={pending}
                 onClick={() => handleAddProduct(p)}
-                className="ck-card ck-card--interactive flex min-h-20 flex-col items-start justify-between text-right active:bg-[#eef0fa] disabled:opacity-60"
+                className="ck-card ck-card--interactive flex min-h-20 items-center gap-2.5 text-right active:bg-[#eef0fa] disabled:opacity-60"
               >
-                <b className="text-sm">{p.name}</b>
-                <span className="ck-num text-xs font-bold text-[#4d56a7]">{formatMoney(p.priceCents)}</span>
+                {p.imageUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.imageUrl} alt="" className="size-12 shrink-0 rounded-xl border border-[#e3e6f2] object-cover" />
+                )}
+                <div className="flex min-w-0 flex-1 flex-col items-start justify-between gap-1">
+                  <b className="line-clamp-2 text-sm leading-snug">{p.name}</b>
+                  <span className="ck-num text-xs font-bold text-[#4d56a7]">{formatMoney(p.priceCents)}</span>
+                </div>
               </button>
             ))}
           </div>

@@ -5,6 +5,7 @@ import { centsToInput } from "@/lib/money";
 import { getBusinessConfig, PRODUCT_UNITS } from "@/lib/business";
 import AppShell from "@/components/AppShell";
 import ConfirmButton from "./ConfirmButton";
+import ImagePicker from "./ImagePicker";
 import { createCategory, createProduct, deleteCategory, deleteProduct, renameCategory, updateProduct } from "./actions";
 
 const field = "min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm";
@@ -53,6 +54,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
             <input name="price" inputMode="decimal" placeholder="سعر البيع ₪" required dir="ltr" className={`${field} min-w-0 flex-1 text-left`} />
             <input name="cost" inputMode="decimal" placeholder="التكلفة ₪" dir="ltr" className={`${field} min-w-0 flex-1 text-left`} />
           </div>
+          <ImagePicker />
           <button className="min-h-11 rounded-xl bg-[#4d56a7] text-sm font-bold text-white">إضافة الصنف</button>
         </form>
       )}
@@ -80,6 +82,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
               <form action={updateProduct} className="flex flex-col gap-2">
                 <input type="hidden" name="id" value={p.id} />
                 <input name="name" defaultValue={p.name} required className={field} />
+                <ImagePicker initialUrl={p.imageUrl} />
                 {canManage && (
                   <div className="flex gap-2">
                     <select name="categoryId" defaultValue={c.id} aria-label="التصنيف" className={`${field} min-w-0 flex-1`}>

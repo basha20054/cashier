@@ -13,6 +13,14 @@ const isUnique = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestErr
 const text = z.string().trim().min(1).max(60);
 const unitText = z.string().trim().min(1).max(20);
 
+function parseImageUrl(raw: FormDataEntryValue | null): string | null {
+  const s = String(raw ?? "").trim();
+  if (!s) return null;
+  if (s.length > 45_000) return null;
+  if (s.startsWith("data:image/") || s.startsWith("https://") || s.startsWith("http://")) return s;
+  return null;
+}
+
 export async function createCategory(fd: FormData): Promise<void> {
   const admin = await requirePermission("menu:manage");
   const n = text.safeParse(fd.get("name"));
@@ -31,13 +39,14 @@ export async function createProduct(fd: FormData): Promise<void> {
   const admin = await requirePermission("menu:manage");
   const n = text.safeParse(fd.get("name"));
   const u = unitText.safeParse(fd.get("unit") || "قطعة");
+  const imageUrl = parseImageUrl(fd.get("imageUrl"));
   const price = parseMoneyToCents(String(fd.get("price") ?? ""));
   const cost = parseMoneyToCents(String(fd.get("cost") || "0"));
   const categoryId = String(fd.get("categoryId") ?? "");
   if (!n.success || !u.success || price === null || cost === null) return back("تحقق من الاسم والسعر والتكلفة (أرقام بحد أقصى خانتين عشريتين)");
   const cat = await db.category.findFirst({ where: { id: categoryId, branchId: admin.branchId, deleted: false } });
   if (!cat) return back("اختر تصنيفاً");
-  const p = await db.product.create({ data: { branchId: admin.branchId, categoryId, name: n.data, unit: u.data, priceCents: price, costCents: cost } });
+  const p = await db.product.create({ data: { branchId: admin.branchId, categoryId, name: n.data, unit: u.data, imageUrl, priceCents: price, costCents: cost } });
   await db.activityLog.create({ data: { branchId: admin.branchId, userId: admin.id, action: "PRODUCT_CREATED", entity: "Product", entityId: p.id, details: { name: n.data, unit: u.data, priceCents: price } } });
   revalidatePath("/menu");
   revalidatePath("/sell");
@@ -55,6 +64,7 @@ export async function updateProduct(fd: FormData): Promise<void> {
   const cost = canManage ? parseMoneyToCents(String(fd.get("cost") || "0")) : 0;
   if (!n.success || !u.success || price === null || cost === null) return back("تحقق من الاسم والسعر والتكلفة");
   const available = fd.get("available") === "on";
+  const imageUrl = parseImageUrl(fd.get("imageUrl"));
   let categoryId: string | undefined;
   let tracksStock = false;
   let stockQty = 0;
@@ -76,7 +86,7 @@ export async function updateProduct(fd: FormData): Promise<void> {
     if (!before) return true;
     await tx.product.update({
       where: { id },
-      data: { name: n.data, priceCents: price, available, ...(canManage ? { unit: u.data, costCents: cost, categoryId, tracksStock, ...(tracksStock ? { stockQty } : {}) } : {}) },
+      data: { name: n.data, imageUrl, priceCents: price, available, ...(canManage ? { unit: u.data, costCents: cost, categoryId, tracksStock, ...(tracksStock ? { stockQty } : {}) } : {}) },
     });
     // A manual stock change is recorded as an ADJUSTMENT movement, so stock stays auditable.
     const delta = stockQty - Number(before.stockQty);
