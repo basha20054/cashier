@@ -31,6 +31,7 @@ enum OrderStatus {
 enum PaymentMethod {
   CASH
   DIGITAL
+  DEBT
 }
 enum InvoiceStatus {
   PAID
@@ -59,6 +60,8 @@ model Branch {
   expenses   Expense[]
   logs       ActivityLog[]
   movements  InventoryMovement[]
+  debtors    Debtor[]
+  debtEntries DebtEntry[]
 }
 
 model User {
@@ -298,4 +301,31 @@ model ActivityLog {
   branch    Branch?  @relation(fields: [branchId], references: [id])
   user      User?    @relation(fields: [userId], references: [id])
   @@index([createdAt])
+}
+
+model Debtor {
+  id           String      @id @default(uuid())
+  branchId     String
+  name         String
+  phone        String?
+  balanceCents Int         @default(0)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  branch       Branch      @relation(fields: [branchId], references: [id])
+  entries      DebtEntry[]
+  @@unique([branchId, name])
+  @@index([branchId, balanceCents])
+}
+
+model DebtEntry {
+  id          String   @id @default(uuid())
+  branchId    String
+  debtorId    String
+  invoiceId   String?
+  amountCents Int      // + debt added, - payment received
+  note        String?
+  createdAt   DateTime @default(now())
+  branch      Branch   @relation(fields: [branchId], references: [id])
+  debtor      Debtor   @relation(fields: [debtorId], references: [id], onDelete: Cascade)
+  @@index([debtorId, createdAt])
 }

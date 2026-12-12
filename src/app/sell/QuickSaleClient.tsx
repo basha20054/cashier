@@ -69,7 +69,8 @@ export default function QuickSaleClient({
   const [customPrice, setCustomPrice] = useState("");
   const [customQty, setCustomQty] = useState("1");
 
-  const [confirm, setConfirm] = useState<"CASH" | "DIGITAL" | null>(null);
+  const [confirm, setConfirm] = useState<"CASH" | "DIGITAL" | "DEBT" | null>(null);
+  const [debtorName, setDebtorName] = useState("");
   const [error, setError] = useState("");
   const payId = useRef<string | null>(null);
 
@@ -141,14 +142,19 @@ export default function QuickSaleClient({
     setShowCustom(false);
   };
 
-  const checkout = (method: "CASH" | "DIGITAL") =>
+  const checkout = (method: "CASH" | "DIGITAL" | "DEBT") =>
     startTransition(async () => {
       setError("");
+      if (method === "DEBT" && !debtorName.trim()) {
+        setError("أدخل اسم صاحب الدين");
+        return;
+      }
       payId.current ??= newUuid();
       const uuid = payId.current;
       const payload = {
         clientUuid: uuid,
         method,
+        debtorName: method === "DEBT" ? debtorName.trim() : undefined,
         label: label.trim() || undefined,
         items: cart.map((l) => ({
           productId: l.productId,
@@ -163,7 +169,7 @@ export default function QuickSaleClient({
           uuid,
           branchName,
           cashierName,
-          tableName: payload.label ?? "بيع مباشر",
+          tableName: method === "DEBT" ? debtorName.trim() : (payload.label ?? "بيع مباشر"),
           method,
           totalCents,
           createdAt: new Date().toISOString(),
@@ -449,9 +455,20 @@ export default function QuickSaleClient({
           confirm ? (
             <div className="flex flex-col gap-2 rounded-2xl border-2 border-[#4d56a7] bg-[#eef0fa] p-3">
               <p className="text-center text-base font-extrabold text-[#2e3575]">
-                تأكيد تحصيل <span className="ck-num">{formatMoney(totalCents, currency)}</span>{" "}
-                {confirm === "CASH" ? "نقداً" : "إلكترونياً"}؟
+                تأكيد {confirm === "DEBT" ? "تسجيل دين" : "تحصيل"}{" "}
+                <span className="ck-num">{formatMoney(totalCents, currency)}</span>{" "}
+                {confirm === "CASH" ? "نقداً" : confirm === "DIGITAL" ? "إلكترونياً" : ""}؟
               </p>
+              {confirm === "DEBT" && (
+                <input
+                  value={debtorName}
+                  onChange={(e) => setDebtorName(e.target.value)}
+                  maxLength={60}
+                  autoFocus
+                  placeholder="اسم صاحب الدين (مطلوب)"
+                  className="min-h-11 rounded-xl border border-[#ccd1ef] bg-white px-3 text-sm"
+                />
+              )}
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -488,6 +505,14 @@ export default function QuickSaleClient({
                 className="min-h-13 flex-1 rounded-xl bg-[#e87744] font-bold text-white shadow-sm disabled:opacity-50"
               >
                 دفع إلكتروني
+              </button>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => setConfirm("DEBT")}
+                className="min-h-13 flex-1 rounded-xl bg-[#d98236] font-bold text-white shadow-sm disabled:opacity-50"
+              >
+                دين
               </button>
             </div>
           )

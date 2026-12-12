@@ -93,37 +93,6 @@ export async function updateSubscriber(fd: FormData): Promise<void> {
   revalidatePath("/admin/users");
 }
 
-const passwordSchema = z.object({
-  id: z.string().uuid(),
-  password: z.string().min(8).max(200),
-});
-
-export async function resetSubscriberPassword(fd: FormData): Promise<void> {
-  const admin = await requirePermission("users:manage");
-  const parsed = passwordSchema.safeParse(Object.fromEntries(fd));
-  if (!parsed.success) return;
-
-  const { id, password } = parsed.data;
-  const target = await db.user.findUnique({ where: { id }, select: { id: true, role: true, branchId: true } });
-  if (!target || target.role === "SUPER_ADMIN") return;
-
-  const passwordHash = await hashPassword(password);
-  await db.$transaction([
-    db.user.update({ where: { id }, data: { passwordHash } }),
-    db.session.deleteMany({ where: { userId: id } }),
-    db.activityLog.create({
-      data: {
-        branchId: target.branchId,
-        userId: admin.id,
-        action: "SUBSCRIBER_PASSWORD_RESET",
-        entity: "User",
-        entityId: id,
-      },
-    }),
-  ]);
-  revalidatePath("/admin/users");
-}
-
 export async function setUserActive(fd: FormData): Promise<void> {
   const admin = await requirePermission("users:manage");
   const id = String(fd.get("id") ?? "");

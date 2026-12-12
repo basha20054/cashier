@@ -13,11 +13,11 @@ export const EXPORT_TYPES = {
 export type ExportType = keyof typeof EXPORT_TYPES;
 
 export type InvoiceRow = { number: number; createdAt: Date; tableName: string; cashier: string; methods: string; status: "PAID" | "VOID"; totalCents: number; cogsCents: number; cashCents: number; digitalCents: number };
-export type PurchaseRow = { purchasedAt: Date; supplier: string; method: "CASH" | "DIGITAL"; notes: string; items: { name: string; qty: number; unitCostCents: number; totalCents: number }[] };
+export type PurchaseRow = { purchasedAt: Date; supplier: string; method: "CASH" | "DIGITAL" | "DEBT"; notes: string; items: { name: string; qty: number; unitCostCents: number; totalCents: number }[] };
 export type ExpenseRow = { spentAt: Date; title: string; amountCents: number; notes: string };
 export type ExportData = { from: string; to: string; invoices: InvoiceRow[]; purchases: PurchaseRow[]; expenses: ExpenseRow[] };
 
-const METHOD_AR = { CASH: "نقدي", DIGITAL: "إلكتروني" } as const;
+const METHOD_AR = { CASH: "نقدي", DIGITAL: "إلكتروني", DEBT: "دين" } as const;
 const PAID_AR = "مدفوعة";
 const MONEY = "#,##0.00";
 const m = (cents: number) => cents / 100; // display only; every stored amount stays in integer agorot
@@ -135,7 +135,7 @@ function paymentsSheet(wb: ExcelJS.Workbook, d: ExportData) {
   const paid = d.invoices.filter((i) => i.status === "PAID");
   const salesCash = sum(paid.map((i) => i.cashCents));
   const salesDigital = sum(paid.map((i) => i.digitalCents));
-  const buy = (method: "CASH" | "DIGITAL") => sum(d.purchases.filter((p) => p.method === method).flatMap((p) => p.items.map((i) => i.totalCents)));
+  const buy = (method: "CASH" | "DIGITAL" | "DEBT") => sum(d.purchases.filter((p) => p.method === method).flatMap((p) => p.items.map((i) => i.totalCents)));
   ws.addRow({ a: "المبيعات النقدية", b: m(salesCash) });
   ws.addRow({ a: "المبيعات الإلكترونية", b: m(salesDigital) });
   ws.addRow({ a: "إجمالي المبيعات" });

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
+import { recordDebtCharge } from "@/lib/debt";
 
 class UserError extends Error {}
 type Result = { error?: string };
@@ -88,8 +89,9 @@ export async function requestBill(tableId: string): Promise<Result> {
 
 const paySchema = z.object({
   orderId: z.string().uuid(),
-  method: z.enum(["CASH", "DIGITAL"]),
+  method: z.enum(["CASH", "DIGITAL", "DEBT"]),
   clientUuid: z.string().uuid(),
+  debtorName: z.string().trim().max(60).optional(),
 });
 
 /**
@@ -97,10 +99,18 @@ const paySchema = z.object({
  * table freed + stock movements. If anything fails, nothing is saved and the table stays open.
  * `clientUuid` makes it idempotent: the same request twice returns the same invoice.
  */
-export async function payOrder(orderId: string, method: "CASH" | "DIGITAL", clientUuid: string): Promise<Result & { invoiceId?: string }> {
+export async function payOrder(
+  orderId: string,
+  method: "CASH" | "DIGITAL" | "DEBT",
+  clientUuid: string,
+  debtorName?: string,
+): Promise<Result & { invoiceId?: string }> {
   const user = await requirePermission("payments:create");
-  const parsed = paySchema.safeParse({ orderId, method, clientUuid });
+  const parsed = paySchema.safeParse({ orderId, method, clientUuid, debtorName });
   if (!parsed.success) return { error: "بيانات غير صالحة" };
+  if (method === "DEBT" && !parsed.data.debtorName?.trim()) {
+    return { error: "أدخل اسم صاحب الدين" };
+  }
 
   const findDuplicate = async () => {
     const dup = await db.invoice.findUnique({ where: { clientUuid } });
@@ -165,6 +175,16 @@ export async function payOrder(orderId: string, method: "CASH" | "DIGITAL", clie
         await tx.order.update({ where: { id: order.id }, data: { status: "PAID" } });
         if (order.tableId) await tx.diningTable.update({ where: { id: order.tableId }, data: { status: "AVAILABLE" } });
 
+        if (method === "DEBT") {
+          await recordDebtCharge(tx, {
+            branchId: user.branchId,
+            debtorName: parsed.data.debtorName!,
+            invoiceId: inv.id,
+            amountCents: subtotal,
+            note: `${order.table?.name ?? "طاولة"} · فاتورة #${number}`,
+          });
+        }
+
         for (const it of order.items) {
           if (!it.productId || !it.product?.tracksStock) continue;
           await tx.product.update({ where: { id: it.productId }, data: { stockQty: { decrement: it.qty } } });
@@ -182,6 +202,7 @@ export async function payOrder(orderId: string, method: "CASH" | "DIGITAL", clie
     );
     revalidatePath("/tables/[id]", "page");
     revalidatePath("/tables");
+    revalidatePath("/reports/debts");
     revalidatePath("/");
     return { invoiceId: invoice.id };
   } catch (e) {

@@ -414,7 +414,9 @@ export const ModelName = {
   InventoryMovement: 'InventoryMovement',
   Expense: 'Expense',
   Setting: 'Setting',
-  ActivityLog: 'ActivityLog'
+  ActivityLog: 'ActivityLog',
+  Debtor: 'Debtor',
+  DebtEntry: 'DebtEntry'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -430,7 +432,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "branch" | "user" | "session" | "diningTable" | "category" | "product" | "order" | "orderItem" | "invoice" | "invoiceItem" | "payment" | "supplier" | "purchase" | "purchaseItem" | "inventoryMovement" | "expense" | "setting" | "activityLog"
+    modelProps: "branch" | "user" | "session" | "diningTable" | "category" | "product" | "order" | "orderItem" | "invoice" | "invoiceItem" | "payment" | "supplier" | "purchase" | "purchaseItem" | "inventoryMovement" | "expense" | "setting" | "activityLog" | "debtor" | "debtEntry"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1766,6 +1768,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Debtor: {
+      payload: Prisma.$DebtorPayload<ExtArgs>
+      fields: Prisma.DebtorFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DebtorFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtorPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DebtorFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtorPayload>
+        }
+        findFirst: {
+          args: Prisma.DebtorFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtorPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DebtorFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtorPayload>
+        }
+        findMany: {
+          args: Prisma.DebtorFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtorPayload>[]
+        }
+        create: {
+          args: Prisma.DebtorCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtorPayload>
+        }
+        createMany: {
+          args: Prisma.DebtorCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DebtorCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtorPayload>[]
+        }
+        delete: {
+          args: Prisma.DebtorDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtorPayload>
+        }
+        update: {
+          args: Prisma.DebtorUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtorPayload>
+        }
+        deleteMany: {
+          args: Prisma.DebtorDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DebtorUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DebtorUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtorPayload>[]
+        }
+        upsert: {
+          args: Prisma.DebtorUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtorPayload>
+        }
+        aggregate: {
+          args: Prisma.DebtorAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDebtor>
+        }
+        groupBy: {
+          args: Prisma.DebtorGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DebtorGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DebtorCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DebtorCountAggregateOutputType> | number
+        }
+      }
+    }
+    DebtEntry: {
+      payload: Prisma.$DebtEntryPayload<ExtArgs>
+      fields: Prisma.DebtEntryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DebtEntryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtEntryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DebtEntryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtEntryPayload>
+        }
+        findFirst: {
+          args: Prisma.DebtEntryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtEntryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DebtEntryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtEntryPayload>
+        }
+        findMany: {
+          args: Prisma.DebtEntryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtEntryPayload>[]
+        }
+        create: {
+          args: Prisma.DebtEntryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtEntryPayload>
+        }
+        createMany: {
+          args: Prisma.DebtEntryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DebtEntryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtEntryPayload>[]
+        }
+        delete: {
+          args: Prisma.DebtEntryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtEntryPayload>
+        }
+        update: {
+          args: Prisma.DebtEntryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtEntryPayload>
+        }
+        deleteMany: {
+          args: Prisma.DebtEntryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DebtEntryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DebtEntryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtEntryPayload>[]
+        }
+        upsert: {
+          args: Prisma.DebtEntryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DebtEntryPayload>
+        }
+        aggregate: {
+          args: Prisma.DebtEntryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDebtEntry>
+        }
+        groupBy: {
+          args: Prisma.DebtEntryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DebtEntryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DebtEntryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DebtEntryCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2038,6 +2188,32 @@ export const ActivityLogScalarFieldEnum = {
 } as const
 
 export type ActivityLogScalarFieldEnum = (typeof ActivityLogScalarFieldEnum)[keyof typeof ActivityLogScalarFieldEnum]
+
+
+export const DebtorScalarFieldEnum = {
+  id: 'id',
+  branchId: 'branchId',
+  name: 'name',
+  phone: 'phone',
+  balanceCents: 'balanceCents',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DebtorScalarFieldEnum = (typeof DebtorScalarFieldEnum)[keyof typeof DebtorScalarFieldEnum]
+
+
+export const DebtEntryScalarFieldEnum = {
+  id: 'id',
+  branchId: 'branchId',
+  debtorId: 'debtorId',
+  invoiceId: 'invoiceId',
+  amountCents: 'amountCents',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type DebtEntryScalarFieldEnum = (typeof DebtEntryScalarFieldEnum)[keyof typeof DebtEntryScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2444,6 +2620,8 @@ export type GlobalOmitConfig = {
   expense?: Prisma.ExpenseOmit
   setting?: Prisma.SettingOmit
   activityLog?: Prisma.ActivityLogOmit
+  debtor?: Prisma.DebtorOmit
+  debtEntry?: Prisma.DebtEntryOmit
 }
 
 /* Types for Logging */

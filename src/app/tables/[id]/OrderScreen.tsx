@@ -16,7 +16,7 @@ import { addItem, payOrder, requestBill, setItemQty } from "../actions";
 
 type Item = { id: string; productId: string; name: string; qty: number; unitPriceCents: number };
 type Category = { id: string; name: string; products: { id: string; name: string; priceCents: number; imageUrl?: string | null }[] };
-type Method = "CASH" | "DIGITAL";
+type Method = "CASH" | "DIGITAL" | "DEBT";
 
 export default function OrderScreen(props: {
   table: { id: string; name: string; status: string };
@@ -35,6 +35,7 @@ export default function OrderScreen(props: {
   const [offlineMode, setOfflineMode] = useState(false);
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState<Method | null>(null);
+  const [debtorName, setDebtorName] = useState("");
   const payId = useRef<string | null>(null);
 
   const draftKey = `table_order_${table.id}`;
@@ -150,6 +151,10 @@ export default function OrderScreen(props: {
   const pay = (method: Method) =>
     startTransition(async () => {
       setError("");
+      if (method === "DEBT" && !debtorName.trim()) {
+        setError("أدخل اسم صاحب الدين");
+        return;
+      }
       payId.current ??= newUuid();
       const uuid = payId.current;
 
@@ -158,7 +163,7 @@ export default function OrderScreen(props: {
           uuid,
           branchName,
           cashierName,
-          tableName: table.name,
+          tableName: method === "DEBT" ? debtorName.trim() : table.name,
           method,
           totalCents: total,
           createdAt: new Date().toISOString(),
@@ -174,6 +179,7 @@ export default function OrderScreen(props: {
             clientUuid: uuid,
             tableId: table.id,
             method,
+            debtorName: method === "DEBT" ? debtorName.trim() : undefined,
             items: items.filter((i) => i.productId).map((i) => ({ productId: i.productId, qty: i.qty })),
           },
           createdAt: Date.now(),
@@ -187,7 +193,7 @@ export default function OrderScreen(props: {
       }
 
       try {
-        const r = await payOrder(orderId, method, uuid);
+        const r = await payOrder(orderId, method, uuid, method === "DEBT" ? debtorName.trim() : undefined);
         if (r.invoiceId) router.push(`/invoices/${r.invoiceId}`);
         else setError(r.error ?? "تعذّر إتمام الدفع");
       } catch {
@@ -277,7 +283,20 @@ export default function OrderScreen(props: {
           )}
           {confirm ? (
             <div className="flex flex-col gap-2 rounded-2xl border-2 border-[#4d56a7] bg-[#eef0fa] p-3">
-              <p className="text-center text-base font-extrabold text-[#2e3575]">تأكيد دفع {formatMoney(total)} {confirm === "CASH" ? "نقداً" : "إلكترونياً"}؟</p>
+              <p className="text-center text-base font-extrabold text-[#2e3575]">
+                تأكيد {confirm === "DEBT" ? "تسجيل دين" : "دفع"} {formatMoney(total)}{" "}
+                {confirm === "CASH" ? "نقداً" : confirm === "DIGITAL" ? "إلكترونياً" : ""}؟
+              </p>
+              {confirm === "DEBT" && (
+                <input
+                  value={debtorName}
+                  onChange={(e) => setDebtorName(e.target.value)}
+                  maxLength={60}
+                  autoFocus
+                  placeholder="اسم صاحب الدين (مطلوب)"
+                  className="min-h-11 rounded-xl border border-[#ccd1ef] bg-white px-3 text-sm"
+                />
+              )}
               <div className="flex gap-2">
                 <button disabled={pending} onClick={() => pay(confirm)} className={`${btn} flex-1 bg-[#4d56a7] text-white`}>{pending ? "جارٍ الحفظ..." : "تأكيد"}</button>
                 <button disabled={pending} onClick={() => setConfirm(null)} className={`${btn} flex-1 border border-[#e3e6f2] bg-white`}>إلغاء</button>
@@ -287,6 +306,7 @@ export default function OrderScreen(props: {
             <div className="flex gap-2">
               <button disabled={pending} onClick={() => setConfirm("CASH")} className={`${btn} flex-1 bg-[#4d56a7] text-white`}>دفع نقدي</button>
               <button disabled={pending} onClick={() => setConfirm("DIGITAL")} className={`${btn} flex-1 bg-[#e87744] text-white`}>دفع إلكتروني</button>
+              <button disabled={pending} onClick={() => setConfirm("DEBT")} className={`${btn} flex-1 bg-[#d98236] text-white`}>دين</button>
             </div>
           )}
         </section>

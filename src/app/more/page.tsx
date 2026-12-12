@@ -8,6 +8,7 @@ import { tDict } from "@/lib/i18n";
 import { logout } from "@/app/login/actions";
 import AppShell from "@/components/AppShell";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import ChangePasswordForm from "./ChangePasswordForm";
 import { setBranchCurrency } from "./currency-actions";
 
 export default async function MorePage() {
@@ -93,6 +94,8 @@ export default async function MorePage() {
           ))}
         </section>
       )}
+
+      <ChangePasswordForm />
 
       <form action={logout}>
         <button className={`${row} w-full border-[#f5c6cf] bg-[#fde8ec] text-[#c0334d]`}>

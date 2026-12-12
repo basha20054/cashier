@@ -5,7 +5,7 @@ export type OfflineInvoiceRecord = {
   branchName: string;
   cashierName: string;
   tableName: string;
-  method: "CASH" | "DIGITAL";
+  method: "CASH" | "DIGITAL" | "DEBT";
   totalCents: number;
   createdAt: string;
   items: { name: string; qty: number; unitPriceCents: number }[];

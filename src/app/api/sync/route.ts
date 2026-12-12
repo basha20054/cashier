@@ -8,6 +8,7 @@ import { getBusinessConfig } from "@/lib/business";
 import { startOfDay, todayYmd } from "@/lib/time";
 import { createQuickSale, type QuickSaleInput } from "@/app/sell/actions";
 import { createPurchase, type PurchaseInput } from "@/app/purchases/actions";
+import { recordDebtCharge } from "@/lib/debt";
 
 const isUnique = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
 
@@ -25,7 +26,8 @@ const tableSaveSchema = z.object({
 const tablePaySchema = z.object({
   clientUuid: z.string().uuid(),
   tableId: z.string().uuid(),
-  method: z.enum(["CASH", "DIGITAL"]),
+  method: z.enum(["CASH", "DIGITAL", "DEBT"]),
+  debtorName: z.string().trim().max(60).optional(),
   items: z.array(tableItemSchema).min(1).max(100),
 });
 
@@ -281,6 +283,16 @@ export async function POST(req: Request) {
           });
 
           await tx.diningTable.update({ where: { id: table.id }, data: { status: "AVAILABLE" } });
+
+          if (data.method === "DEBT") {
+            await recordDebtCharge(tx, {
+              branchId: user.branchId,
+              debtorName: data.debtorName?.trim() || "دين",
+              invoiceId: inv.id,
+              amountCents: subtotal,
+              note: `${table.name} · فاتورة #${number}`,
+            });
+          }
 
           for (const r of resolved) {
             if (!r.tracksStock) continue;

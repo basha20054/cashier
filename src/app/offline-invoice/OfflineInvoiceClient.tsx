@@ -6,7 +6,7 @@ import { formatMoney } from "@/lib/money";
 import { formatQty } from "@/lib/business";
 import { getOfflineInvoice, OFFLINE_EVENT, type OfflineInvoiceRecord } from "@/lib/offline-db";
 
-const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني" } as const;
+const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني", DEBT: "دين" } as const;
 
 export default function OfflineInvoiceClient() {
   const sp = useSearchParams();

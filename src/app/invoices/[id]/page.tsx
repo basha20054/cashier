@@ -9,7 +9,7 @@ import { fmtDateTime } from "@/lib/time";
 import AppShell from "@/components/AppShell";
 import PrintButton from "./PrintButton";
 
-const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني" } as const;
+const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني", DEBT: "دين" } as const;
 
 export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();

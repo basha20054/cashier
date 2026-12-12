@@ -8,7 +8,7 @@ import PurchaseForm from "./PurchaseForm";
 import ExpenseForm from "./ExpenseForm";
 import { deleteExpense } from "./actions";
 
-const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني" } as const;
+const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني", DEBT: "دين" } as const;
 
 export default async function PurchasesPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
   const user = await requirePermission("purchases:manage");

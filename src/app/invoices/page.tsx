@@ -6,7 +6,7 @@ import { formatMoney } from "@/lib/money";
 import { addDays, fmtTime, startOfDay, TZ, todayYmd } from "@/lib/time";
 import AppShell from "@/components/AppShell";
 
-const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني" } as const;
+const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني", DEBT: "دين" } as const;
 const field = "min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm";
 const ymd = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
 const dayKey = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d);

@@ -107,3 +107,13 @@ export type Setting = Prisma.SettingModel
  * 
  */
 export type ActivityLog = Prisma.ActivityLogModel
+/**
+ * Model Debtor
+ * 
+ */
+export type Debtor = Prisma.DebtorModel
+/**
+ * Model DebtEntry
+ * 
+ */
+export type DebtEntry = Prisma.DebtEntryModel

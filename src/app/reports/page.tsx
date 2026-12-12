@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requirePermission } from "@/lib/auth";
 import { addDays, todayYmd } from "@/lib/time";
 import { EXPORT_TYPES } from "@/lib/exports";
@@ -16,6 +17,13 @@ export default async function ReportsPage() {
   ];
   return (
     <AppShell user={user} title="تصدير التقارير (Excel)">
+      <Link href="/reports/debts" className="ck-card ck-card--interactive flex min-h-14 items-center justify-between border-[#ffd5a8] bg-[#fff3e4] text-[#7a4212]">
+        <div>
+          <b className="text-sm">دفتر الديون</b>
+          <div className="text-xs opacity-85">متابعة ديون الزبائن وتسجيل السداد</div>
+        </div>
+        <span aria-hidden="true" className="text-lg font-bold">‹</span>
+      </Link>
       <div className="flex flex-col gap-2">
         {quick.map((q) => (
           <a key={q.label} href={q.href} className="ck-card ck-card--interactive flex min-h-14 items-center justify-between font-bold text-sm">

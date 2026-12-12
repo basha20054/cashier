@@ -68,7 +68,9 @@ export const ModelName = {
   InventoryMovement: 'InventoryMovement',
   Expense: 'Expense',
   Setting: 'Setting',
-  ActivityLog: 'ActivityLog'
+  ActivityLog: 'ActivityLog',
+  Debtor: 'Debtor',
+  DebtEntry: 'DebtEntry'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -320,6 +322,32 @@ export const ActivityLogScalarFieldEnum = {
 } as const
 
 export type ActivityLogScalarFieldEnum = (typeof ActivityLogScalarFieldEnum)[keyof typeof ActivityLogScalarFieldEnum]
+
+
+export const DebtorScalarFieldEnum = {
+  id: 'id',
+  branchId: 'branchId',
+  name: 'name',
+  phone: 'phone',
+  balanceCents: 'balanceCents',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DebtorScalarFieldEnum = (typeof DebtorScalarFieldEnum)[keyof typeof DebtorScalarFieldEnum]
+
+
+export const DebtEntryScalarFieldEnum = {
+  id: 'id',
+  branchId: 'branchId',
+  debtorId: 'debtorId',
+  invoiceId: 'invoiceId',
+  amountCents: 'amountCents',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type DebtEntryScalarFieldEnum = (typeof DebtEntryScalarFieldEnum)[keyof typeof DebtEntryScalarFieldEnum]
 
 
 export const SortOrder = {

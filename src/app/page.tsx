@@ -11,7 +11,7 @@ import { addDays, fmtTime, startOfDay, todayYmd } from "@/lib/time";
 import AppShell from "@/components/AppShell";
 import AddTableFab from "@/components/AddTableFab";
 
-const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني" } as const;
+const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني", DEBT: "دين" } as const;
 const TABLE_STATUS = {
   AVAILABLE: { label: "متاحة", cls: "ck-table--available" },
   OCCUPIED: { label: "مشغولة", cls: "ck-table--occupied" },

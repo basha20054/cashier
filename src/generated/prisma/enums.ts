@@ -47,7 +47,8 @@ export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]
 
 export const PaymentMethod = {
   CASH: 'CASH',
-  DIGITAL: 'DIGITAL'
+  DIGITAL: 'DIGITAL',
+  DEBT: 'DEBT'
 } as const
 
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod]

@@ -5,7 +5,7 @@ import { getLang } from "@/lib/i18n-server";
 import AppShell from "@/components/AppShell";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import UserForm from "./UserForm";
-import { resetSubscriberPassword, setUserActive, updateSubscriber } from "./actions";
+import { setUserActive, updateSubscriber } from "./actions";
 
 const field = "min-h-10 rounded-xl border border-[#e3e6f2] bg-white px-3 text-xs";
 
@@ -116,22 +116,6 @@ export default async function UsersPage() {
                   </select>
                   <button className="min-h-10 rounded-xl bg-[#4d56a7] px-3 text-xs font-bold text-white">
                     حفظ الخدمة
-                  </button>
-                </form>
-
-                <form action={resetSubscriberPassword} className="flex gap-2">
-                  <input type="hidden" name="id" value={u.id} />
-                  <input
-                    name="password"
-                    type="password"
-                    minLength={8}
-                    required
-                    dir="ltr"
-                    placeholder="تعيين كلمة مرور جديدة (8+ أحرف)"
-                    className={`${field} min-w-0 flex-1 text-left`}
-                  />
-                  <button className="min-h-10 rounded-xl border border-[#e3e6f2] bg-[#f5f6fb] px-3 text-xs font-bold text-[#1b1f3b]">
-                    تغيير كلمة المرور
                   </button>
                 </form>
               </div>

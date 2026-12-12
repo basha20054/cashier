@@ -4,6 +4,7 @@ import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
+import { recordDebtCharge } from "@/lib/debt";
 import { getBusinessConfig } from "@/lib/business";
 
 class UserError extends Error {}
@@ -18,7 +19,8 @@ const lineSchema = z.object({
 
 const quickSaleSchema = z.object({
   clientUuid: z.string().uuid(),
-  method: z.enum(["CASH", "DIGITAL"]),
+  method: z.enum(["CASH", "DIGITAL", "DEBT"]),
+  debtorName: z.string().trim().max(60).optional(),
   label: z.string().trim().max(40).optional(),
   items: z.array(lineSchema).min(1).max(80),
 });
@@ -33,6 +35,9 @@ export async function createQuickSale(input: QuickSaleInput): Promise<{ invoiceI
   const parsed = quickSaleSchema.safeParse(input);
   if (!parsed.success) return { error: "تحقق من الأصناف والكميات قبل إتمام البيع" };
   const data = parsed.data;
+  if (data.method === "DEBT" && !data.debtorName?.trim()) {
+    return { error: "أدخل اسم صاحب الدين" };
+  }
 
   for (const it of data.items) {
     if (Math.abs(it.qty * 1000 - Math.round(it.qty * 1000)) > 1e-6) {
@@ -140,7 +145,7 @@ export async function createQuickSale(input: QuickSaleInput): Promise<{ invoiceI
             number,
             clientUuid: data.clientUuid,
             orderId: order.id,
-            tableName: data.label?.trim() || "بيع مباشر",
+            tableName: data.method === "DEBT" ? (data.debtorName?.trim() || "دين") : (data.label?.trim() || "بيع مباشر"),
             subtotalCents: subtotal,
             taxCents: 0,
             totalCents: subtotal,
@@ -158,6 +163,16 @@ export async function createQuickSale(input: QuickSaleInput): Promise<{ invoiceI
             payments: { create: { method: data.method, amountCents: subtotal } },
           },
         });
+
+        if (data.method === "DEBT") {
+          await recordDebtCharge(tx, {
+            branchId: user.branchId,
+            debtorName: data.debtorName!,
+            invoiceId: inv.id,
+            amountCents: subtotal,
+            note: data.label?.trim() || `فاتورة #${number}`,
+          });
+        }
 
         for (const r of resolved) {
           if (!r.productId || !r.tracksStock) continue;
@@ -191,6 +206,7 @@ export async function createQuickSale(input: QuickSaleInput): Promise<{ invoiceI
 
     revalidatePath("/");
     revalidatePath("/invoices");
+    revalidatePath("/reports/debts");
     revalidatePath("/menu");
     revalidatePath("/purchases");
     return { invoiceId: invoice.id };
