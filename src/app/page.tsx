@@ -102,6 +102,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
     branchId: user.branchId,
     createdAt: { gte, lt },
     status: "PAID" as const,
+    payments: { none: { method: "DEBT" as const } },
     ...(canReadAll ? {} : { createdById: user.id }),
   };
 
@@ -232,7 +233,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             </Link>
           )}
 
-          {canMenu ? (
+          {canReadAll ? (
+            <Link href="/invoices/debts" className="ck-tile ck-tile--menu !text-white">
+              <span className="ck-tile__icon !text-white" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                  <path d="M9 8h6M9 12h4" />
+                </svg>
+              </span>
+              <span className="ck-tile__title !text-white">{t.debtsLedger}</span>
+              <span className="ck-tile__hint !text-white/90">{t.debtsHint}</span>
+            </Link>
+          ) : canMenu ? (
             <Link href="/menu" className="ck-tile ck-tile--menu !text-white">
               <span className="ck-tile__icon !text-white" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

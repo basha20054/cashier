@@ -91,7 +91,7 @@ const paySchema = z.object({
   orderId: z.string().uuid(),
   method: z.enum(["CASH", "DIGITAL", "DEBT"]),
   clientUuid: z.string().uuid(),
-  debtorName: z.string().trim().max(60).optional(),
+  debtorId: z.string().uuid().optional(),
 });
 
 /**
@@ -103,13 +103,13 @@ export async function payOrder(
   orderId: string,
   method: "CASH" | "DIGITAL" | "DEBT",
   clientUuid: string,
-  debtorName?: string,
+  debtorId?: string,
 ): Promise<Result & { invoiceId?: string }> {
   const user = await requirePermission("payments:create");
-  const parsed = paySchema.safeParse({ orderId, method, clientUuid, debtorName });
+  const parsed = paySchema.safeParse({ orderId, method, clientUuid, debtorId });
   if (!parsed.success) return { error: "بيانات غير صالحة" };
-  if (method === "DEBT" && !parsed.data.debtorName?.trim()) {
-    return { error: "أدخل اسم صاحب الدين" };
+  if (method === "DEBT" && !parsed.data.debtorId) {
+    return { error: "اختر اسم الزبون من دفتر الديون" };
   }
 
   const findDuplicate = async () => {
@@ -178,7 +178,7 @@ export async function payOrder(
         if (method === "DEBT") {
           await recordDebtCharge(tx, {
             branchId: user.branchId,
-            debtorName: parsed.data.debtorName!,
+            debtorId: parsed.data.debtorId!,
             invoiceId: inv.id,
             amountCents: subtotal,
             note: `${order.table?.name ?? "طاولة"} · فاتورة #${number}`,
@@ -202,7 +202,7 @@ export async function payOrder(
     );
     revalidatePath("/tables/[id]", "page");
     revalidatePath("/tables");
-    revalidatePath("/reports/debts");
+    revalidatePath("/invoices/debts");
     revalidatePath("/");
     return { invoiceId: invoice.id };
   } catch (e) {

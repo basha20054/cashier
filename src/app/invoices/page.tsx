@@ -25,12 +25,12 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
   const gte = startOfDay(from);
   const lt = startOfDay(addDays(to, 1));
 
-  // The financial summary covers the whole period; the search box and payment filter only narrow the list below.
-  const period: Prisma.InvoiceWhereInput = { branchId: user.branchId, createdAt: { gte, lt }, status: "PAID" };
+  // Exclude DEBT invoices from main Invoices list, Sales, and Profit — they live in /invoices/debts.
+  const period: Prisma.InvoiceWhereInput = { branchId: user.branchId, createdAt: { gte, lt }, status: "PAID", payments: { none: { method: "DEBT" } } };
   const where: Prisma.InvoiceWhereInput = {
     branchId: user.branchId,
     createdAt: { gte, lt },
-    ...(method ? { payments: { some: { method } } } : {}),
+    payments: method ? { some: { method } } : { none: { method: "DEBT" } },
     ...(q
       ? {
           OR: [
@@ -87,6 +87,13 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
 
   return (
     <AppShell user={user} title="الفواتير والحسابات">
+      <Link href="/invoices/debts" className="ck-card ck-card--interactive flex min-h-14 items-center justify-between border-[#ffd5a8] bg-[#fff3e4] text-[#7a4212]">
+        <div>
+          <b className="text-sm">دفتر الديون</b>
+          <div className="text-xs opacity-85">إضافة أسماء الزبائن ومتابعة الديون والسداد</div>
+        </div>
+        <span aria-hidden="true" className="text-lg font-bold">‹</span>
+      </Link>
       <div className="flex gap-2 overflow-x-auto">
         {presets.map((p) => (
           <Link key={p.label} href={`/invoices?from=${p.from}&to=${p.to}`} className={`min-h-10 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-bold ${p.from === from && p.to === to ? "border-[#4d56a7] bg-[#4d56a7] text-white" : "border-[#e3e6f2] bg-white"}`}>{p.label}</Link>

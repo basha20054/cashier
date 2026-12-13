@@ -22,11 +22,12 @@ export default function OrderScreen(props: {
   table: { id: string; name: string; status: string };
   branchName: string;
   cashierName: string;
+  debtors?: { id: string; name: string }[];
   orderId: string | null;
   items: Item[];
   categories: Category[];
 }) {
-  const { table, branchName, cashierName, orderId, items: serverItems, categories } = props;
+  const { table, branchName, cashierName, debtors = [], orderId, items: serverItems, categories } = props;
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [activeCat, setActiveCat] = useState(categories[0]?.id ?? "");
@@ -35,7 +36,7 @@ export default function OrderScreen(props: {
   const [offlineMode, setOfflineMode] = useState(false);
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState<Method | null>(null);
-  const [debtorName, setDebtorName] = useState("");
+  const [debtorId, setDebtorId] = useState(debtors[0]?.id ?? "");
   const payId = useRef<string | null>(null);
 
   const draftKey = `table_order_${table.id}`;
@@ -151,10 +152,11 @@ export default function OrderScreen(props: {
   const pay = (method: Method) =>
     startTransition(async () => {
       setError("");
-      if (method === "DEBT" && !debtorName.trim()) {
-        setError("أدخل اسم صاحب الدين");
+      if (method === "DEBT" && !debtorId) {
+        setError("اختر اسم الزبون من دفتر الديون");
         return;
       }
+      const chosenDebtor = debtors.find((d) => d.id === debtorId);
       payId.current ??= newUuid();
       const uuid = payId.current;
 
@@ -163,7 +165,7 @@ export default function OrderScreen(props: {
           uuid,
           branchName,
           cashierName,
-          tableName: method === "DEBT" ? debtorName.trim() : table.name,
+          tableName: method === "DEBT" ? (chosenDebtor?.name ?? "دين") : table.name,
           method,
           totalCents: total,
           createdAt: new Date().toISOString(),
@@ -179,7 +181,7 @@ export default function OrderScreen(props: {
             clientUuid: uuid,
             tableId: table.id,
             method,
-            debtorName: method === "DEBT" ? debtorName.trim() : undefined,
+            debtorId: method === "DEBT" ? debtorId : undefined,
             items: items.filter((i) => i.productId).map((i) => ({ productId: i.productId, qty: i.qty })),
           },
           createdAt: Date.now(),
@@ -193,7 +195,7 @@ export default function OrderScreen(props: {
       }
 
       try {
-        const r = await payOrder(orderId, method, uuid, method === "DEBT" ? debtorName.trim() : undefined);
+        const r = await payOrder(orderId, method, uuid, method === "DEBT" ? debtorId : undefined);
         if (r.invoiceId) router.push(`/invoices/${r.invoiceId}`);
         else setError(r.error ?? "تعذّر إتمام الدفع");
       } catch {
@@ -288,14 +290,23 @@ export default function OrderScreen(props: {
                 {confirm === "CASH" ? "نقداً" : confirm === "DIGITAL" ? "إلكترونياً" : ""}؟
               </p>
               {confirm === "DEBT" && (
-                <input
-                  value={debtorName}
-                  onChange={(e) => setDebtorName(e.target.value)}
-                  maxLength={60}
-                  autoFocus
-                  placeholder="اسم صاحب الدين (مطلوب)"
-                  className="min-h-11 rounded-xl border border-[#ccd1ef] bg-white px-3 text-sm"
-                />
+                debtors.length === 0 ? (
+                  <p className="rounded-xl bg-[#fff3e4] p-2.5 text-center text-xs font-bold text-[#7a4212]">
+                    لا يوجد زبائن في دفتر الديون بعد.{" "}
+                    <Link href="/invoices/debts" className="underline">أضف زبوناً من هنا</Link>
+                  </p>
+                ) : (
+                  <select
+                    value={debtorId}
+                    onChange={(e) => setDebtorId(e.target.value)}
+                    aria-label="اسم الزبون"
+                    className="min-h-11 rounded-xl border border-[#ccd1ef] bg-white px-3 text-sm font-bold"
+                  >
+                    {debtors.map((d) => (
+                      <option key={d.id} value={d.id}>{d.name}</option>
+                    ))}
+                  </select>
+                )
               )}
               <div className="flex gap-2">
                 <button disabled={pending} onClick={() => pay(confirm)} className={`${btn} flex-1 bg-[#4d56a7] text-white`}>{pending ? "جارٍ الحفظ..." : "تأكيد"}</button>

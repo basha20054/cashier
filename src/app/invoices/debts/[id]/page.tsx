@@ -16,7 +16,7 @@ export default async function DebtorDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ e?: string }>;
 }) {
-  const user = await requirePermission("reports:read");
+  const user = await requirePermission("invoices:read_all");
   const { id } = await params;
   const { e } = await searchParams;
 
@@ -29,14 +29,14 @@ export default async function DebtorDetailPage({
   return (
     <AppShell user={user} title={debtor.name}>
       <div className="flex items-center justify-between">
-        <Link href="/reports/debts" className="text-xs font-bold text-[#4d56a7] underline">
-          ‹ كل الديون
+        <Link href="/invoices/debts" className="text-xs font-bold text-[#4d56a7] underline">
+          ‹ دفتر الديون
         </Link>
         <span className="text-xs text-[#646b8c]">{debtor.entries.length} حركة</span>
       </div>
 
       <div className="rounded-2xl bg-gradient-to-l from-[#4d56a7] to-[#666dbf] p-4 text-white shadow-sm">
-        <div className="text-xs opacity-90">الرصيد المتبقي على {debtor.name}</div>
+        <div className="text-xs opacity-90">الرصيد الحالي لـ {debtor.name}</div>
         <b className="ck-num text-3xl">{formatMoney(debtor.balanceCents, user.currency)}</b>
       </div>
 
@@ -69,13 +69,13 @@ export default async function DebtorDetailPage({
       <h2 className="font-extrabold text-[#1b1f3b]">سجل الحركات</h2>
       <div className="flex flex-col gap-2">
         {debtor.entries.map((entry) => {
-          const isCharge = entry.amountCents > 0;
+          const isDebt = entry.amountCents < 0;
           return (
             <div key={entry.id} className="ck-card flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className={`ck-badge ${isCharge ? "ck-badge--unpaid" : "ck-badge--paid"}`}>
-                    {isCharge ? "سحب دين" : "سداد"}
+                  <span className={`ck-badge ${isDebt ? "ck-badge--unpaid" : "ck-badge--paid"}`}>
+                    {isDebt ? "سحب دين" : "سداد"}
                   </span>
                   {entry.note && <span className="truncate text-xs font-semibold text-[#1b1f3b]">{entry.note}</span>}
                 </div>
@@ -88,8 +88,8 @@ export default async function DebtorDetailPage({
                   )}
                 </div>
               </div>
-              <b className={`ck-num text-sm ${isCharge ? "text-[#c95224]" : "text-[#1c8a5f]"}`}>
-                {isCharge ? "+" : "−"}{formatMoney(Math.abs(entry.amountCents), user.currency)}
+              <b className={`ck-num text-sm ${isDebt ? "text-[#c95224]" : "text-[#1c8a5f]"}`}>
+                {formatMoney(entry.amountCents, user.currency)}
               </b>
             </div>
           );

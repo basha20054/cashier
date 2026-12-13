@@ -207,7 +207,7 @@ export async function loadExportData(branchId: string, type: ExportType, from: s
   const needExpenses = type === "expenses" || type === "full";
   const [invoices, purchases, expenses] = await Promise.all([
     needInvoices
-      ? db.invoice.findMany({ where: { branchId, createdAt: { gte, lt } }, orderBy: { number: "asc" }, take: 50000, include: { payments: true, createdBy: { select: { name: true } } } })
+      ? db.invoice.findMany({ where: { branchId, createdAt: { gte, lt }, payments: { none: { method: "DEBT" } } }, orderBy: { number: "asc" }, take: 50000, include: { payments: true, createdBy: { select: { name: true } } } })
       : [],
     needPurchases
       ? db.purchase.findMany({ where: { branchId, purchasedAt: { gte, lt } }, orderBy: { purchasedAt: "asc" }, take: 50000, include: { items: true, supplier: true } })

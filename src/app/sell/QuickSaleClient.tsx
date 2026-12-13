@@ -41,12 +41,14 @@ export default function QuickSaleClient({
   branchName,
   cashierName,
   currency = "ILS",
+  debtors = [],
 }: {
   categories: Category[];
   businessType: BusinessType;
   branchName: string;
   cashierName: string;
   currency?: string;
+  debtors?: { id: string; name: string }[];
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -70,7 +72,7 @@ export default function QuickSaleClient({
   const [customQty, setCustomQty] = useState("1");
 
   const [confirm, setConfirm] = useState<"CASH" | "DIGITAL" | "DEBT" | null>(null);
-  const [debtorName, setDebtorName] = useState("");
+  const [debtorId, setDebtorId] = useState(debtors[0]?.id ?? "");
   const [error, setError] = useState("");
   const payId = useRef<string | null>(null);
 
@@ -145,16 +147,17 @@ export default function QuickSaleClient({
   const checkout = (method: "CASH" | "DIGITAL" | "DEBT") =>
     startTransition(async () => {
       setError("");
-      if (method === "DEBT" && !debtorName.trim()) {
-        setError("أدخل اسم صاحب الدين");
+      if (method === "DEBT" && !debtorId) {
+        setError("اختر اسم الزبون من دفتر الديون");
         return;
       }
+      const chosenDebtor = debtors.find((d) => d.id === debtorId);
       payId.current ??= newUuid();
       const uuid = payId.current;
       const payload = {
         clientUuid: uuid,
         method,
-        debtorName: method === "DEBT" ? debtorName.trim() : undefined,
+        debtorId: method === "DEBT" ? debtorId : undefined,
         label: label.trim() || undefined,
         items: cart.map((l) => ({
           productId: l.productId,
@@ -169,7 +172,7 @@ export default function QuickSaleClient({
           uuid,
           branchName,
           cashierName,
-          tableName: method === "DEBT" ? debtorName.trim() : (payload.label ?? "بيع مباشر"),
+          tableName: method === "DEBT" ? (chosenDebtor?.name ?? "دين") : (payload.label ?? "بيع مباشر"),
           method,
           totalCents,
           createdAt: new Date().toISOString(),
@@ -460,14 +463,23 @@ export default function QuickSaleClient({
                 {confirm === "CASH" ? "نقداً" : confirm === "DIGITAL" ? "إلكترونياً" : ""}؟
               </p>
               {confirm === "DEBT" && (
-                <input
-                  value={debtorName}
-                  onChange={(e) => setDebtorName(e.target.value)}
-                  maxLength={60}
-                  autoFocus
-                  placeholder="اسم صاحب الدين (مطلوب)"
-                  className="min-h-11 rounded-xl border border-[#ccd1ef] bg-white px-3 text-sm"
-                />
+                debtors.length === 0 ? (
+                  <p className="rounded-xl bg-[#fff3e4] p-2.5 text-center text-xs font-bold text-[#7a4212]">
+                    لا يوجد زبائن في دفتر الديون بعد.{" "}
+                    <Link href="/invoices/debts" className="underline">أضف زبوناً من هنا</Link>
+                  </p>
+                ) : (
+                  <select
+                    value={debtorId}
+                    onChange={(e) => setDebtorId(e.target.value)}
+                    aria-label="اسم الزبون"
+                    className="min-h-11 rounded-xl border border-[#ccd1ef] bg-white px-3 text-sm font-bold"
+                  >
+                    {debtors.map((d) => (
+                      <option key={d.id} value={d.id}>{d.name}</option>
+                    ))}
+                  </select>
+                )
               )}
               <div className="flex gap-2">
                 <button

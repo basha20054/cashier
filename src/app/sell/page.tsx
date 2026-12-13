@@ -10,16 +10,23 @@ export default async function SellPage() {
   const user = await requirePermission("payments:create");
   if (getBusinessConfig(user.businessType).hasTables) redirect("/");
 
-  const categories = await db.category.findMany({
-    where: { branchId: user.branchId, deleted: false },
-    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    include: {
-      products: {
-        where: { deleted: false, available: true },
-        orderBy: { name: "asc" },
+  const [categories, debtors] = await Promise.all([
+    db.category.findMany({
+      where: { branchId: user.branchId, deleted: false },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      include: {
+        products: {
+          where: { deleted: false, available: true },
+          orderBy: { name: "asc" },
+        },
       },
-    },
-  });
+    }),
+    db.debtor.findMany({
+      where: { branchId: user.branchId },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    }),
+  ]);
 
   return (
     <AppShell user={user} title="بيع سريع">
@@ -28,6 +35,7 @@ export default async function SellPage() {
         branchName={user.branchName}
         cashierName={user.name}
         currency={user.currency}
+        debtors={debtors}
         categories={categories
           .filter((c) => c.products.length > 0)
           .map((c) => ({

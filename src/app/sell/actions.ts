@@ -20,7 +20,7 @@ const lineSchema = z.object({
 const quickSaleSchema = z.object({
   clientUuid: z.string().uuid(),
   method: z.enum(["CASH", "DIGITAL", "DEBT"]),
-  debtorName: z.string().trim().max(60).optional(),
+  debtorId: z.string().uuid().optional(),
   label: z.string().trim().max(40).optional(),
   items: z.array(lineSchema).min(1).max(80),
 });
@@ -35,8 +35,8 @@ export async function createQuickSale(input: QuickSaleInput): Promise<{ invoiceI
   const parsed = quickSaleSchema.safeParse(input);
   if (!parsed.success) return { error: "تحقق من الأصناف والكميات قبل إتمام البيع" };
   const data = parsed.data;
-  if (data.method === "DEBT" && !data.debtorName?.trim()) {
-    return { error: "أدخل اسم صاحب الدين" };
+  if (data.method === "DEBT" && !data.debtorId) {
+    return { error: "اختر اسم الزبون من دفتر الديون" };
   }
 
   for (const it of data.items) {
@@ -145,7 +145,7 @@ export async function createQuickSale(input: QuickSaleInput): Promise<{ invoiceI
             number,
             clientUuid: data.clientUuid,
             orderId: order.id,
-            tableName: data.method === "DEBT" ? (data.debtorName?.trim() || "دين") : (data.label?.trim() || "بيع مباشر"),
+            tableName: data.method === "DEBT" ? "دين" : (data.label?.trim() || "بيع مباشر"),
             subtotalCents: subtotal,
             taxCents: 0,
             totalCents: subtotal,
@@ -167,7 +167,7 @@ export async function createQuickSale(input: QuickSaleInput): Promise<{ invoiceI
         if (data.method === "DEBT") {
           await recordDebtCharge(tx, {
             branchId: user.branchId,
-            debtorName: data.debtorName!,
+            debtorId: data.debtorId!,
             invoiceId: inv.id,
             amountCents: subtotal,
             note: data.label?.trim() || `فاتورة #${number}`,
@@ -206,7 +206,7 @@ export async function createQuickSale(input: QuickSaleInput): Promise<{ invoiceI
 
     revalidatePath("/");
     revalidatePath("/invoices");
-    revalidatePath("/reports/debts");
+    revalidatePath("/invoices/debts");
     revalidatePath("/menu");
     revalidatePath("/purchases");
     return { invoiceId: invoice.id };

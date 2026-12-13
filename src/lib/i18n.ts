@@ -63,6 +63,8 @@ export const DICT = {
     pendingSync: "بانتظار المزامنة",
     syncNowBtn: "مزامنة الآن",
     syncedOk: "تمت المزامنة مع السيرفر بنجاح ✓",
+    debtsLedger: "دفتر الديون",
+    debtsHint: "حسابات الزبائن",
   },
   en: {
     dir: "ltr" as const,
@@ -115,6 +117,8 @@ export const DICT = {
     pendingSync: "Pending sync",
     syncNowBtn: "Sync now",
     syncedOk: "Synced with server ✓",
+    debtsLedger: "Debts Ledger",
+    debtsHint: "Customer debts",
   },
   es: {
     dir: "ltr" as const,
@@ -167,6 +171,8 @@ export const DICT = {
     pendingSync: "Pendiente de sincronizar",
     syncNowBtn: "Sincronizar",
     syncedOk: "Sincronizado con el servidor ✓",
+    debtsLedger: "Libro de deudas",
+    debtsHint: "Clientes",
   },
 } as const;
 

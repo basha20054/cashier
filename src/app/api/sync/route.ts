@@ -27,7 +27,7 @@ const tablePaySchema = z.object({
   clientUuid: z.string().uuid(),
   tableId: z.string().uuid(),
   method: z.enum(["CASH", "DIGITAL", "DEBT"]),
-  debtorName: z.string().trim().max(60).optional(),
+  debtorId: z.string().uuid().optional(),
   items: z.array(tableItemSchema).min(1).max(100),
 });
 
@@ -284,10 +284,10 @@ export async function POST(req: Request) {
 
           await tx.diningTable.update({ where: { id: table.id }, data: { status: "AVAILABLE" } });
 
-          if (data.method === "DEBT") {
+          if (data.method === "DEBT" && data.debtorId) {
             await recordDebtCharge(tx, {
               branchId: user.branchId,
-              debtorName: data.debtorName?.trim() || "دين",
+              debtorId: data.debtorId,
               invoiceId: inv.id,
               amountCents: subtotal,
               note: `${table.name} · فاتورة #${number}`,
