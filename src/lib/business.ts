@@ -1,4 +1,4 @@
-export type BusinessType = "RESTAURANT" | "SHOP" | "PRODUCE";
+export type BusinessType = "RESTAURANT" | "SHOP" | "PRODUCE" | "PHARMACY";
 
 export type BusinessOption = {
   value: BusinessType;
@@ -16,7 +16,7 @@ export const BUSINESS_OPTIONS: readonly BusinessOption[] = [
     value: "RESTAURANT",
     label: "مطعم / كافيه",
     shortLabel: "مطعم وكافيه",
-    description: "واجهة طاولات وطلبات مفتوحة + منيو وبيع مباشر",
+    description: "واجهة طاولات وطلبات مفتوحة + منيو",
     hasTables: true,
     defaultUnit: "وجبة",
     itemsLabel: "المنيو",
@@ -42,9 +42,19 @@ export const BUSINESS_OPTIONS: readonly BusinessOption[] = [
     itemsLabel: "الأصناف",
     staffLabel: "بائع / كاشير",
   },
+  {
+    value: "PHARMACY",
+    label: "صيدلية",
+    shortLabel: "صيدلية",
+    description: "بيع بالعلبة أو الشريط، باركود، مادة فعالة، وتنبيهات الصلاحية",
+    hasTables: false,
+    defaultUnit: "علبة",
+    itemsLabel: "الأدوية",
+    staffLabel: "صيدلي",
+  },
 ] as const;
 
-export const PRODUCT_UNITS = ["قطعة", "كيلو", "حبة", "عبوة", "كوب", "وجبة", "ربطة", "صندوق"] as const;
+export const PRODUCT_UNITS = ["قطعة", "علبة", "شريط", "كيلو", "حبة", "عبوة", "كوب", "وجبة", "ربطة", "صندوق"] as const;
 
 export function getBusinessConfig(type: BusinessType): BusinessOption {
   return BUSINESS_OPTIONS.find((b) => b.value === type) ?? BUSINESS_OPTIONS[1];
@@ -54,4 +64,14 @@ export function formatQty(qty: number | string | { toString(): string }): string
   const n = typeof qty === "number" ? qty : Number(qty.toString());
   if (!Number.isFinite(n)) return "0";
   return Number(n.toFixed(3)).toString();
+}
+
+export function formatPharmacyStock(stockQty: number, stripsPerBox: number): string {
+  if (stripsPerBox <= 1) return `${formatQty(stockQty)} علبة`;
+  const totalStrips = Math.max(0, Math.round(stockQty * stripsPerBox));
+  const boxes = Math.floor(totalStrips / stripsPerBox);
+  const strips = totalStrips % stripsPerBox;
+  if (boxes > 0 && strips > 0) return `${boxes} علبة و ${strips} شريط`;
+  if (boxes > 0) return `${boxes} علبة`;
+  return `${strips} شريط`;
 }

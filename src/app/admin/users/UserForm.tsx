@@ -27,7 +27,7 @@ export default function UserForm() {
 
       <div className="flex flex-col gap-1.5">
         <span className="text-xs font-bold text-[#646b8c]">نوع الخدمة المطلوبة</span>
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid gap-2 sm:grid-cols-2">
           {BUSINESS_OPTIONS.map((opt, idx) => (
             <label
               key={opt.value}

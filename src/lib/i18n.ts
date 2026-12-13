@@ -65,6 +65,10 @@ export const DICT = {
     syncedOk: "تمت المزامنة مع السيرفر بنجاح ✓",
     debtsLedger: "دفتر الديون",
     debtsHint: "حسابات الزبائن",
+    navDrugs: "الأدوية",
+    dispenseSale: "صرف دواء",
+    rxHint: "وصفة / سريع",
+    expiryAlerts: "تنبيهات الصلاحية",
   },
   en: {
     dir: "ltr" as const,
@@ -119,6 +123,10 @@ export const DICT = {
     syncedOk: "Synced with server ✓",
     debtsLedger: "Debts Ledger",
     debtsHint: "Customer debts",
+    navDrugs: "Drugs",
+    dispenseSale: "Dispense",
+    rxHint: "Rx / Quick",
+    expiryAlerts: "Expiry Alerts",
   },
   es: {
     dir: "ltr" as const,
@@ -173,6 +181,10 @@ export const DICT = {
     syncedOk: "Sincronizado con el servidor ✓",
     debtsLedger: "Libro de deudas",
     debtsHint: "Clientes",
+    navDrugs: "Farmacia",
+    dispenseSale: "Dispensar",
+    rxHint: "Receta / Rápida",
+    expiryAlerts: "Caducidad",
   },
 } as const;
 

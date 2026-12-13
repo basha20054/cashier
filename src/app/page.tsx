@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { formatMoney } from "@/lib/money";
 import { userCan } from "@/lib/permissions";
-import { formatQty, getBusinessConfig } from "@/lib/business";
+import { formatPharmacyStock, formatQty, getBusinessConfig } from "@/lib/business";
 import { getLang } from "@/lib/i18n-server";
 import { tDict } from "@/lib/i18n";
 import { addDays, fmtTime, startOfDay, todayYmd } from "@/lib/time";
@@ -97,6 +97,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const today = todayYmd();
   const gte = startOfDay(today);
   const lt = startOfDay(addDays(today, 1));
+  const isPharmacy = user.businessType === "PHARMACY";
+  const expiryCutoff = startOfDay(addDays(today, 45));
 
   const invoiceScope = {
     branchId: user.branchId,
@@ -106,7 +108,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
     ...(canReadAll ? {} : { createdById: user.id }),
   };
 
-  const [salesAgg, byMethod, latestInvoices, expensesAgg, cashPurchasesAgg, lowStock, openTables] = await Promise.all([
+  const [salesAgg, byMethod, latestInvoices, expensesAgg, cashPurchasesAgg, lowStock, expiringDrugs, openTables] = await Promise.all([
     db.invoice.aggregate({ where: invoiceScope, _count: true, _sum: { totalCents: true, cogsCents: true } }),
     db.payment.groupBy({ by: ["method"], where: { invoice: invoiceScope }, _sum: { amountCents: true } }),
     db.invoice.findMany({ where: invoiceScope, orderBy: { number: "desc" }, take: 5, include: { payments: true } }),
@@ -121,6 +123,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           where: { branchId: user.branchId, deleted: false, tracksStock: true, stockQty: { lte: 5 } },
           orderBy: { stockQty: "asc" },
           take: 5,
+        })
+      : Promise.resolve([]),
+    canReadAll && isPharmacy
+      ? db.product.findMany({
+          where: { branchId: user.branchId, deleted: false, expiryDate: { lte: expiryCutoff } },
+          orderBy: { expiryDate: "asc" },
+          take: 6,
         })
       : Promise.resolve([]),
     biz.hasTables
@@ -205,8 +214,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                 <path d="M12 5v14M5 12h14" />
               </svg>
             </span>
-            <span className="ck-tile__title !text-white">{t.quickSale}</span>
-            <span className="ck-tile__hint !text-white/90">{t.instantInvoice}</span>
+            <span className="ck-tile__title !text-white">{isPharmacy ? t.dispenseSale : t.quickSale}</span>
+            <span className="ck-tile__hint !text-white/90">{isPharmacy ? t.rxHint : t.instantInvoice}</span>
           </Link>
 
           {canPurchases ? (
@@ -343,6 +352,33 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </section>
       )}
 
+      {/* Pharmacy Expiry Alerts */}
+      {isPharmacy && expiringDrugs.length > 0 && (
+        <section className="ck-card ck-alerts">
+          <div className="ck-alerts__head">
+            <span>{t.expiryAlerts}</span>
+            <Link href="/menu" className="text-xs font-bold text-[#4d56a7]">{t.navDrugs}</Link>
+          </div>
+          <ul className="ck-alerts__list">
+            {expiringDrugs.map((p) => {
+              const exp = p.expiryDate!;
+              const expired = exp <= gte;
+              return (
+                <li key={p.id} className={`ck-alert ${expired ? "ck-alert--danger" : "ck-alert--warning"}`}>
+                  <div className="ck-alert__icon" aria-hidden="true">!</div>
+                  <div className="ck-alert__body">
+                    <p className="ck-alert__title">{p.name}</p>
+                    <p className="ck-alert__text">
+                      {expired ? "منتهي الصلاحية" : "تنتهي الصلاحية"}: <b className="ck-num">{exp.toISOString().slice(0, 10)}</b>
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
       {/* Low Stock Alerts */}
       {lowStock.length > 0 && (
         <section className="ck-card ck-alerts">
@@ -359,7 +395,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                   <div className="ck-alert__body">
                     <p className="ck-alert__title">{p.name}</p>
                     <p className="ck-alert__text">
-                      {t.remaining}: <b className="ck-num">{formatQty(q)}</b> {p.unit}
+                      {t.remaining}:{" "}
+                      <b className="ck-num">
+                        {isPharmacy && p.stripsPerBox > 1 ? formatPharmacyStock(q, p.stripsPerBox) : `${formatQty(q)} ${p.unit}`}
+                      </b>
                     </p>
                   </div>
                 </li>

@@ -28,8 +28,10 @@ export default async function SellPage() {
     }),
   ]);
 
+  const isPharmacy = user.businessType === "PHARMACY";
+
   return (
-    <AppShell user={user} title="بيع سريع">
+    <AppShell user={user} title={isPharmacy ? "صرف دواء / بيع" : "بيع سريع"}>
       <QuickSaleClient
         businessType={user.businessType}
         branchName={user.branchName}
@@ -45,6 +47,11 @@ export default async function SellPage() {
               id: p.id,
               name: p.name,
               unit: p.unit,
+              barcode: p.barcode,
+              activeIngredient: p.activeIngredient,
+              stripsPerBox: p.stripsPerBox,
+              stripPriceCents: p.stripPriceCents,
+              expiryDate: p.expiryDate ? p.expiryDate.toISOString().slice(0, 10) : null,
               priceCents: p.priceCents,
               tracksStock: p.tracksStock,
               stockQty: Number(p.stockQty),

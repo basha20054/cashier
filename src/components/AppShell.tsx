@@ -74,7 +74,7 @@ export default async function AppShell({
       ? { href: "/", label: t.navTables, icon: "tables", match: ["/", "/tables"] }
       : { href: "/", label: t.navHome, icon: "home", match: ["/"] },
     ...(canMenu
-      ? [{ href: "/menu", label: biz.hasTables ? t.navMenu : t.navItems, icon: "items" as const, match: ["/menu"] }]
+      ? [{ href: "/menu", label: biz.hasTables ? t.navMenu : user.businessType === "PHARMACY" ? t.navDrugs : t.navItems, icon: "items" as const, match: ["/menu"] }]
       : []),
   ];
 

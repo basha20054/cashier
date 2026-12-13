@@ -3,15 +3,21 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatMoney, parseMoneyToCents } from "@/lib/money";
-import { formatQty, type BusinessType } from "@/lib/business";
+import { formatPharmacyStock, formatQty, type BusinessType } from "@/lib/business";
 import { newUuid } from "@/lib/uuid";
 import { enqueueSyncItem, saveOfflineInvoice, setOfflineCache } from "@/lib/offline-db";
+import BarcodeScanButton from "@/components/BarcodeScanButton";
 import { createQuickSale } from "./actions";
 
 type Product = {
   id: string;
   name: string;
   unit: string;
+  barcode?: string | null;
+  activeIngredient?: string | null;
+  stripsPerBox?: number;
+  stripPriceCents?: number | null;
+  expiryDate?: string | null;
   priceCents: number;
   tracksStock: boolean;
   stockQty: number;
@@ -26,6 +32,7 @@ type Category = {
 type CartLine = {
   key: string;
   productId: string | null;
+  saleMode: "BOX" | "STRIP";
   name: string;
   unit: string;
   qty: number;
@@ -34,6 +41,16 @@ type CartLine = {
 
 const WEIGHT_UNITS = new Set(["كيلو", "كجم", "كغ"]);
 const WEIGHT_PRESETS = [0.25, 0.5, 1, 1.5, 2, 3];
+
+function expiryStatus(isoDate?: string | null): "expired" | "soon" | null {
+  if (!isoDate) return null;
+  const now = new Date();
+  const exp = new Date(`${isoDate}T12:00:00Z`);
+  const diffDays = Math.ceil((exp.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+  if (diffDays <= 0) return "expired";
+  if (diffDays <= 45) return "soon";
+  return null;
+}
 
 export default function QuickSaleClient({
   categories,
@@ -52,12 +69,14 @@ export default function QuickSaleClient({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const isPharmacy = businessType === "PHARMACY";
 
   useEffect(() => {
     if (categories.length > 0) {
       setOfflineCache("sell_categories", categories);
     }
   }, [categories]);
+
   const [activeCat, setActiveCat] = useState<string>("ALL");
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -77,25 +96,59 @@ export default function QuickSaleClient({
   const payId = useRef<string | null>(null);
 
   const allProducts = categories.flatMap((c) => c.products);
+  const qLower = search.trim().toLowerCase();
   const visibleProducts = (activeCat === "ALL" ? allProducts : categories.find((c) => c.id === activeCat)?.products ?? []).filter(
-    (p) => !search.trim() || p.name.toLowerCase().includes(search.trim().toLowerCase()),
+    (p) =>
+      !qLower ||
+      p.name.toLowerCase().includes(qLower) ||
+      (p.barcode && p.barcode.toLowerCase().includes(qLower)) ||
+      (p.activeIngredient && p.activeIngredient.toLowerCase().includes(qLower)),
   );
 
   const totalCents = cart.reduce((s, l) => s + Math.round(l.qty * l.unitPriceCents), 0);
 
-  const addProduct = (p: Product) => {
+  const addProduct = (p: Product, mode: "BOX" | "STRIP" = "BOX") => {
     setError("");
     setConfirm(null);
     payId.current = null;
+    const strips = p.stripsPerBox ?? 1;
+    const isStrip = mode === "STRIP" && strips > 1;
+    const lineKey = isStrip ? `${p.id}:STRIP` : `${p.id}:BOX`;
+    const unitPrice = isStrip ? (p.stripPriceCents ?? Math.round(p.priceCents / strips)) : p.priceCents;
+    const lineName = isStrip ? `${p.name} (شريط)` : strips > 1 ? `${p.name} (علبة)` : p.name;
+    const lineUnit = isStrip ? "شريط" : p.unit;
+
     setCart((prev) => {
-      const idx = prev.findIndex((x) => x.productId === p.id);
+      const idx = prev.findIndex((x) => x.key === lineKey);
       if (idx >= 0) {
         const next = [...prev];
         next[idx] = { ...next[idx], qty: Number((next[idx].qty + 1).toFixed(3)) };
         return next;
       }
-      return [...prev, { key: p.id, productId: p.id, name: p.name, unit: p.unit, qty: 1, unitPriceCents: p.priceCents }];
+      return [
+        ...prev,
+        {
+          key: lineKey,
+          productId: p.id,
+          saleMode: isStrip ? "STRIP" : "BOX",
+          name: lineName,
+          unit: lineUnit,
+          qty: 1,
+          unitPriceCents: unitPrice,
+        },
+      ];
     });
+  };
+
+  const handleBarcodeMatch = (code: string) => {
+    const clean = code.trim().toLowerCase();
+    const match = allProducts.find((p) => p.barcode?.trim().toLowerCase() === clean);
+    if (match) {
+      addProduct(match, "BOX");
+      setSearch("");
+    } else {
+      setSearch(code);
+    }
   };
 
   const updateQty = (key: string, nextQty: number) => {
@@ -124,7 +177,7 @@ export default function QuickSaleClient({
       setError("أدخل كمية أكبر من صفر");
       return;
     }
-    const defaultName = businessType === "PRODUCE" ? "خضار / فواكه" : "بيع سريع";
+    const defaultName = businessType === "PRODUCE" ? "خضار / فواكه" : isPharmacy ? "مستحضر صيدلاني" : "بيع سريع";
     const name = customName.trim() || defaultName;
     payId.current = null;
     setCart((prev) => [
@@ -132,8 +185,9 @@ export default function QuickSaleClient({
       {
         key: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         productId: null,
+        saleMode: "BOX",
         name,
-        unit: businessType === "PRODUCE" ? "كيلو" : "قطعة",
+        unit: businessType === "PRODUCE" ? "كيلو" : isPharmacy ? "علبة" : "قطعة",
         qty: Number(qty.toFixed(3)),
         unitPriceCents: price,
       },
@@ -164,6 +218,7 @@ export default function QuickSaleClient({
           name: l.name,
           qty: l.qty,
           unitPriceCents: l.unitPriceCents,
+          saleMode: l.saleMode,
         })),
       };
 
@@ -172,7 +227,7 @@ export default function QuickSaleClient({
           uuid,
           branchName,
           cashierName,
-          tableName: method === "DEBT" ? (chosenDebtor?.name ?? "دين") : (payload.label ?? "بيع مباشر"),
+          tableName: method === "DEBT" ? (chosenDebtor?.name ?? "دين") : (payload.label ?? (isPharmacy ? "صرف صيدلية" : "بيع مباشر")),
           method,
           totalCents,
           createdAt: new Date().toISOString(),
@@ -181,7 +236,7 @@ export default function QuickSaleClient({
         await enqueueSyncItem({
           id: uuid,
           kind: "QUICK_SALE",
-          label: `بيع سريع · ${formatMoney(totalCents)}`,
+          label: `${isPharmacy ? "صرف دواء" : "بيع سريع"} · ${formatMoney(totalCents, currency)}`,
           payload,
           createdAt: Date.now(),
         });
@@ -198,25 +253,31 @@ export default function QuickSaleClient({
         if (res.invoiceId) router.push(`/invoices/${res.invoiceId}`);
         else setError(res.error ?? "تعذّر إتمام البيع");
       } catch {
-        // Network dropped mid-request: save locally and sync automatically when back online
         await saveOfflineAndOpen();
       }
     });
 
   return (
     <div className="ck-stack">
-      {/* Search + Custom item toggle */}
+      {/* Search + Barcode + Custom item toggle */}
       <div className="flex gap-2">
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="ابحث عن صنف..."
-          className="min-h-12 min-w-0 flex-1 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && search.trim()) {
+              e.preventDefault();
+              handleBarcodeMatch(search);
+            }
+          }}
+          placeholder={isPharmacy ? "ابحث باسم الدواء، المادة الفعالة، أو الباركود..." : "ابحث عن صنف..."}
+          className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm"
         />
+        {isPharmacy && <BarcodeScanButton onDetected={handleBarcodeMatch} />}
         <button
           type="button"
           onClick={() => setShowCustom((v) => !v)}
-          className={`min-h-12 shrink-0 rounded-xl border px-3 text-sm font-bold transition ${
+          className={`min-h-11 shrink-0 rounded-xl border px-3 text-xs font-bold transition ${
             showCustom ? "border-[#4d56a7] bg-[#4d56a7] text-white" : "border-[#4d56a7] bg-[#eef0fa] text-[#4d56a7]"
           }`}
         >
@@ -228,7 +289,7 @@ export default function QuickSaleClient({
       {showCustom && (
         <form onSubmit={addCustomItem} className="ck-card ck-stack-sm flex flex-col gap-2 border-[#ccd1ef] bg-[#eef0fa]">
           <div className="flex items-center justify-between">
-            <b className="text-sm text-[#3d4592]">إضافة صنف أو مبلغ سريع</b>
+            <b className="text-sm text-[#3d4592]">{isPharmacy ? "إضافة مستحضر أو مبلغ سريع" : "إضافة صنف أو مبلغ سريع"}</b>
             {categories.length > 0 && (
               <button type="button" onClick={() => setShowCustom(false)} className="text-xs font-bold text-[#646b8c]">
                 إغلاق
@@ -238,7 +299,13 @@ export default function QuickSaleClient({
           <input
             value={customName}
             onChange={(e) => setCustomName(e.target.value)}
-            placeholder={businessType === "PRODUCE" ? "اسم الصنف (مثال: بندورة بلدية)" : "اسم الصنف (اختياري)"}
+            placeholder={
+              businessType === "PRODUCE"
+                ? "اسم الصنف (مثال: بندورة بلدية)"
+                : isPharmacy
+                  ? "اسم الدواء / المستحضر (اختياري)"
+                  : "اسم الصنف (اختياري)"
+            }
             className="min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm"
           />
           <div className="flex gap-2">
@@ -247,7 +314,7 @@ export default function QuickSaleClient({
               onChange={(e) => setCustomPrice(e.target.value)}
               inputMode="decimal"
               dir="ltr"
-              placeholder="السعر ₪"
+              placeholder="السعر"
               required
               className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#e3e6f2] bg-white px-3 text-left text-sm"
             />
@@ -256,8 +323,8 @@ export default function QuickSaleClient({
               onChange={(e) => setCustomQty(e.target.value)}
               inputMode="decimal"
               dir="ltr"
-              placeholder="الكمية / الوزن"
-              className="min-h-11 w-28 rounded-xl border border-[#e3e6f2] bg-white px-3 text-left text-sm"
+              placeholder="الكمية"
+              className="min-h-11 w-24 rounded-xl border border-[#e3e6f2] bg-white px-3 text-left text-sm"
             />
             <button type="submit" className="min-h-11 rounded-xl bg-[#4d56a7] px-4 text-sm font-bold text-white">
               إضافة
@@ -269,9 +336,9 @@ export default function QuickSaleClient({
       {/* Categories & Products */}
       {categories.length === 0 ? (
         <div className="ck-card text-sm text-[#646b8c]">
-          لا توجد أصناف مسجلة بعد. يمكنك استخدام <b>+ مبلغ حر</b> بالأعلى أو{" "}
+          لا توجد {isPharmacy ? "أدوية" : "أصناف"} مسجلة بعد. يمكنك استخدام <b>+ مبلغ حر</b> بالأعلى أو{" "}
           <Link href="/menu" className="font-bold text-[#4d56a7] underline">
-            إضافة أصنافك من هنا
+            إضافتها من هنا
           </Link>
           .
         </div>
@@ -301,31 +368,89 @@ export default function QuickSaleClient({
             ))}
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-            {visibleProducts.map((p) => (
-              <button
-                type="button"
-                key={p.id}
-                disabled={pending}
-                onClick={() => addProduct(p)}
-                className="ck-card ck-card--interactive flex min-h-22 flex-col items-start justify-between gap-1.5 text-right active:scale-[0.98]"
-              >
-                <div className="flex w-full items-start justify-between gap-1">
-                  <b className="line-clamp-2 text-sm leading-snug">{p.name}</b>
-                  <span className="shrink-0 rounded-full bg-[#eef0fa] px-2 py-0.5 text-[10px] font-bold text-[#4d56a7]">
-                    {p.unit}
-                  </span>
-                </div>
-                <div className="flex w-full items-center justify-between text-xs">
-                  <span className="ck-num font-extrabold text-[#4d56a7]">{formatMoney(p.priceCents, currency)}</span>
-                  {p.tracksStock && (
-                    <span className={p.stockQty <= 5 ? "font-bold text-[#d64545]" : "text-[#646b8c]"}>
-                      متوفر {formatQty(p.stockQty)}
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {visibleProducts.map((p) => {
+              const strips = p.stripsPerBox ?? 1;
+              const hasStrips = isPharmacy && strips > 1;
+              const stripPrice = p.stripPriceCents ?? Math.round(p.priceCents / strips);
+              const exp = isPharmacy ? expiryStatus(p.expiryDate) : null;
+
+              if (hasStrips) {
+                return (
+                  <div key={p.id} className="ck-card flex flex-col gap-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <b className="block truncate text-sm text-[#1b1f3b]">{p.name}</b>
+                        {p.activeIngredient && (
+                          <span className="block truncate text-[11px] text-[#646b8c]">{p.activeIngredient}</span>
+                        )}
+                      </div>
+                      <div className="flex shrink-0 flex-col items-end gap-0.5">
+                        {exp === "expired" && <span className="ck-badge ck-badge--unpaid text-[10px]">منتهي الصلاحية</span>}
+                        {exp === "soon" && <span className="ck-badge ck-badge--awaiting text-[10px]">قريب الانتهاء</span>}
+                        {p.tracksStock && (
+                          <span className={`text-[11px] font-bold ${p.stockQty <= 2 ? "text-[#d64545]" : "text-[#646b8c]"}`}>
+                            {formatPharmacyStock(p.stockQty, strips)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={pending}
+                        onClick={() => addProduct(p, "BOX")}
+                        className="min-h-10 flex-1 rounded-xl bg-[#4d56a7] px-2 text-xs font-bold text-white active:scale-[0.98]"
+                      >
+                        + علبة (<span className="ck-num">{formatMoney(p.priceCents, currency)}</span>)
+                      </button>
+                      <button
+                        type="button"
+                        disabled={pending}
+                        onClick={() => addProduct(p, "STRIP")}
+                        className="min-h-10 flex-1 rounded-xl border border-[#4d56a7] bg-[#eef0fa] px-2 text-xs font-bold text-[#4d56a7] active:scale-[0.98]"
+                      >
+                        + شريط (<span className="ck-num">{formatMoney(stripPrice, currency)}</span>)
+                      </button>
+                    </div>
+                  </div>
+                );
+              }
+
+              return (
+                <button
+                  type="button"
+                  key={p.id}
+                  disabled={pending}
+                  onClick={() => addProduct(p, "BOX")}
+                  className="ck-card ck-card--interactive flex min-h-20 flex-col items-start justify-between gap-1.5 text-right active:scale-[0.98]"
+                >
+                  <div className="flex w-full items-start justify-between gap-1">
+                    <div className="min-w-0">
+                      <b className="line-clamp-2 text-sm leading-snug">{p.name}</b>
+                      {p.activeIngredient && (
+                        <span className="block truncate text-[11px] text-[#646b8c]">{p.activeIngredient}</span>
+                      )}
+                    </div>
+                    <span className="shrink-0 rounded-full bg-[#eef0fa] px-2 py-0.5 text-[10px] font-bold text-[#4d56a7]">
+                      {p.unit}
                     </span>
-                  )}
-                </div>
-              </button>
-            ))}
+                  </div>
+                  <div className="flex w-full items-center justify-between text-xs">
+                    <span className="ck-num font-extrabold text-[#4d56a7]">{formatMoney(p.priceCents, currency)}</span>
+                    <div className="flex items-center gap-1.5">
+                      {exp === "expired" && <span className="ck-badge ck-badge--unpaid text-[10px]">منتهي</span>}
+                      {exp === "soon" && <span className="ck-badge ck-badge--awaiting text-[10px]">قريب الانتهاء</span>}
+                      {p.tracksStock && (
+                        <span className={p.stockQty <= 5 ? "font-bold text-[#d64545]" : "text-[#646b8c]"}>
+                          متوفر {formatQty(p.stockQty)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </>
       )}
@@ -346,7 +471,9 @@ export default function QuickSaleClient({
         </div>
 
         {cart.length === 0 ? (
-          <p className="text-sm text-[#646b8c]">اضغط على أي صنف لإضافته إلى الفاتورة.</p>
+          <p className="text-sm text-[#646b8c]">
+            {isPharmacy ? "اختر دواءً أو امسح الباركود لإضافته إلى الفاتورة." : "اضغط على أي صنف لإضافته إلى الفاتورة."}
+          </p>
         ) : (
           <div className="flex flex-col gap-2.5">
             {cart.map((item) => {
@@ -379,7 +506,7 @@ export default function QuickSaleClient({
                           setCustomQtyText(formatQty(item.qty));
                         }}
                         className="ck-num min-w-12 rounded-xl border border-[#e2e5f7] bg-[#eef0fa] px-2 py-2 text-center text-sm font-extrabold text-[#4d56a7]"
-                        title="تعديل الكمية أو الوزن"
+                        title="تعديل الكمية"
                       >
                         {formatQty(item.qty)}
                       </button>
@@ -397,7 +524,7 @@ export default function QuickSaleClient({
 
                   {isEditing && (
                     <div className="flex flex-wrap items-center gap-1.5 border-t border-[#e3e6f2] pt-2">
-                      {WEIGHT_PRESETS.map((w) => (
+                      {(isPharmacy ? [1, 2, 3, 4, 5] : WEIGHT_PRESETS).map((w) => (
                         <button
                           key={w}
                           type="button"
@@ -437,7 +564,7 @@ export default function QuickSaleClient({
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               maxLength={40}
-              placeholder="اسم الزبون أو ملاحظة (اختياري — الافتراضي: بيع مباشر)"
+              placeholder={isPharmacy ? "اسم المريض أو ملاحظة الوصفة (اختياري)" : "اسم الزبون أو ملاحظة (اختياري — الافتراضي: بيع مباشر)"}
               className="min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm"
             />
           </div>

@@ -21,6 +21,20 @@ function parseImageUrl(raw: FormDataEntryValue | null): string | null {
   return null;
 }
 
+function parseExpiryDate(raw: FormDataEntryValue | null): Date | null {
+  const s = String(raw ?? "").trim();
+  if (!s) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const d = new Date(`${s}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function parseStripsPerBox(raw: FormDataEntryValue | null): number {
+  const n = Math.trunc(Number(raw ?? "1"));
+  if (!Number.isFinite(n) || n < 1) return 1;
+  return Math.min(100, n);
+}
+
 export async function createCategory(fd: FormData): Promise<void> {
   const admin = await requirePermission("menu:manage");
   const n = text.safeParse(fd.get("name"));
@@ -40,13 +54,35 @@ export async function createProduct(fd: FormData): Promise<void> {
   const n = text.safeParse(fd.get("name"));
   const u = unitText.safeParse(fd.get("unit") || "قطعة");
   const imageUrl = parseImageUrl(fd.get("imageUrl"));
+  const barcode = String(fd.get("barcode") ?? "").trim().slice(0, 40) || null;
+  const activeIngredient = String(fd.get("activeIngredient") ?? "").trim().slice(0, 80) || null;
+  const stripsPerBox = parseStripsPerBox(fd.get("stripsPerBox"));
+  const stripPriceRaw = String(fd.get("stripPrice") ?? "").trim();
+  const stripPriceCents = stripPriceRaw ? parseMoneyToCents(stripPriceRaw) : null;
+  const expiryDate = parseExpiryDate(fd.get("expiryDate"));
   const price = parseMoneyToCents(String(fd.get("price") ?? ""));
   const cost = parseMoneyToCents(String(fd.get("cost") || "0"));
   const categoryId = String(fd.get("categoryId") ?? "");
   if (!n.success || !u.success || price === null || cost === null) return back("تحقق من الاسم والسعر والتكلفة (أرقام بحد أقصى خانتين عشريتين)");
+  if (stripPriceRaw && stripPriceCents === null) return back("تحقق من سعر الشريط");
   const cat = await db.category.findFirst({ where: { id: categoryId, branchId: admin.branchId, deleted: false } });
   if (!cat) return back("اختر تصنيفاً");
-  const p = await db.product.create({ data: { branchId: admin.branchId, categoryId, name: n.data, unit: u.data, imageUrl, priceCents: price, costCents: cost } });
+  const p = await db.product.create({
+    data: {
+      branchId: admin.branchId,
+      categoryId,
+      name: n.data,
+      unit: u.data,
+      barcode,
+      activeIngredient,
+      stripsPerBox,
+      stripPriceCents,
+      expiryDate,
+      imageUrl,
+      priceCents: price,
+      costCents: cost,
+    },
+  });
   await db.activityLog.create({ data: { branchId: admin.branchId, userId: admin.id, action: "PRODUCT_CREATED", entity: "Product", entityId: p.id, details: { name: n.data, unit: u.data, priceCents: price } } });
   revalidatePath("/menu");
   revalidatePath("/sell");
@@ -65,6 +101,13 @@ export async function updateProduct(fd: FormData): Promise<void> {
   if (!n.success || !u.success || price === null || cost === null) return back("تحقق من الاسم والسعر والتكلفة");
   const available = fd.get("available") === "on";
   const imageUrl = parseImageUrl(fd.get("imageUrl"));
+  const barcode = canManage ? (String(fd.get("barcode") ?? "").trim().slice(0, 40) || null) : undefined;
+  const activeIngredient = canManage ? (String(fd.get("activeIngredient") ?? "").trim().slice(0, 80) || null) : undefined;
+  const stripsPerBox = canManage && fd.has("stripsPerBox") ? parseStripsPerBox(fd.get("stripsPerBox")) : undefined;
+  const stripPriceRaw = canManage && fd.has("stripPrice") ? String(fd.get("stripPrice") ?? "").trim() : null;
+  const stripPriceCents = stripPriceRaw !== null ? (stripPriceRaw ? parseMoneyToCents(stripPriceRaw) : null) : undefined;
+  if (stripPriceRaw && stripPriceCents === null) return back("تحقق من سعر الشريط");
+  const expiryDate = canManage && fd.has("expiryDate") ? parseExpiryDate(fd.get("expiryDate")) : undefined;
   let categoryId: string | undefined;
   let tracksStock = false;
   let stockQty = 0;
@@ -86,7 +129,26 @@ export async function updateProduct(fd: FormData): Promise<void> {
     if (!before) return true;
     await tx.product.update({
       where: { id },
-      data: { name: n.data, imageUrl, priceCents: price, available, ...(canManage ? { unit: u.data, costCents: cost, categoryId, tracksStock, ...(tracksStock ? { stockQty } : {}) } : {}) },
+      data: {
+        name: n.data,
+        imageUrl,
+        priceCents: price,
+        available,
+        ...(canManage
+          ? {
+              unit: u.data,
+              costCents: cost,
+              categoryId,
+              tracksStock,
+              ...(barcode !== undefined ? { barcode } : {}),
+              ...(activeIngredient !== undefined ? { activeIngredient } : {}),
+              ...(stripsPerBox !== undefined ? { stripsPerBox } : {}),
+              ...(stripPriceCents !== undefined ? { stripPriceCents } : {}),
+              ...(expiryDate !== undefined ? { expiryDate } : {}),
+              ...(tracksStock ? { stockQty } : {}),
+            }
+          : {}),
+      },
     });
     // A manual stock change is recorded as an ADJUSTMENT movement, so stock stays auditable.
     const delta = stockQty - Number(before.stockQty);

@@ -12,6 +12,7 @@ enum BusinessType {
   RESTAURANT
   SHOP
   PRODUCE
+  PHARMACY
 }
 enum Role {
   SUPER_ADMIN
@@ -115,25 +116,31 @@ model Category {
 }
 
 model Product {
-  id         String   @id @default(uuid())
-  branchId   String
-  categoryId String
-  name       String
-  unit       String   @default("قطعة")
-  imageUrl   String?
-  priceCents Int      // selling price
-  costCents  Int      // current average cost
-  stockQty   Decimal  @default(0) @db.Decimal(12, 3)
-  tracksStock Boolean @default(false)
-  available  Boolean  @default(true)
-  deleted    Boolean  @default(false)
-  branch     Branch   @relation(fields: [branchId], references: [id])
-  category   Category @relation(fields: [categoryId], references: [id])
-  orderItems OrderItem[]
-  invoiceItems InvoiceItem[]
-  purchaseItems PurchaseItem[]
-  movements  InventoryMovement[]
+  id               String    @id @default(uuid())
+  branchId         String
+  categoryId       String
+  name             String
+  unit             String    @default("قطعة")
+  barcode          String?
+  activeIngredient String?
+  stripsPerBox     Int       @default(1)
+  stripPriceCents  Int?
+  expiryDate       DateTime?
+  imageUrl         String?
+  priceCents       Int       // selling price (per box/unit)
+  costCents        Int       // current average cost
+  stockQty         Decimal   @default(0) @db.Decimal(12, 3)
+  tracksStock      Boolean   @default(false)
+  available        Boolean   @default(true)
+  deleted          Boolean   @default(false)
+  branch           Branch    @relation(fields: [branchId], references: [id])
+  category         Category  @relation(fields: [categoryId], references: [id])
+  orderItems       OrderItem[]
+  invoiceItems     InvoiceItem[]
+  purchaseItems    PurchaseItem[]
+  movements        InventoryMovement[]
   @@index([branchId, categoryId])
+  @@index([branchId, barcode])
 }
 
 model Order {

@@ -27,12 +27,16 @@ export type AggregateProduct = {
 }
 
 export type ProductAvgAggregateOutputType = {
+  stripsPerBox: number | null
+  stripPriceCents: number | null
   priceCents: number | null
   costCents: number | null
   stockQty: runtime.Decimal | null
 }
 
 export type ProductSumAggregateOutputType = {
+  stripsPerBox: number | null
+  stripPriceCents: number | null
   priceCents: number | null
   costCents: number | null
   stockQty: runtime.Decimal | null
@@ -44,6 +48,11 @@ export type ProductMinAggregateOutputType = {
   categoryId: string | null
   name: string | null
   unit: string | null
+  barcode: string | null
+  activeIngredient: string | null
+  stripsPerBox: number | null
+  stripPriceCents: number | null
+  expiryDate: Date | null
   imageUrl: string | null
   priceCents: number | null
   costCents: number | null
@@ -59,6 +68,11 @@ export type ProductMaxAggregateOutputType = {
   categoryId: string | null
   name: string | null
   unit: string | null
+  barcode: string | null
+  activeIngredient: string | null
+  stripsPerBox: number | null
+  stripPriceCents: number | null
+  expiryDate: Date | null
   imageUrl: string | null
   priceCents: number | null
   costCents: number | null
@@ -74,6 +88,11 @@ export type ProductCountAggregateOutputType = {
   categoryId: number
   name: number
   unit: number
+  barcode: number
+  activeIngredient: number
+  stripsPerBox: number
+  stripPriceCents: number
+  expiryDate: number
   imageUrl: number
   priceCents: number
   costCents: number
@@ -86,12 +105,16 @@ export type ProductCountAggregateOutputType = {
 
 
 export type ProductAvgAggregateInputType = {
+  stripsPerBox?: true
+  stripPriceCents?: true
   priceCents?: true
   costCents?: true
   stockQty?: true
 }
 
 export type ProductSumAggregateInputType = {
+  stripsPerBox?: true
+  stripPriceCents?: true
   priceCents?: true
   costCents?: true
   stockQty?: true
@@ -103,6 +126,11 @@ export type ProductMinAggregateInputType = {
   categoryId?: true
   name?: true
   unit?: true
+  barcode?: true
+  activeIngredient?: true
+  stripsPerBox?: true
+  stripPriceCents?: true
+  expiryDate?: true
   imageUrl?: true
   priceCents?: true
   costCents?: true
@@ -118,6 +146,11 @@ export type ProductMaxAggregateInputType = {
   categoryId?: true
   name?: true
   unit?: true
+  barcode?: true
+  activeIngredient?: true
+  stripsPerBox?: true
+  stripPriceCents?: true
+  expiryDate?: true
   imageUrl?: true
   priceCents?: true
   costCents?: true
@@ -133,6 +166,11 @@ export type ProductCountAggregateInputType = {
   categoryId?: true
   name?: true
   unit?: true
+  barcode?: true
+  activeIngredient?: true
+  stripsPerBox?: true
+  stripPriceCents?: true
+  expiryDate?: true
   imageUrl?: true
   priceCents?: true
   costCents?: true
@@ -235,6 +273,11 @@ export type ProductGroupByOutputType = {
   categoryId: string
   name: string
   unit: string
+  barcode: string | null
+  activeIngredient: string | null
+  stripsPerBox: number
+  stripPriceCents: number | null
+  expiryDate: Date | null
   imageUrl: string | null
   priceCents: number
   costCents: number
@@ -273,6 +316,11 @@ export type ProductWhereInput = {
   categoryId?: Prisma.StringFilter<"Product"> | string
   name?: Prisma.StringFilter<"Product"> | string
   unit?: Prisma.StringFilter<"Product"> | string
+  barcode?: Prisma.StringNullableFilter<"Product"> | string | null
+  activeIngredient?: Prisma.StringNullableFilter<"Product"> | string | null
+  stripsPerBox?: Prisma.IntFilter<"Product"> | number
+  stripPriceCents?: Prisma.IntNullableFilter<"Product"> | number | null
+  expiryDate?: Prisma.DateTimeNullableFilter<"Product"> | Date | string | null
   imageUrl?: Prisma.StringNullableFilter<"Product"> | string | null
   priceCents?: Prisma.IntFilter<"Product"> | number
   costCents?: Prisma.IntFilter<"Product"> | number
@@ -294,6 +342,11 @@ export type ProductOrderByWithRelationInput = {
   categoryId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  barcode?: Prisma.SortOrderInput | Prisma.SortOrder
+  activeIngredient?: Prisma.SortOrderInput | Prisma.SortOrder
+  stripsPerBox?: Prisma.SortOrder
+  stripPriceCents?: Prisma.SortOrderInput | Prisma.SortOrder
+  expiryDate?: Prisma.SortOrderInput | Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   priceCents?: Prisma.SortOrder
   costCents?: Prisma.SortOrder
@@ -318,6 +371,11 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   categoryId?: Prisma.StringFilter<"Product"> | string
   name?: Prisma.StringFilter<"Product"> | string
   unit?: Prisma.StringFilter<"Product"> | string
+  barcode?: Prisma.StringNullableFilter<"Product"> | string | null
+  activeIngredient?: Prisma.StringNullableFilter<"Product"> | string | null
+  stripsPerBox?: Prisma.IntFilter<"Product"> | number
+  stripPriceCents?: Prisma.IntNullableFilter<"Product"> | number | null
+  expiryDate?: Prisma.DateTimeNullableFilter<"Product"> | Date | string | null
   imageUrl?: Prisma.StringNullableFilter<"Product"> | string | null
   priceCents?: Prisma.IntFilter<"Product"> | number
   costCents?: Prisma.IntFilter<"Product"> | number
@@ -339,6 +397,11 @@ export type ProductOrderByWithAggregationInput = {
   categoryId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  barcode?: Prisma.SortOrderInput | Prisma.SortOrder
+  activeIngredient?: Prisma.SortOrderInput | Prisma.SortOrder
+  stripsPerBox?: Prisma.SortOrder
+  stripPriceCents?: Prisma.SortOrderInput | Prisma.SortOrder
+  expiryDate?: Prisma.SortOrderInput | Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   priceCents?: Prisma.SortOrder
   costCents?: Prisma.SortOrder
@@ -362,6 +425,11 @@ export type ProductScalarWhereWithAggregatesInput = {
   categoryId?: Prisma.StringWithAggregatesFilter<"Product"> | string
   name?: Prisma.StringWithAggregatesFilter<"Product"> | string
   unit?: Prisma.StringWithAggregatesFilter<"Product"> | string
+  barcode?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
+  activeIngredient?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
+  stripsPerBox?: Prisma.IntWithAggregatesFilter<"Product"> | number
+  stripPriceCents?: Prisma.IntNullableWithAggregatesFilter<"Product"> | number | null
+  expiryDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Product"> | Date | string | null
   imageUrl?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
   priceCents?: Prisma.IntWithAggregatesFilter<"Product"> | number
   costCents?: Prisma.IntWithAggregatesFilter<"Product"> | number
@@ -375,6 +443,11 @@ export type ProductCreateInput = {
   id?: string
   name: string
   unit?: string
+  barcode?: string | null
+  activeIngredient?: string | null
+  stripsPerBox?: number
+  stripPriceCents?: number | null
+  expiryDate?: Date | string | null
   imageUrl?: string | null
   priceCents: number
   costCents: number
@@ -396,6 +469,11 @@ export type ProductUncheckedCreateInput = {
   categoryId: string
   name: string
   unit?: string
+  barcode?: string | null
+  activeIngredient?: string | null
+  stripsPerBox?: number
+  stripPriceCents?: number | null
+  expiryDate?: Date | string | null
   imageUrl?: string | null
   priceCents: number
   costCents: number
@@ -413,6 +491,11 @@ export type ProductUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeIngredient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripsPerBox?: Prisma.IntFieldUpdateOperationsInput | number
+  stripPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   costCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -434,6 +517,11 @@ export type ProductUncheckedUpdateInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeIngredient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripsPerBox?: Prisma.IntFieldUpdateOperationsInput | number
+  stripPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   costCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -453,6 +541,11 @@ export type ProductCreateManyInput = {
   categoryId: string
   name: string
   unit?: string
+  barcode?: string | null
+  activeIngredient?: string | null
+  stripsPerBox?: number
+  stripPriceCents?: number | null
+  expiryDate?: Date | string | null
   imageUrl?: string | null
   priceCents: number
   costCents: number
@@ -466,6 +559,11 @@ export type ProductUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeIngredient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripsPerBox?: Prisma.IntFieldUpdateOperationsInput | number
+  stripPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   costCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -481,6 +579,11 @@ export type ProductUncheckedUpdateManyInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeIngredient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripsPerBox?: Prisma.IntFieldUpdateOperationsInput | number
+  stripPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   costCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -506,6 +609,11 @@ export type ProductCountOrderByAggregateInput = {
   categoryId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  barcode?: Prisma.SortOrder
+  activeIngredient?: Prisma.SortOrder
+  stripsPerBox?: Prisma.SortOrder
+  stripPriceCents?: Prisma.SortOrder
+  expiryDate?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   priceCents?: Prisma.SortOrder
   costCents?: Prisma.SortOrder
@@ -516,6 +624,8 @@ export type ProductCountOrderByAggregateInput = {
 }
 
 export type ProductAvgOrderByAggregateInput = {
+  stripsPerBox?: Prisma.SortOrder
+  stripPriceCents?: Prisma.SortOrder
   priceCents?: Prisma.SortOrder
   costCents?: Prisma.SortOrder
   stockQty?: Prisma.SortOrder
@@ -527,6 +637,11 @@ export type ProductMaxOrderByAggregateInput = {
   categoryId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  barcode?: Prisma.SortOrder
+  activeIngredient?: Prisma.SortOrder
+  stripsPerBox?: Prisma.SortOrder
+  stripPriceCents?: Prisma.SortOrder
+  expiryDate?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   priceCents?: Prisma.SortOrder
   costCents?: Prisma.SortOrder
@@ -542,6 +657,11 @@ export type ProductMinOrderByAggregateInput = {
   categoryId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  barcode?: Prisma.SortOrder
+  activeIngredient?: Prisma.SortOrder
+  stripsPerBox?: Prisma.SortOrder
+  stripPriceCents?: Prisma.SortOrder
+  expiryDate?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   priceCents?: Prisma.SortOrder
   costCents?: Prisma.SortOrder
@@ -552,6 +672,8 @@ export type ProductMinOrderByAggregateInput = {
 }
 
 export type ProductSumOrderByAggregateInput = {
+  stripsPerBox?: Prisma.SortOrder
+  stripPriceCents?: Prisma.SortOrder
   priceCents?: Prisma.SortOrder
   costCents?: Prisma.SortOrder
   stockQty?: Prisma.SortOrder
@@ -655,6 +777,18 @@ export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
 export type DecimalFieldUpdateOperationsInput = {
   set?: runtime.Decimal | runtime.DecimalJsLike | number | string
   increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -729,6 +863,11 @@ export type ProductCreateWithoutBranchInput = {
   id?: string
   name: string
   unit?: string
+  barcode?: string | null
+  activeIngredient?: string | null
+  stripsPerBox?: number
+  stripPriceCents?: number | null
+  expiryDate?: Date | string | null
   imageUrl?: string | null
   priceCents: number
   costCents: number
@@ -748,6 +887,11 @@ export type ProductUncheckedCreateWithoutBranchInput = {
   categoryId: string
   name: string
   unit?: string
+  barcode?: string | null
+  activeIngredient?: string | null
+  stripsPerBox?: number
+  stripPriceCents?: number | null
+  expiryDate?: Date | string | null
   imageUrl?: string | null
   priceCents: number
   costCents: number
@@ -796,6 +940,11 @@ export type ProductScalarWhereInput = {
   categoryId?: Prisma.StringFilter<"Product"> | string
   name?: Prisma.StringFilter<"Product"> | string
   unit?: Prisma.StringFilter<"Product"> | string
+  barcode?: Prisma.StringNullableFilter<"Product"> | string | null
+  activeIngredient?: Prisma.StringNullableFilter<"Product"> | string | null
+  stripsPerBox?: Prisma.IntFilter<"Product"> | number
+  stripPriceCents?: Prisma.IntNullableFilter<"Product"> | number | null
+  expiryDate?: Prisma.DateTimeNullableFilter<"Product"> | Date | string | null
   imageUrl?: Prisma.StringNullableFilter<"Product"> | string | null
   priceCents?: Prisma.IntFilter<"Product"> | number
   costCents?: Prisma.IntFilter<"Product"> | number
@@ -809,6 +958,11 @@ export type ProductCreateWithoutCategoryInput = {
   id?: string
   name: string
   unit?: string
+  barcode?: string | null
+  activeIngredient?: string | null
+  stripsPerBox?: number
+  stripPriceCents?: number | null
+  expiryDate?: Date | string | null
   imageUrl?: string | null
   priceCents: number
   costCents: number
@@ -828,6 +982,11 @@ export type ProductUncheckedCreateWithoutCategoryInput = {
   branchId: string
   name: string
   unit?: string
+  barcode?: string | null
+  activeIngredient?: string | null
+  stripsPerBox?: number
+  stripPriceCents?: number | null
+  expiryDate?: Date | string | null
   imageUrl?: string | null
   priceCents: number
   costCents: number
@@ -871,6 +1030,11 @@ export type ProductCreateWithoutOrderItemsInput = {
   id?: string
   name: string
   unit?: string
+  barcode?: string | null
+  activeIngredient?: string | null
+  stripsPerBox?: number
+  stripPriceCents?: number | null
+  expiryDate?: Date | string | null
   imageUrl?: string | null
   priceCents: number
   costCents: number
@@ -891,6 +1055,11 @@ export type ProductUncheckedCreateWithoutOrderItemsInput = {
   categoryId: string
   name: string
   unit?: string
+  barcode?: string | null
+  activeIngredient?: string | null
+  stripsPerBox?: number
+  stripPriceCents?: number | null
+  expiryDate?: Date | string | null
   imageUrl?: string | null
   priceCents: number
   costCents: number
@@ -923,6 +1092,11 @@ export type ProductUpdateWithoutOrderItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeIngredient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripsPerBox?: Prisma.IntFieldUpdateOperationsInput | number
+  stripPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   costCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -943,6 +1117,11 @@ export type ProductUncheckedUpdateWithoutOrderItemsInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeIngredient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripsPerBox?: Prisma.IntFieldUpdateOperationsInput | number
+  stripPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   costCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -959,6 +1138,11 @@ export type ProductCreateWithoutInvoiceItemsInput = {
   id?: string
   name: string
   unit?: string
+  barcode?: string | null
+  activeIngredient?: string | null
+  stripsPerBox?: number
+  stripPriceCents?: number | null
+  expiryDate?: Date | string | null
   imageUrl?: string | null
   priceCents: number
   costCents: number
@@ -979,6 +1163,11 @@ export type ProductUncheckedCreateWithoutInvoiceItemsInput = {
   categoryId: string
   name: string
   unit?: string
+  barcode?: string | null
+  activeIngredient?: string | null
+  stripsPerBox?: number
+  stripPriceCents?: number | null
+  expiryDate?: Date | string | null
   imageUrl?: string | null
   priceCents: number
   costCents: number
@@ -1011,6 +1200,11 @@ export type ProductUpdateWithoutInvoiceItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeIngredient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripsPerBox?: Prisma.IntFieldUpdateOperationsInput | number
+  stripPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   costCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1031,6 +1225,11 @@ export type ProductUncheckedUpdateWithoutInvoiceItemsInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeIngredient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripsPerBox?: Prisma.IntFieldUpdateOperationsInput | number
+  stripPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   costCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1047,6 +1246,11 @@ export type ProductCreateWithoutPurchaseItemsInput = {
   id?: string
   name: string
   unit?: string
+  barcode?: string | null
+  activeIngredient?: string | null
+  stripsPerBox?: number
+  stripPriceCents?: number | null
+  expiryDate?: Date | string | null
   imageUrl?: string | null
   priceCents: number
   costCents: number
@@ -1067,6 +1271,11 @@ export type ProductUncheckedCreateWithoutPurchaseItemsInput = {
   categoryId: string
   name: string
   unit?: string
+  barcode?: string | null
+  activeIngredient?: string | null
+  stripsPerBox?: number
+  stripPriceCents?: number | null
+  expiryDate?: Date | string | null
   imageUrl?: string | null
   priceCents: number
   costCents: number
@@ -1099,6 +1308,11 @@ export type ProductUpdateWithoutPurchaseItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeIngredient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripsPerBox?: Prisma.IntFieldUpdateOperationsInput | number
+  stripPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   costCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1119,6 +1333,11 @@ export type ProductUncheckedUpdateWithoutPurchaseItemsInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeIngredient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripsPerBox?: Prisma.IntFieldUpdateOperationsInput | number
+  stripPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   costCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1135,6 +1354,11 @@ export type ProductCreateWithoutMovementsInput = {
   id?: string
   name: string
   unit?: string
+  barcode?: string | null
+  activeIngredient?: string | null
+  stripsPerBox?: number
+  stripPriceCents?: number | null
+  expiryDate?: Date | string | null
   imageUrl?: string | null
   priceCents: number
   costCents: number
@@ -1155,6 +1379,11 @@ export type ProductUncheckedCreateWithoutMovementsInput = {
   categoryId: string
   name: string
   unit?: string
+  barcode?: string | null
+  activeIngredient?: string | null
+  stripsPerBox?: number
+  stripPriceCents?: number | null
+  expiryDate?: Date | string | null
   imageUrl?: string | null
   priceCents: number
   costCents: number
@@ -1187,6 +1416,11 @@ export type ProductUpdateWithoutMovementsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeIngredient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripsPerBox?: Prisma.IntFieldUpdateOperationsInput | number
+  stripPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   costCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1207,6 +1441,11 @@ export type ProductUncheckedUpdateWithoutMovementsInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeIngredient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripsPerBox?: Prisma.IntFieldUpdateOperationsInput | number
+  stripPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   costCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1224,6 +1463,11 @@ export type ProductCreateManyBranchInput = {
   categoryId: string
   name: string
   unit?: string
+  barcode?: string | null
+  activeIngredient?: string | null
+  stripsPerBox?: number
+  stripPriceCents?: number | null
+  expiryDate?: Date | string | null
   imageUrl?: string | null
   priceCents: number
   costCents: number
@@ -1237,6 +1481,11 @@ export type ProductUpdateWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeIngredient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripsPerBox?: Prisma.IntFieldUpdateOperationsInput | number
+  stripPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   costCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1256,6 +1505,11 @@ export type ProductUncheckedUpdateWithoutBranchInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeIngredient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripsPerBox?: Prisma.IntFieldUpdateOperationsInput | number
+  stripPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   costCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1274,6 +1528,11 @@ export type ProductUncheckedUpdateManyWithoutBranchInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeIngredient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripsPerBox?: Prisma.IntFieldUpdateOperationsInput | number
+  stripPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   costCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1288,6 +1547,11 @@ export type ProductCreateManyCategoryInput = {
   branchId: string
   name: string
   unit?: string
+  barcode?: string | null
+  activeIngredient?: string | null
+  stripsPerBox?: number
+  stripPriceCents?: number | null
+  expiryDate?: Date | string | null
   imageUrl?: string | null
   priceCents: number
   costCents: number
@@ -1301,6 +1565,11 @@ export type ProductUpdateWithoutCategoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeIngredient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripsPerBox?: Prisma.IntFieldUpdateOperationsInput | number
+  stripPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   costCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1320,6 +1589,11 @@ export type ProductUncheckedUpdateWithoutCategoryInput = {
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeIngredient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripsPerBox?: Prisma.IntFieldUpdateOperationsInput | number
+  stripPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   costCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1338,6 +1612,11 @@ export type ProductUncheckedUpdateManyWithoutCategoryInput = {
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  barcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeIngredient?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripsPerBox?: Prisma.IntFieldUpdateOperationsInput | number
+  stripPriceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceCents?: Prisma.IntFieldUpdateOperationsInput | number
   costCents?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1411,6 +1690,11 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   categoryId?: boolean
   name?: boolean
   unit?: boolean
+  barcode?: boolean
+  activeIngredient?: boolean
+  stripsPerBox?: boolean
+  stripPriceCents?: boolean
+  expiryDate?: boolean
   imageUrl?: boolean
   priceCents?: boolean
   costCents?: boolean
@@ -1433,6 +1717,11 @@ export type ProductSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   categoryId?: boolean
   name?: boolean
   unit?: boolean
+  barcode?: boolean
+  activeIngredient?: boolean
+  stripsPerBox?: boolean
+  stripPriceCents?: boolean
+  expiryDate?: boolean
   imageUrl?: boolean
   priceCents?: boolean
   costCents?: boolean
@@ -1450,6 +1739,11 @@ export type ProductSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   categoryId?: boolean
   name?: boolean
   unit?: boolean
+  barcode?: boolean
+  activeIngredient?: boolean
+  stripsPerBox?: boolean
+  stripPriceCents?: boolean
+  expiryDate?: boolean
   imageUrl?: boolean
   priceCents?: boolean
   costCents?: boolean
@@ -1467,6 +1761,11 @@ export type ProductSelectScalar = {
   categoryId?: boolean
   name?: boolean
   unit?: boolean
+  barcode?: boolean
+  activeIngredient?: boolean
+  stripsPerBox?: boolean
+  stripPriceCents?: boolean
+  expiryDate?: boolean
   imageUrl?: boolean
   priceCents?: boolean
   costCents?: boolean
@@ -1476,7 +1775,7 @@ export type ProductSelectScalar = {
   deleted?: boolean
 }
 
-export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "categoryId" | "name" | "unit" | "imageUrl" | "priceCents" | "costCents" | "stockQty" | "tracksStock" | "available" | "deleted", ExtArgs["result"]["product"]>
+export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "categoryId" | "name" | "unit" | "barcode" | "activeIngredient" | "stripsPerBox" | "stripPriceCents" | "expiryDate" | "imageUrl" | "priceCents" | "costCents" | "stockQty" | "tracksStock" | "available" | "deleted", ExtArgs["result"]["product"]>
 export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
@@ -1511,6 +1810,11 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     categoryId: string
     name: string
     unit: string
+    barcode: string | null
+    activeIngredient: string | null
+    stripsPerBox: number
+    stripPriceCents: number | null
+    expiryDate: Date | null
     imageUrl: string | null
     priceCents: number
     costCents: number
@@ -1952,6 +2256,11 @@ export interface ProductFieldRefs {
   readonly categoryId: Prisma.FieldRef<"Product", 'String'>
   readonly name: Prisma.FieldRef<"Product", 'String'>
   readonly unit: Prisma.FieldRef<"Product", 'String'>
+  readonly barcode: Prisma.FieldRef<"Product", 'String'>
+  readonly activeIngredient: Prisma.FieldRef<"Product", 'String'>
+  readonly stripsPerBox: Prisma.FieldRef<"Product", 'Int'>
+  readonly stripPriceCents: Prisma.FieldRef<"Product", 'Int'>
+  readonly expiryDate: Prisma.FieldRef<"Product", 'DateTime'>
   readonly imageUrl: Prisma.FieldRef<"Product", 'String'>
   readonly priceCents: Prisma.FieldRef<"Product", 'Int'>
   readonly costCents: Prisma.FieldRef<"Product", 'Int'>
