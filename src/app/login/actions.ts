@@ -26,7 +26,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
   const user = await db.user.findUnique({ where: { username } });
   const passwordOk = await verifyPassword(user?.passwordHash ?? DUMMY_HASH, password);
-  if (!user || !user.active || !passwordOk) {
+  if (!user || !user.active || user.deleted || !passwordOk) {
     await db.activityLog.create({
       data: { branchId: user?.branchId ?? null, userId: user?.id ?? null, action: "LOGIN_FAILED", entity: "auth", entityId: username },
     });

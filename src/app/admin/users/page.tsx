@@ -4,8 +4,9 @@ import { BUSINESS_OPTIONS, getBusinessConfig } from "@/lib/business";
 import { getLang } from "@/lib/i18n-server";
 import AppShell from "@/components/AppShell";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import ConfirmButton from "@/app/menu/ConfirmButton";
 import UserForm from "./UserForm";
-import { setUserActive, updateSubscriber } from "./actions";
+import { deleteSubscriber, setUserActive, updateSubscriber } from "./actions";
 
 const field = "min-h-10 rounded-xl border border-[#e3e6f2] bg-white px-3 text-xs";
 
@@ -13,7 +14,7 @@ export default async function UsersPage() {
   const admin = await requirePermission("users:manage");
   const lang = await getLang();
   const subscribers = await db.user.findMany({
-    where: { role: { not: "SUPER_ADMIN" } },
+    where: { role: { not: "SUPER_ADMIN" }, deleted: false },
     include: { branch: { select: { name: true, businessType: true, currency: true } } },
     orderBy: { createdAt: "desc" },
   });
@@ -71,19 +72,30 @@ export default async function UsersPage() {
                       {u.name} · <span dir="ltr">{u.username}</span>
                     </div>
                   </div>
-                  <form action={setUserActive}>
-                    <input type="hidden" name="id" value={u.id} />
-                    <input type="hidden" name="active" value={u.active ? "0" : "1"} />
-                    <button
-                      className={`min-h-9 rounded-xl border px-3 text-xs font-bold ${
-                        u.active
-                          ? "border-[#ffc7ad] bg-[#fff0ea] text-[#c95224]"
-                          : "border-[#ccd1ef] bg-[#eef0fa] text-[#4d56a7]"
-                      }`}
-                    >
-                      {u.active ? "إيقاف" : "تفعيل"}
-                    </button>
-                  </form>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <form action={setUserActive}>
+                      <input type="hidden" name="id" value={u.id} />
+                      <input type="hidden" name="active" value={u.active ? "0" : "1"} />
+                      <button
+                        className={`min-h-9 rounded-xl border px-3 text-xs font-bold ${
+                          u.active
+                            ? "border-[#ffc7ad] bg-[#fff0ea] text-[#c95224]"
+                            : "border-[#ccd1ef] bg-[#eef0fa] text-[#4d56a7]"
+                        }`}
+                      >
+                        {u.active ? "إيقاف" : "تفعيل"}
+                      </button>
+                    </form>
+                    <form action={deleteSubscriber}>
+                      <input type="hidden" name="id" value={u.id} />
+                      <ConfirmButton
+                        message={`هل أنت متأكد من حذف حساب «${u.branch.name}» (${u.username}) نهائياً؟`}
+                        className="min-h-9 rounded-xl border border-[#f5c6cf] bg-[#fde8ec] px-3 text-xs font-bold text-[#c0334d]"
+                      >
+                        حذف
+                      </ConfirmButton>
+                    </form>
+                  </div>
                 </div>
 
                 <form action={updateSubscriber} className="flex flex-wrap gap-2 border-t border-[#e3e6f2] pt-2.5">

@@ -62,7 +62,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
             </select>
           </div>
           <input name="name" placeholder={isPharmacy ? "اسم الدواء التجاري (مثال: Panadol Extra)" : "اسم الصنف"} required className={field} />
-          <BarcodeInput placeholder="الباركود (اختياري — اكتب أو امسح)" />
+          {!biz.hasTables && <BarcodeInput placeholder="الباركود (اختياري — اكتب أو امسح)" />}
           {isPharmacy && (
             <>
               <input name="activeIngredient" placeholder="المادة الفعالة (اختياري)" className={field} />
@@ -122,7 +122,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
                     </select>
                   </div>
                 )}
-                {canManage && <BarcodeInput defaultValue={p.barcode} />}
+                {canManage && !biz.hasTables && <BarcodeInput defaultValue={p.barcode} />}
                 {canManage && isPharmacy && (
                   <>
                     <input name="activeIngredient" defaultValue={p.activeIngredient ?? ""} placeholder="المادة الفعالة" className={field} />

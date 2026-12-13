@@ -73,6 +73,7 @@ model User {
   passwordHash String
   role         Role     @default(WAITER)
   active       Boolean  @default(true)
+  deleted      Boolean  @default(false)
   grants       String[] @default([]) // extra permissions granted by an admin (e.g. "menu:edit")
   createdAt    DateTime @default(now())
   branch       Branch   @relation(fields: [branchId], references: [id])

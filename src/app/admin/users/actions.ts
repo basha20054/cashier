@@ -117,3 +117,84 @@ export async function setUserActive(fd: FormData): Promise<void> {
   ]);
   revalidatePath("/admin/users");
 }
+
+export async function deleteSubscriber(fd: FormData): Promise<void> {
+  const admin = await requirePermission("users:manage");
+  const id = String(fd.get("id") ?? "");
+  if (!id || id === admin.id) return;
+
+  const target = await db.user.findUnique({ where: { id }, select: { id: true, role: true, branchId: true, username: true } });
+  if (!target || target.role === "SUPER_ADMIN") return;
+
+  await db.$transaction(async (tx) => {
+    const [otherUsers, branchInvoices, userOrders, userInvoices] = await Promise.all([
+      tx.user.count({ where: { branchId: target.branchId, id: { not: target.id } } }),
+      tx.invoice.count({ where: { branchId: target.branchId } }),
+      tx.order.count({ where: { waiterId: target.id } }),
+      tx.invoice.count({ where: { OR: [{ createdById: target.id }, { voidedById: target.id }] } }),
+    ]);
+
+    await tx.session.deleteMany({ where: { userId: target.id } });
+
+    if (otherUsers === 0 && branchInvoices === 0) {
+      // Isolated branch with no immutable invoices: clean hard-delete of the branch and all its data.
+      await tx.orderItem.deleteMany({ where: { order: { branchId: target.branchId } } });
+      await tx.order.deleteMany({ where: { branchId: target.branchId } });
+      await tx.inventoryMovement.deleteMany({ where: { branchId: target.branchId } });
+      await tx.purchaseItem.deleteMany({ where: { purchase: { branchId: target.branchId } } });
+      await tx.purchase.deleteMany({ where: { branchId: target.branchId } });
+      await tx.expense.deleteMany({ where: { branchId: target.branchId } });
+      await tx.product.deleteMany({ where: { branchId: target.branchId } });
+      await tx.category.deleteMany({ where: { branchId: target.branchId } });
+      await tx.diningTable.deleteMany({ where: { branchId: target.branchId } });
+      await tx.supplier.deleteMany({ where: { branchId: target.branchId } });
+      await tx.debtEntry.deleteMany({ where: { branchId: target.branchId } });
+      await tx.debtor.deleteMany({ where: { branchId: target.branchId } });
+      await tx.setting.deleteMany({ where: { branchId: target.branchId } });
+      await tx.activityLog.deleteMany({ where: { branchId: target.branchId } });
+      await tx.user.delete({ where: { id: target.id } });
+      await tx.branch.delete({ where: { id: target.branchId } });
+      await tx.activityLog.create({
+        data: {
+          branchId: null,
+          userId: admin.id,
+          action: "SUBSCRIBER_DELETED",
+          entity: "User",
+          entityId: target.id,
+          details: { username: target.username, hardDeleted: true },
+        },
+      });
+    } else if (otherUsers > 0 && userOrders === 0 && userInvoices === 0) {
+      await tx.activityLog.updateMany({ where: { userId: target.id }, data: { userId: null } });
+      await tx.user.delete({ where: { id: target.id } });
+      await tx.activityLog.create({
+        data: {
+          branchId: target.branchId,
+          userId: admin.id,
+          action: "SUBSCRIBER_DELETED",
+          entity: "User",
+          entityId: target.id,
+          details: { username: target.username, hardDeleted: true },
+        },
+      });
+    } else {
+      // Branch has immutable invoices or linked records: soft-delete user and free their username.
+      await tx.user.update({
+        where: { id: target.id },
+        data: { active: false, deleted: true, username: `deleted_${target.id}` },
+      });
+      await tx.activityLog.create({
+        data: {
+          branchId: target.branchId,
+          userId: admin.id,
+          action: "SUBSCRIBER_DELETED",
+          entity: "User",
+          entityId: target.id,
+          details: { username: target.username, hardDeleted: false },
+        },
+      });
+    }
+  });
+
+  revalidatePath("/admin/users");
+}

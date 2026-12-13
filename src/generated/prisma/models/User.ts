@@ -32,6 +32,7 @@ export type UserMinAggregateOutputType = {
   passwordHash: string | null
   role: $Enums.Role | null
   active: boolean | null
+  deleted: boolean | null
   createdAt: Date | null
 }
 
@@ -43,6 +44,7 @@ export type UserMaxAggregateOutputType = {
   passwordHash: string | null
   role: $Enums.Role | null
   active: boolean | null
+  deleted: boolean | null
   createdAt: Date | null
 }
 
@@ -54,6 +56,7 @@ export type UserCountAggregateOutputType = {
   passwordHash: number
   role: number
   active: number
+  deleted: number
   grants: number
   createdAt: number
   _all: number
@@ -68,6 +71,7 @@ export type UserMinAggregateInputType = {
   passwordHash?: true
   role?: true
   active?: true
+  deleted?: true
   createdAt?: true
 }
 
@@ -79,6 +83,7 @@ export type UserMaxAggregateInputType = {
   passwordHash?: true
   role?: true
   active?: true
+  deleted?: true
   createdAt?: true
 }
 
@@ -90,6 +95,7 @@ export type UserCountAggregateInputType = {
   passwordHash?: true
   role?: true
   active?: true
+  deleted?: true
   grants?: true
   createdAt?: true
   _all?: true
@@ -175,6 +181,7 @@ export type UserGroupByOutputType = {
   passwordHash: string
   role: $Enums.Role
   active: boolean
+  deleted: boolean
   grants: string[]
   createdAt: Date
   _count: UserCountAggregateOutputType | null
@@ -208,6 +215,7 @@ export type UserWhereInput = {
   passwordHash?: Prisma.StringFilter<"User"> | string
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   active?: Prisma.BoolFilter<"User"> | boolean
+  deleted?: Prisma.BoolFilter<"User"> | boolean
   grants?: Prisma.StringNullableListFilter<"User">
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
@@ -226,6 +234,7 @@ export type UserOrderByWithRelationInput = {
   passwordHash?: Prisma.SortOrder
   role?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  deleted?: Prisma.SortOrder
   grants?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   branch?: Prisma.BranchOrderByWithRelationInput
@@ -247,6 +256,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   passwordHash?: Prisma.StringFilter<"User"> | string
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   active?: Prisma.BoolFilter<"User"> | boolean
+  deleted?: Prisma.BoolFilter<"User"> | boolean
   grants?: Prisma.StringNullableListFilter<"User">
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
@@ -265,6 +275,7 @@ export type UserOrderByWithAggregationInput = {
   passwordHash?: Prisma.SortOrder
   role?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  deleted?: Prisma.SortOrder
   grants?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
@@ -283,6 +294,7 @@ export type UserScalarWhereWithAggregatesInput = {
   passwordHash?: Prisma.StringWithAggregatesFilter<"User"> | string
   role?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
   active?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  deleted?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   grants?: Prisma.StringNullableListFilter<"User">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
@@ -294,6 +306,7 @@ export type UserCreateInput = {
   passwordHash: string
   role?: $Enums.Role
   active?: boolean
+  deleted?: boolean
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -312,6 +325,7 @@ export type UserUncheckedCreateInput = {
   passwordHash: string
   role?: $Enums.Role
   active?: boolean
+  deleted?: boolean
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutWaiterInput
@@ -328,6 +342,7 @@ export type UserUpdateInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutUsersNestedInput
@@ -346,6 +361,7 @@ export type UserUncheckedUpdateInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutWaiterNestedInput
@@ -363,6 +379,7 @@ export type UserCreateManyInput = {
   passwordHash: string
   role?: $Enums.Role
   active?: boolean
+  deleted?: boolean
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
 }
@@ -374,6 +391,7 @@ export type UserUpdateManyMutationInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -386,6 +404,7 @@ export type UserUncheckedUpdateManyInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -416,6 +435,7 @@ export type UserCountOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   role?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  deleted?: Prisma.SortOrder
   grants?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -428,6 +448,7 @@ export type UserMaxOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   role?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  deleted?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -439,6 +460,7 @@ export type UserMinOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   role?: Prisma.SortOrder
   active?: Prisma.SortOrder
+  deleted?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -596,6 +618,7 @@ export type UserCreateWithoutBranchInput = {
   passwordHash: string
   role?: $Enums.Role
   active?: boolean
+  deleted?: boolean
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   orders?: Prisma.OrderCreateNestedManyWithoutWaiterInput
@@ -612,6 +635,7 @@ export type UserUncheckedCreateWithoutBranchInput = {
   passwordHash: string
   role?: $Enums.Role
   active?: boolean
+  deleted?: boolean
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutWaiterInput
@@ -658,6 +682,7 @@ export type UserScalarWhereInput = {
   passwordHash?: Prisma.StringFilter<"User"> | string
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   active?: Prisma.BoolFilter<"User"> | boolean
+  deleted?: Prisma.BoolFilter<"User"> | boolean
   grants?: Prisma.StringNullableListFilter<"User">
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
 }
@@ -669,6 +694,7 @@ export type UserCreateWithoutSessionsInput = {
   passwordHash: string
   role?: $Enums.Role
   active?: boolean
+  deleted?: boolean
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -686,6 +712,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   passwordHash: string
   role?: $Enums.Role
   active?: boolean
+  deleted?: boolean
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutWaiterInput
@@ -717,6 +744,7 @@ export type UserUpdateWithoutSessionsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutUsersNestedInput
@@ -734,6 +762,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutWaiterNestedInput
@@ -749,6 +778,7 @@ export type UserCreateWithoutOrdersInput = {
   passwordHash: string
   role?: $Enums.Role
   active?: boolean
+  deleted?: boolean
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -766,6 +796,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   passwordHash: string
   role?: $Enums.Role
   active?: boolean
+  deleted?: boolean
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
@@ -797,6 +828,7 @@ export type UserUpdateWithoutOrdersInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutUsersNestedInput
@@ -814,6 +846,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -829,6 +862,7 @@ export type UserCreateWithoutInvoicesInput = {
   passwordHash: string
   role?: $Enums.Role
   active?: boolean
+  deleted?: boolean
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -846,6 +880,7 @@ export type UserUncheckedCreateWithoutInvoicesInput = {
   passwordHash: string
   role?: $Enums.Role
   active?: boolean
+  deleted?: boolean
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutWaiterInput
@@ -866,6 +901,7 @@ export type UserCreateWithoutVoidedInvoicesInput = {
   passwordHash: string
   role?: $Enums.Role
   active?: boolean
+  deleted?: boolean
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -883,6 +919,7 @@ export type UserUncheckedCreateWithoutVoidedInvoicesInput = {
   passwordHash: string
   role?: $Enums.Role
   active?: boolean
+  deleted?: boolean
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutWaiterInput
@@ -914,6 +951,7 @@ export type UserUpdateWithoutInvoicesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutUsersNestedInput
@@ -931,6 +969,7 @@ export type UserUncheckedUpdateWithoutInvoicesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutWaiterNestedInput
@@ -957,6 +996,7 @@ export type UserUpdateWithoutVoidedInvoicesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutUsersNestedInput
@@ -974,6 +1014,7 @@ export type UserUncheckedUpdateWithoutVoidedInvoicesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutWaiterNestedInput
@@ -989,6 +1030,7 @@ export type UserCreateWithoutLogsInput = {
   passwordHash: string
   role?: $Enums.Role
   active?: boolean
+  deleted?: boolean
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -1006,6 +1048,7 @@ export type UserUncheckedCreateWithoutLogsInput = {
   passwordHash: string
   role?: $Enums.Role
   active?: boolean
+  deleted?: boolean
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutWaiterInput
@@ -1037,6 +1080,7 @@ export type UserUpdateWithoutLogsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutUsersNestedInput
@@ -1054,6 +1098,7 @@ export type UserUncheckedUpdateWithoutLogsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutWaiterNestedInput
@@ -1069,6 +1114,7 @@ export type UserCreateManyBranchInput = {
   passwordHash: string
   role?: $Enums.Role
   active?: boolean
+  deleted?: boolean
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
 }
@@ -1080,6 +1126,7 @@ export type UserUpdateWithoutBranchInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUpdateManyWithoutWaiterNestedInput
@@ -1096,6 +1143,7 @@ export type UserUncheckedUpdateWithoutBranchInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutWaiterNestedInput
@@ -1112,6 +1160,7 @@ export type UserUncheckedUpdateManyWithoutBranchInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1191,6 +1240,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   passwordHash?: boolean
   role?: boolean
   active?: boolean
+  deleted?: boolean
   grants?: boolean
   createdAt?: boolean
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
@@ -1210,6 +1260,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   passwordHash?: boolean
   role?: boolean
   active?: boolean
+  deleted?: boolean
   grants?: boolean
   createdAt?: boolean
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
@@ -1223,6 +1274,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   passwordHash?: boolean
   role?: boolean
   active?: boolean
+  deleted?: boolean
   grants?: boolean
   createdAt?: boolean
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
@@ -1236,11 +1288,12 @@ export type UserSelectScalar = {
   passwordHash?: boolean
   role?: boolean
   active?: boolean
+  deleted?: boolean
   grants?: boolean
   createdAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "name" | "username" | "passwordHash" | "role" | "active" | "grants" | "createdAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "name" | "username" | "passwordHash" | "role" | "active" | "deleted" | "grants" | "createdAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   orders?: boolean | Prisma.User$ordersArgs<ExtArgs>
@@ -1275,6 +1328,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     passwordHash: string
     role: $Enums.Role
     active: boolean
+    deleted: boolean
     grants: string[]
     createdAt: Date
   }, ExtArgs["result"]["user"]>
@@ -1713,6 +1767,7 @@ export interface UserFieldRefs {
   readonly passwordHash: Prisma.FieldRef<"User", 'String'>
   readonly role: Prisma.FieldRef<"User", 'Role'>
   readonly active: Prisma.FieldRef<"User", 'Boolean'>
+  readonly deleted: Prisma.FieldRef<"User", 'Boolean'>
   readonly grants: Prisma.FieldRef<"User", 'String[]'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
 }

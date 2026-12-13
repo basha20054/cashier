@@ -1973,6 +1973,7 @@ export const UserScalarFieldEnum = {
   passwordHash: 'passwordHash',
   role: 'role',
   active: 'active',
+  deleted: 'deleted',
   grants: 'grants',
   createdAt: 'createdAt'
 } as const
