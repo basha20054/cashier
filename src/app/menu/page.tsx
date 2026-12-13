@@ -4,6 +4,7 @@ import { userCan } from "@/lib/permissions";
 import { centsToInput } from "@/lib/money";
 import { getBusinessConfig, PRODUCT_UNITS } from "@/lib/business";
 import AppShell from "@/components/AppShell";
+import BarcodeInput from "@/components/BarcodeInput";
 import ConfirmButton from "./ConfirmButton";
 import ImagePicker from "./ImagePicker";
 import { createCategory, createProduct, deleteCategory, deleteProduct, renameCategory, updateProduct } from "./actions";
@@ -61,12 +62,10 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
             </select>
           </div>
           <input name="name" placeholder={isPharmacy ? "اسم الدواء التجاري (مثال: Panadol Extra)" : "اسم الصنف"} required className={field} />
+          <BarcodeInput placeholder="الباركود (اختياري — اكتب أو امسح)" />
           {isPharmacy && (
             <>
-              <div className="flex gap-2">
-                <input name="activeIngredient" placeholder="المادة الفعالة (اختياري)" className={`${field} min-w-0 flex-1`} />
-                <input name="barcode" dir="ltr" placeholder="الباركود (اختياري)" className={`${field} min-w-0 flex-1 text-left`} />
-              </div>
+              <input name="activeIngredient" placeholder="المادة الفعالة (اختياري)" className={field} />
               <div className="flex gap-2">
                 <input name="stripsPerBox" type="number" min={1} max={100} defaultValue={1} dir="ltr" placeholder="عدد الأشرطة بالعلبة" aria-label="عدد الأشرطة بالعلبة" className={`${field} min-w-0 flex-1 text-left`} />
                 <input name="stripPrice" inputMode="decimal" dir="ltr" placeholder="سعر الشريط (اختياري)" aria-label="سعر الشريط" className={`${field} min-w-0 flex-1 text-left`} />
@@ -123,12 +122,10 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
                     </select>
                   </div>
                 )}
+                {canManage && <BarcodeInput defaultValue={p.barcode} />}
                 {canManage && isPharmacy && (
                   <>
-                    <div className="flex gap-2">
-                      <input name="activeIngredient" defaultValue={p.activeIngredient ?? ""} placeholder="المادة الفعالة" className={`${field} min-w-0 flex-1`} />
-                      <input name="barcode" defaultValue={p.barcode ?? ""} dir="ltr" placeholder="الباركود" className={`${field} min-w-0 flex-1 text-left`} />
-                    </div>
+                    <input name="activeIngredient" defaultValue={p.activeIngredient ?? ""} placeholder="المادة الفعالة" className={field} />
                     <div className="flex gap-2">
                       <label className="flex min-w-0 flex-1 flex-col text-[11px] text-[#646b8c]">
                         أشرطة/علبة

@@ -12,10 +12,11 @@ import {
   saveOfflineInvoice,
   setOfflineCache,
 } from "@/lib/offline-db";
+import BarcodeScanButton from "@/components/BarcodeScanButton";
 import { addItem, payOrder, requestBill, setItemQty } from "../actions";
 
 type Item = { id: string; productId: string; name: string; qty: number; unitPriceCents: number };
-type Category = { id: string; name: string; products: { id: string; name: string; priceCents: number; imageUrl?: string | null }[] };
+type Category = { id: string; name: string; products: { id: string; name: string; barcode?: string | null; priceCents: number; imageUrl?: string | null }[] };
 type Method = "CASH" | "DIGITAL" | "DEBT";
 
 export default function OrderScreen(props: {
@@ -31,6 +32,7 @@ export default function OrderScreen(props: {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [activeCat, setActiveCat] = useState(categories[0]?.id ?? "");
+  const [search, setSearch] = useState("");
   const [items, setItems] = useState<Item[]>(serverItems);
   const [tableStatus, setTableStatus] = useState(table.status);
   const [offlineMode, setOfflineMode] = useState(false);
@@ -64,6 +66,24 @@ export default function OrderScreen(props: {
 
   const total = items.reduce((s, i) => s + Math.round(i.qty * i.unitPriceCents), 0);
   const cat = categories.find((c) => c.id === activeCat) ?? categories[0];
+  const allProducts = categories.flatMap((c) => c.products);
+  const qLower = search.trim().toLowerCase();
+  const visibleProducts = qLower
+    ? allProducts.filter(
+        (p) => p.name.toLowerCase().includes(qLower) || (p.barcode && p.barcode.toLowerCase().includes(qLower)),
+      )
+    : (cat?.products ?? []);
+
+  const handleBarcodeMatch = (code: string) => {
+    const clean = code.trim().toLowerCase();
+    const match = allProducts.find((p) => p.barcode?.trim().toLowerCase() === clean);
+    if (match) {
+      handleAddProduct(match);
+      setSearch("");
+    } else {
+      setSearch(code);
+    }
+  };
 
   const persistOfflineDraft = async (nextItems: Item[], nextStatus: string) => {
     setItems(nextItems);
@@ -218,13 +238,28 @@ export default function OrderScreen(props: {
         <p className="ck-card text-sm text-[#646b8c]">لا توجد أصناف في المنيو بعد. يضيفها المدير من صفحة «المنيو».</p>
       ) : (
         <>
+          <div className="flex gap-2">
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && search.trim()) {
+                  e.preventDefault();
+                  handleBarcodeMatch(search);
+                }
+              }}
+              placeholder="ابحث بالاسم أو امسح الباركود..."
+              className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm"
+            />
+            <BarcodeScanButton onDetected={handleBarcodeMatch} />
+          </div>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {categories.map((c) => (
               <button
                 key={c.id}
-                onClick={() => setActiveCat(c.id)}
+                onClick={() => { setActiveCat(c.id); setSearch(""); }}
                 className={`min-h-10 whitespace-nowrap rounded-full border px-4 text-sm font-bold ${
-                  c.id === cat?.id ? "border-[#4d56a7] bg-[#4d56a7] text-white" : "border-[#e3e6f2] bg-white"
+                  c.id === cat?.id && !qLower ? "border-[#4d56a7] bg-[#4d56a7] text-white" : "border-[#e3e6f2] bg-white"
                 }`}
               >
                 {c.name}
@@ -232,7 +267,7 @@ export default function OrderScreen(props: {
             ))}
           </div>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-            {cat?.products.map((p) => (
+            {visibleProducts.map((p) => (
               <button
                 key={p.id}
                 disabled={pending}

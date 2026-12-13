@@ -270,10 +270,10 @@ export default function QuickSaleClient({
               handleBarcodeMatch(search);
             }
           }}
-          placeholder={isPharmacy ? "ابحث باسم الدواء، المادة الفعالة، أو الباركود..." : "ابحث عن صنف..."}
+          placeholder={isPharmacy ? "ابحث باسم الدواء، المادة الفعالة، أو الباركود..." : "ابحث بالاسم أو امسح الباركود..."}
           className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm"
         />
-        {isPharmacy && <BarcodeScanButton onDetected={handleBarcodeMatch} />}
+        <BarcodeScanButton onDetected={handleBarcodeMatch} />
         <button
           type="button"
           onClick={() => setShowCustom((v) => !v)}
