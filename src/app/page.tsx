@@ -116,8 +116,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       ? db.expense.aggregate({ where: { branchId: user.branchId, spentAt: { gte, lt } }, _sum: { amountCents: true } })
       : Promise.resolve({ _sum: { amountCents: 0 } }),
     canReadAll
-      ? db.purchase.aggregate({ where: { branchId: user.branchId, purchasedAt: { gte, lt }, method: "CASH" }, _sum: { totalCents: true } })
-      : Promise.resolve({ _sum: { totalCents: 0 } }),
+      ? db.purchase.aggregate({ where: { branchId: user.branchId, purchasedAt: { gte, lt }, method: "CASH" }, _sum: { paidCents: true } })
+      : Promise.resolve({ _sum: { paidCents: 0 } }),
     canReadAll
       ? db.product.findMany({
           where: { branchId: user.branchId, deleted: false, tracksStock: true, stockQty: { lte: 5 } },
@@ -146,7 +146,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const todayCash = byMethod.find((x) => x.method === "CASH")?._sum.amountCents ?? 0;
   const todayDigital = byMethod.find((x) => x.method === "DIGITAL")?._sum.amountCents ?? 0;
   const todayExpenses = expensesAgg._sum.amountCents ?? 0;
-  const todayCashBuy = cashPurchasesAgg._sum.totalCents ?? 0;
+  const todayCashBuy = cashPurchasesAgg._sum.paidCents ?? 0;
   const todayProfit = todaySales - todayCogs - todayExpenses;
   const cashInDrawer = todayCash - todayCashBuy - todayExpenses;
 

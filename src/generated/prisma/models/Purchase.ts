@@ -28,10 +28,12 @@ export type AggregatePurchase = {
 
 export type PurchaseAvgAggregateOutputType = {
   totalCents: number | null
+  paidCents: number | null
 }
 
 export type PurchaseSumAggregateOutputType = {
   totalCents: number | null
+  paidCents: number | null
 }
 
 export type PurchaseMinAggregateOutputType = {
@@ -41,6 +43,7 @@ export type PurchaseMinAggregateOutputType = {
   supplierId: string | null
   method: $Enums.PaymentMethod | null
   totalCents: number | null
+  paidCents: number | null
   notes: string | null
   purchasedAt: Date | null
   createdById: string | null
@@ -53,6 +56,7 @@ export type PurchaseMaxAggregateOutputType = {
   supplierId: string | null
   method: $Enums.PaymentMethod | null
   totalCents: number | null
+  paidCents: number | null
   notes: string | null
   purchasedAt: Date | null
   createdById: string | null
@@ -65,6 +69,7 @@ export type PurchaseCountAggregateOutputType = {
   supplierId: number
   method: number
   totalCents: number
+  paidCents: number
   notes: number
   purchasedAt: number
   createdById: number
@@ -74,10 +79,12 @@ export type PurchaseCountAggregateOutputType = {
 
 export type PurchaseAvgAggregateInputType = {
   totalCents?: true
+  paidCents?: true
 }
 
 export type PurchaseSumAggregateInputType = {
   totalCents?: true
+  paidCents?: true
 }
 
 export type PurchaseMinAggregateInputType = {
@@ -87,6 +94,7 @@ export type PurchaseMinAggregateInputType = {
   supplierId?: true
   method?: true
   totalCents?: true
+  paidCents?: true
   notes?: true
   purchasedAt?: true
   createdById?: true
@@ -99,6 +107,7 @@ export type PurchaseMaxAggregateInputType = {
   supplierId?: true
   method?: true
   totalCents?: true
+  paidCents?: true
   notes?: true
   purchasedAt?: true
   createdById?: true
@@ -111,6 +120,7 @@ export type PurchaseCountAggregateInputType = {
   supplierId?: true
   method?: true
   totalCents?: true
+  paidCents?: true
   notes?: true
   purchasedAt?: true
   createdById?: true
@@ -210,6 +220,7 @@ export type PurchaseGroupByOutputType = {
   supplierId: string | null
   method: $Enums.PaymentMethod
   totalCents: number
+  paidCents: number
   notes: string | null
   purchasedAt: Date
   createdById: string | null
@@ -245,6 +256,7 @@ export type PurchaseWhereInput = {
   supplierId?: Prisma.StringNullableFilter<"Purchase"> | string | null
   method?: Prisma.EnumPaymentMethodFilter<"Purchase"> | $Enums.PaymentMethod
   totalCents?: Prisma.IntFilter<"Purchase"> | number
+  paidCents?: Prisma.IntFilter<"Purchase"> | number
   notes?: Prisma.StringNullableFilter<"Purchase"> | string | null
   purchasedAt?: Prisma.DateTimeFilter<"Purchase"> | Date | string
   createdById?: Prisma.StringNullableFilter<"Purchase"> | string | null
@@ -260,6 +272,7 @@ export type PurchaseOrderByWithRelationInput = {
   supplierId?: Prisma.SortOrderInput | Prisma.SortOrder
   method?: Prisma.SortOrder
   totalCents?: Prisma.SortOrder
+  paidCents?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   purchasedAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -278,6 +291,7 @@ export type PurchaseWhereUniqueInput = Prisma.AtLeast<{
   supplierId?: Prisma.StringNullableFilter<"Purchase"> | string | null
   method?: Prisma.EnumPaymentMethodFilter<"Purchase"> | $Enums.PaymentMethod
   totalCents?: Prisma.IntFilter<"Purchase"> | number
+  paidCents?: Prisma.IntFilter<"Purchase"> | number
   notes?: Prisma.StringNullableFilter<"Purchase"> | string | null
   purchasedAt?: Prisma.DateTimeFilter<"Purchase"> | Date | string
   createdById?: Prisma.StringNullableFilter<"Purchase"> | string | null
@@ -293,6 +307,7 @@ export type PurchaseOrderByWithAggregationInput = {
   supplierId?: Prisma.SortOrderInput | Prisma.SortOrder
   method?: Prisma.SortOrder
   totalCents?: Prisma.SortOrder
+  paidCents?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   purchasedAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -313,6 +328,7 @@ export type PurchaseScalarWhereWithAggregatesInput = {
   supplierId?: Prisma.StringNullableWithAggregatesFilter<"Purchase"> | string | null
   method?: Prisma.EnumPaymentMethodWithAggregatesFilter<"Purchase"> | $Enums.PaymentMethod
   totalCents?: Prisma.IntWithAggregatesFilter<"Purchase"> | number
+  paidCents?: Prisma.IntWithAggregatesFilter<"Purchase"> | number
   notes?: Prisma.StringNullableWithAggregatesFilter<"Purchase"> | string | null
   purchasedAt?: Prisma.DateTimeWithAggregatesFilter<"Purchase"> | Date | string
   createdById?: Prisma.StringNullableWithAggregatesFilter<"Purchase"> | string | null
@@ -323,6 +339,7 @@ export type PurchaseCreateInput = {
   clientUuid: string
   method: $Enums.PaymentMethod
   totalCents: number
+  paidCents?: number
   notes?: string | null
   purchasedAt?: Date | string
   createdById?: string | null
@@ -338,6 +355,7 @@ export type PurchaseUncheckedCreateInput = {
   supplierId?: string | null
   method: $Enums.PaymentMethod
   totalCents: number
+  paidCents?: number
   notes?: string | null
   purchasedAt?: Date | string
   createdById?: string | null
@@ -349,6 +367,7 @@ export type PurchaseUpdateInput = {
   clientUuid?: Prisma.StringFieldUpdateOperationsInput | string
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paidCents?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchasedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -364,6 +383,7 @@ export type PurchaseUncheckedUpdateInput = {
   supplierId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paidCents?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchasedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -377,6 +397,7 @@ export type PurchaseCreateManyInput = {
   supplierId?: string | null
   method: $Enums.PaymentMethod
   totalCents: number
+  paidCents?: number
   notes?: string | null
   purchasedAt?: Date | string
   createdById?: string | null
@@ -387,6 +408,7 @@ export type PurchaseUpdateManyMutationInput = {
   clientUuid?: Prisma.StringFieldUpdateOperationsInput | string
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paidCents?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchasedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -399,6 +421,7 @@ export type PurchaseUncheckedUpdateManyInput = {
   supplierId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paidCents?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchasedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -421,6 +444,7 @@ export type PurchaseCountOrderByAggregateInput = {
   supplierId?: Prisma.SortOrder
   method?: Prisma.SortOrder
   totalCents?: Prisma.SortOrder
+  paidCents?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   purchasedAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -428,6 +452,7 @@ export type PurchaseCountOrderByAggregateInput = {
 
 export type PurchaseAvgOrderByAggregateInput = {
   totalCents?: Prisma.SortOrder
+  paidCents?: Prisma.SortOrder
 }
 
 export type PurchaseMaxOrderByAggregateInput = {
@@ -437,6 +462,7 @@ export type PurchaseMaxOrderByAggregateInput = {
   supplierId?: Prisma.SortOrder
   method?: Prisma.SortOrder
   totalCents?: Prisma.SortOrder
+  paidCents?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   purchasedAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -449,6 +475,7 @@ export type PurchaseMinOrderByAggregateInput = {
   supplierId?: Prisma.SortOrder
   method?: Prisma.SortOrder
   totalCents?: Prisma.SortOrder
+  paidCents?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   purchasedAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -456,6 +483,7 @@ export type PurchaseMinOrderByAggregateInput = {
 
 export type PurchaseSumOrderByAggregateInput = {
   totalCents?: Prisma.SortOrder
+  paidCents?: Prisma.SortOrder
 }
 
 export type PurchaseScalarRelationFilter = {
@@ -566,6 +594,7 @@ export type PurchaseCreateWithoutBranchInput = {
   clientUuid: string
   method: $Enums.PaymentMethod
   totalCents: number
+  paidCents?: number
   notes?: string | null
   purchasedAt?: Date | string
   createdById?: string | null
@@ -579,6 +608,7 @@ export type PurchaseUncheckedCreateWithoutBranchInput = {
   supplierId?: string | null
   method: $Enums.PaymentMethod
   totalCents: number
+  paidCents?: number
   notes?: string | null
   purchasedAt?: Date | string
   createdById?: string | null
@@ -621,6 +651,7 @@ export type PurchaseScalarWhereInput = {
   supplierId?: Prisma.StringNullableFilter<"Purchase"> | string | null
   method?: Prisma.EnumPaymentMethodFilter<"Purchase"> | $Enums.PaymentMethod
   totalCents?: Prisma.IntFilter<"Purchase"> | number
+  paidCents?: Prisma.IntFilter<"Purchase"> | number
   notes?: Prisma.StringNullableFilter<"Purchase"> | string | null
   purchasedAt?: Prisma.DateTimeFilter<"Purchase"> | Date | string
   createdById?: Prisma.StringNullableFilter<"Purchase"> | string | null
@@ -631,6 +662,7 @@ export type PurchaseCreateWithoutSupplierInput = {
   clientUuid: string
   method: $Enums.PaymentMethod
   totalCents: number
+  paidCents?: number
   notes?: string | null
   purchasedAt?: Date | string
   createdById?: string | null
@@ -644,6 +676,7 @@ export type PurchaseUncheckedCreateWithoutSupplierInput = {
   clientUuid: string
   method: $Enums.PaymentMethod
   totalCents: number
+  paidCents?: number
   notes?: string | null
   purchasedAt?: Date | string
   createdById?: string | null
@@ -681,6 +714,7 @@ export type PurchaseCreateWithoutItemsInput = {
   clientUuid: string
   method: $Enums.PaymentMethod
   totalCents: number
+  paidCents?: number
   notes?: string | null
   purchasedAt?: Date | string
   createdById?: string | null
@@ -695,6 +729,7 @@ export type PurchaseUncheckedCreateWithoutItemsInput = {
   supplierId?: string | null
   method: $Enums.PaymentMethod
   totalCents: number
+  paidCents?: number
   notes?: string | null
   purchasedAt?: Date | string
   createdById?: string | null
@@ -721,6 +756,7 @@ export type PurchaseUpdateWithoutItemsInput = {
   clientUuid?: Prisma.StringFieldUpdateOperationsInput | string
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paidCents?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchasedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -735,6 +771,7 @@ export type PurchaseUncheckedUpdateWithoutItemsInput = {
   supplierId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paidCents?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchasedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -746,6 +783,7 @@ export type PurchaseCreateManyBranchInput = {
   supplierId?: string | null
   method: $Enums.PaymentMethod
   totalCents: number
+  paidCents?: number
   notes?: string | null
   purchasedAt?: Date | string
   createdById?: string | null
@@ -756,6 +794,7 @@ export type PurchaseUpdateWithoutBranchInput = {
   clientUuid?: Prisma.StringFieldUpdateOperationsInput | string
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paidCents?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchasedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -769,6 +808,7 @@ export type PurchaseUncheckedUpdateWithoutBranchInput = {
   supplierId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paidCents?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchasedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -781,6 +821,7 @@ export type PurchaseUncheckedUpdateManyWithoutBranchInput = {
   supplierId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paidCents?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchasedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -792,6 +833,7 @@ export type PurchaseCreateManySupplierInput = {
   clientUuid: string
   method: $Enums.PaymentMethod
   totalCents: number
+  paidCents?: number
   notes?: string | null
   purchasedAt?: Date | string
   createdById?: string | null
@@ -802,6 +844,7 @@ export type PurchaseUpdateWithoutSupplierInput = {
   clientUuid?: Prisma.StringFieldUpdateOperationsInput | string
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paidCents?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchasedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -815,6 +858,7 @@ export type PurchaseUncheckedUpdateWithoutSupplierInput = {
   clientUuid?: Prisma.StringFieldUpdateOperationsInput | string
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paidCents?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchasedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -827,6 +871,7 @@ export type PurchaseUncheckedUpdateManyWithoutSupplierInput = {
   clientUuid?: Prisma.StringFieldUpdateOperationsInput | string
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  paidCents?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purchasedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -870,6 +915,7 @@ export type PurchaseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   supplierId?: boolean
   method?: boolean
   totalCents?: boolean
+  paidCents?: boolean
   notes?: boolean
   purchasedAt?: boolean
   createdById?: boolean
@@ -886,6 +932,7 @@ export type PurchaseSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   supplierId?: boolean
   method?: boolean
   totalCents?: boolean
+  paidCents?: boolean
   notes?: boolean
   purchasedAt?: boolean
   createdById?: boolean
@@ -900,6 +947,7 @@ export type PurchaseSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   supplierId?: boolean
   method?: boolean
   totalCents?: boolean
+  paidCents?: boolean
   notes?: boolean
   purchasedAt?: boolean
   createdById?: boolean
@@ -914,12 +962,13 @@ export type PurchaseSelectScalar = {
   supplierId?: boolean
   method?: boolean
   totalCents?: boolean
+  paidCents?: boolean
   notes?: boolean
   purchasedAt?: boolean
   createdById?: boolean
 }
 
-export type PurchaseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "clientUuid" | "supplierId" | "method" | "totalCents" | "notes" | "purchasedAt" | "createdById", ExtArgs["result"]["purchase"]>
+export type PurchaseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "clientUuid" | "supplierId" | "method" | "totalCents" | "paidCents" | "notes" | "purchasedAt" | "createdById", ExtArgs["result"]["purchase"]>
 export type PurchaseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   supplier?: boolean | Prisma.Purchase$supplierArgs<ExtArgs>
@@ -949,6 +998,7 @@ export type $PurchasePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     supplierId: string | null
     method: $Enums.PaymentMethod
     totalCents: number
+    paidCents: number
     notes: string | null
     purchasedAt: Date
     createdById: string | null
@@ -1384,6 +1434,7 @@ export interface PurchaseFieldRefs {
   readonly supplierId: Prisma.FieldRef<"Purchase", 'String'>
   readonly method: Prisma.FieldRef<"Purchase", 'PaymentMethod'>
   readonly totalCents: Prisma.FieldRef<"Purchase", 'Int'>
+  readonly paidCents: Prisma.FieldRef<"Purchase", 'Int'>
   readonly notes: Prisma.FieldRef<"Purchase", 'String'>
   readonly purchasedAt: Prisma.FieldRef<"Purchase", 'DateTime'>
   readonly createdById: Prisma.FieldRef<"Purchase", 'String'>

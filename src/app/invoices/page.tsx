@@ -47,7 +47,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
     db.invoice.aggregate({ where: period, _count: true, _sum: { totalCents: true, cogsCents: true } }),
     db.payment.groupBy({ by: ["method"], where: { invoice: period }, _sum: { amountCents: true } }),
     db.expense.aggregate({ where: { branchId: user.branchId, spentAt: { gte, lt } }, _sum: { amountCents: true } }),
-    db.purchase.aggregate({ where: { branchId: user.branchId, purchasedAt: { gte, lt } }, _sum: { totalCents: true } }),
+    db.purchase.aggregate({ where: { branchId: user.branchId, purchasedAt: { gte, lt } }, _sum: { totalCents: true, paidCents: true } }),
     db.invoice.findMany({ where: period, select: { createdAt: true, totalCents: true }, take: 50000 }),
   ]);
 
@@ -55,9 +55,10 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
   const cogs = sales._sum.cogsCents ?? 0;
   const exp = expenses._sum.amountCents ?? 0;
   const buy = purchases._sum.totalCents ?? 0;
+  const paidBuy = purchases._sum.paidCents ?? 0;
   const byM = (m: "CASH" | "DIGITAL") => byMethod.find((x) => x.method === m)?._sum.amountCents ?? 0;
   const profit = total - cogs - exp; // net profit = sales - cost of goods sold - operating expenses
-  const cashflow = total - buy - exp; // cash view: purchases count when paid
+  const cashflow = total - paidBuy - exp; // cash view: only paid portion counts as cash outflow
 
   const cur = user.currency;
   const cards = [

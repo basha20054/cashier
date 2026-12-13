@@ -10,7 +10,17 @@ type Row = { key: number; name: string; qty: string; unitCost: string; productId
 const field = "min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm";
 const blank = (key: number): Row => ({ key, name: "", qty: "1", unitCost: "", productId: "" });
 
-export default function PurchaseForm({ suppliers, products, today }: { suppliers: string[]; products: { id: string; name: string }[]; today: string }) {
+export default function PurchaseForm({
+  suppliers,
+  products,
+  today,
+  currency = "ILS",
+}: {
+  suppliers: string[];
+  products: { id: string; name: string }[];
+  today: string;
+  currency?: string;
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [uuid, setUuid] = useState(() => newUuid()); // same id on a retry: a double tap stores the purchase once
@@ -18,6 +28,7 @@ export default function PurchaseForm({ suppliers, products, today }: { suppliers
   const [method, setMethod] = useState<"CASH" | "DIGITAL">("CASH");
   const [date, setDate] = useState(today);
   const [notes, setNotes] = useState("");
+  const [paidAmount, setPaidAmount] = useState("");
   const [rows, setRows] = useState<Row[]>([blank(1)]);
   const [next, setNext] = useState(2);
   const [error, setError] = useState("");
@@ -30,11 +41,14 @@ export default function PurchaseForm({ suppliers, products, today }: { suppliers
   }, 0);
   const set = (key: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
 
+  const parsedPaid = paidAmount.trim() === "" ? total : (parseMoneyToCents(paidAmount) ?? 0);
+  const remaining = Math.max(0, total - parsedPaid);
+
   const submit = () =>
     startTransition(async () => {
       setError(""); setSavedMsg("");
       const payload = {
-        clientUuid: uuid, supplier, method, date, notes,
+        clientUuid: uuid, supplier, method, date, notes, paidAmount,
         items: rows.map((x) => ({ name: x.name, qty: Number(x.qty.replace(",", ".")), unitCost: x.unitCost, productId: x.productId || null })),
       };
 
@@ -46,12 +60,12 @@ export default function PurchaseForm({ suppliers, products, today }: { suppliers
         await enqueueSyncItem({
           id: uuid,
           kind: "PURCHASE",
-          label: `مشتريات · ${formatMoney(total)}`,
+          label: `مشتريات · ${formatMoney(total, currency)}`,
           payload,
           createdAt: Date.now(),
         });
         setSavedMsg("تم حفظ المشتريات محلياً — ستتم المزامنة عند عودة الإنترنت ✓");
-        setUuid(newUuid()); setSupplier(""); setNotes(""); setRows([blank(next)]); setNext(next + 1);
+        setUuid(newUuid()); setSupplier(""); setNotes(""); setPaidAmount(""); setRows([blank(next)]); setNext(next + 1);
       };
 
       if (!navigator.onLine) {
@@ -63,7 +77,7 @@ export default function PurchaseForm({ suppliers, products, today }: { suppliers
         const r = await createPurchase(payload);
         if (r.error) { setError(r.error); return; }
         setSavedMsg("تم حفظ فاتورة المشتريات");
-        setUuid(newUuid()); setSupplier(""); setNotes(""); setRows([blank(next)]); setNext(next + 1);
+        setUuid(newUuid()); setSupplier(""); setNotes(""); setPaidAmount(""); setRows([blank(next)]); setNext(next + 1);
         router.refresh();
       } catch {
         await saveOffline();
@@ -100,7 +114,29 @@ export default function PurchaseForm({ suppliers, products, today }: { suppliers
       ))}
       <button type="button" onClick={() => { setRows((rs) => [...rs, blank(next)]); setNext(next + 1); }} className="min-h-11 rounded-xl border border-dashed border-[#4d56a7] text-sm font-bold text-[#4d56a7]">+ مادة أخرى</button>
       <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="ملاحظات (اختياري)" className={field} />
-      <div className="flex items-center justify-between text-lg"><b>الإجمالي</b><b className="ck-num text-[#4d56a7]">{formatMoney(total)}</b></div>
+      <div className="flex items-center justify-between text-lg"><b>الإجمالي</b><b className="ck-num text-[#4d56a7]">{formatMoney(total, currency)}</b></div>
+      <div className="flex flex-col gap-1.5 rounded-xl border border-[#e3e6f2] bg-[#f5f6fb]/70 p-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <label className="text-xs font-bold text-[#1b1f3b]" htmlFor="purchase-paid">الدفعة الأولى (اتركه فارغاً للدفع الكامل)</label>
+          <input
+            id="purchase-paid"
+            value={paidAmount}
+            onChange={(e) => setPaidAmount(e.target.value)}
+            inputMode="decimal"
+            dir="ltr"
+            placeholder={total > 0 ? (total / 100).toFixed(2) : "0.00"}
+            className={`${field} w-32 text-left`}
+          />
+        </div>
+        {total > 0 && (
+          <div className="flex items-center justify-between text-xs font-bold">
+            <span className="text-[#646b8c]">المتبقي للمورد</span>
+            <span className={`ck-num ${remaining > 0 ? "text-[#c95224]" : "text-[#1c8a5f]"}`}>
+              {remaining > 0 ? formatMoney(remaining, currency) : "مدفوعة بالكامل"}
+            </span>
+          </div>
+        )}
+      </div>
       {error && <p role="alert" className="rounded-xl bg-[#fdeaea] p-3 text-sm font-bold text-[#d64545]">{error}</p>}
       {savedMsg && <p role="status" className="rounded-xl bg-[#eef0fa] p-3 text-sm font-bold text-[#4d56a7]">{savedMsg}</p>}
       <button type="button" disabled={pending} onClick={submit} className="min-h-11 rounded-xl bg-[#4d56a7] text-sm font-bold text-white disabled:opacity-60">{pending ? "جارٍ الحفظ..." : "حفظ المشتريات"}</button>

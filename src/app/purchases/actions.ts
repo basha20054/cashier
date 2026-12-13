@@ -23,6 +23,7 @@ const purchaseSchema = z.object({
   method: z.enum(["CASH", "DIGITAL"]),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   notes: z.string().trim().max(300),
+  paidAmount: z.string().optional(),
   items: z.array(itemSchema).min(1).max(50),
 });
 export type PurchaseInput = z.input<typeof purchaseSchema>;
@@ -49,6 +50,14 @@ export async function createPurchase(input: PurchaseInput): Promise<{ ok?: true;
   const total = lines.reduce((s, l) => s + l.totalCents, 0);
   if (total >= 2_000_000_000) return { error: "المبلغ كبير جداً" };
 
+  let paidCents = total;
+  if (p.paidAmount !== undefined && p.paidAmount.trim() !== "") {
+    const parsedPaid = parseMoneyToCents(p.paidAmount);
+    if (parsedPaid === null || parsedPaid < 0) return { error: "مبلغ الدفعة الأولى غير صالح" };
+    if (parsedPaid > total) return { error: "الدفعة الأولى لا يمكن أن تتجاوز إجمالي الفاتورة" };
+    paidCents = parsedPaid;
+  }
+
   const existing = await db.purchase.findUnique({ where: { clientUuid: p.clientUuid } });
   if (existing) return existing.branchId === user.branchId ? { ok: true } : { error: "تعذّر الحفظ" };
 
@@ -64,7 +73,7 @@ export async function createPurchase(input: PurchaseInput): Promise<{ ok?: true;
         }
         const purchase = await tx.purchase.create({
           data: {
-            branchId: user.branchId, clientUuid: p.clientUuid, supplierId, method: p.method, totalCents: total,
+            branchId: user.branchId, clientUuid: p.clientUuid, supplierId, method: p.method, totalCents: total, paidCents,
             notes: p.notes || null, purchasedAt: dateToInstant(p.date), createdById: user.id,
             items: { create: lines.map((l) => ({ productId: l.productId, name: l.name, qty: l.qty, unitCostCents: l.unitCostCents, totalCents: l.totalCents })) },
           },
@@ -99,7 +108,41 @@ export async function createPurchase(input: PurchaseInput): Promise<{ ok?: true;
   }
   revalidatePath("/purchases");
   revalidatePath("/menu");
+  revalidatePath("/");
   return { ok: true };
+}
+
+export async function payPurchaseBalance(fd: FormData): Promise<void> {
+  const user = await requirePermission("purchases:manage");
+  const id = String(fd.get("id") ?? "");
+  const amount = parseMoneyToCents(String(fd.get("amount") ?? ""));
+  if (!id || amount === null || amount <= 0) return back("أدخل مبلغ سداد صالحاً");
+
+  let errMsg: string | undefined;
+  await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "Purchase" WHERE id = ${id} FOR UPDATE`;
+    const p = await tx.purchase.findFirst({ where: { id, branchId: user.branchId } });
+    if (!p) { errMsg = "فاتورة المشتريات غير موجودة"; return; }
+    const remaining = p.totalCents - p.paidCents;
+    if (remaining <= 0) { errMsg = "الفاتورة مدفوعة بالكامل مسبقاً"; return; }
+    if (amount > remaining) { errMsg = "المبلغ أكبر من المتبقي على الفاتورة"; return; }
+
+    await tx.purchase.update({ where: { id: p.id }, data: { paidCents: { increment: amount } } });
+    await tx.activityLog.create({
+      data: {
+        branchId: user.branchId,
+        userId: user.id,
+        action: "PURCHASE_PAYMENT",
+        entity: "Purchase",
+        entityId: p.id,
+        details: { amountCents: amount, remainingAfter: remaining - amount },
+      },
+    });
+  });
+
+  revalidatePath("/purchases");
+  revalidatePath("/");
+  back(errMsg);
 }
 
 const back = (msg?: string) => redirect(msg ? `/purchases?e=${encodeURIComponent(msg)}` : "/purchases");

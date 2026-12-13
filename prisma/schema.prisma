@@ -240,6 +240,7 @@ model Purchase {
   supplierId  String?
   method      PaymentMethod
   totalCents  Int
+  paidCents   Int           @default(0)
   notes       String?
   purchasedAt DateTime      @default(now())
   createdById String?

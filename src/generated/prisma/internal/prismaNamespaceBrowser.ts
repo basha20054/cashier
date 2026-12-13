@@ -258,6 +258,7 @@ export const PurchaseScalarFieldEnum = {
   supplierId: 'supplierId',
   method: 'method',
   totalCents: 'totalCents',
+  paidCents: 'paidCents',
   notes: 'notes',
   purchasedAt: 'purchasedAt',
   createdById: 'createdById'
