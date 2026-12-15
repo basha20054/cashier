@@ -437,11 +437,6 @@ export default function DebtBookClient({
               branchName={branchName}
               cashierName={cashierName}
               redirectTo="/"
-              defaultAmount={
-                payTarget.balanceCents < 0
-                  ? (Math.abs(payTarget.balanceCents) / 100).toString()
-                  : undefined
-              }
               onOfflineSaved={async (cents) => {
                 const next = customers.map((c) =>
                   c.id === payTarget.id
