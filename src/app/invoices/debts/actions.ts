@@ -243,3 +243,26 @@ export async function payDebtor(fd: FormData): Promise<void> {
   revalidatePath(`/invoices/debts/${debtor.id}`);
   redirect(back);
 }
+
+export async function addStoreCostAction(fd: FormData): Promise<void> {
+  const user = await requirePermission("invoices:read_all");
+  const title = String(fd.get("title") ?? "").trim().slice(0, 80);
+  const amountCents = parseMoneyToCents(String(fd.get("amount") ?? ""));
+  const notes = String(fd.get("notes") ?? "").trim().slice(0, 120) || null;
+
+  if (title.length < 2 || amountCents === null || amountCents <= 0) {
+    redirect(`/invoices?e=${encodeURIComponent("أدخل بند التكلفة والمبلغ بشكل صحيح")}`);
+  }
+
+  await db.expense.create({
+    data: {
+      branchId: user.branchId,
+      title,
+      amountCents,
+      notes,
+    },
+  });
+
+  revalidatePath("/invoices");
+  redirect("/invoices");
+}

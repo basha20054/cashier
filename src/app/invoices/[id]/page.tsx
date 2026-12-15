@@ -23,6 +23,11 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   if (!inv) notFound();
   if (!userCan(user, "invoices:read_all") && inv.createdById !== user.id) redirect("/?denied=1");
 
+  const debtEntry = await db.debtEntry.findFirst({
+    where: { invoiceId: inv.id, branchId: user.branchId },
+    include: { debtor: { select: { name: true, phone: true } } },
+  });
+
   const when = fmtDayDateTime(inv.createdAt);
   const isDebtBook = user.businessType === "DEBT_BOOK";
   return (
@@ -38,6 +43,11 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           <span dir="ltr">{when}</span>
         </div>
         <div className="text-xs text-[#646b8c]">الكاشير: {inv.createdBy.name}</div>
+        {debtEntry?.debtor.phone && (
+          <div className="text-xs font-semibold text-[#1b1f3b]">
+            رقم الزبون: <span dir="ltr">{debtEntry.debtor.phone}</span>
+          </div>
+        )}
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-[#e3e6f2] text-right text-[#646b8c]">
