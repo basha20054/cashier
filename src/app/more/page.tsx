@@ -8,6 +8,7 @@ import { tDict } from "@/lib/i18n";
 import { logout } from "@/app/login/actions";
 import AppShell from "@/components/AppShell";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import WhatsAppSupportCard from "@/components/WhatsAppSupportCard";
 import ChangePasswordForm from "./ChangePasswordForm";
 import { setBranchCurrency } from "./currency-actions";
 
@@ -103,6 +104,8 @@ export default async function MorePage() {
           <span aria-hidden="true" className="text-lg font-bold">‹</span>
         </button>
       </form>
+
+      <WhatsAppSupportCard lang={lang} variant="subscriber" />
     </AppShell>
   );
 }
