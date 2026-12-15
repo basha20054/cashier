@@ -64,33 +64,37 @@ export default async function AppShell({
   }
 
   const biz = getBusinessConfig(user.businessType);
-  const canMenu = userCan(user, "menu:manage") || userCan(user, "menu:edit");
+  const isDebtBook = user.businessType === "DEBT_BOOK";
+  const canMenu = !isDebtBook && (userCan(user, "menu:manage") || userCan(user, "menu:edit"));
   const canInvoices = userCan(user, "invoices:read_all");
 
   // RTL order: rightItems appear on the right, fab in center, leftItems on the left.
   // For RESTAURANT mode, the first tab is "الطاولات" (/) instead of "الرئيسية".
-  const rightItems: NavItem[] = [
-    biz.hasTables
-      ? { href: "/", label: t.navTables, icon: "tables", match: ["/", "/tables"] }
-      : { href: "/", label: t.navHome, icon: "home", match: ["/"] },
-    ...(canMenu
-      ? [{ href: "/menu", label: biz.hasTables ? t.navMenu : user.businessType === "PHARMACY" ? t.navDrugs : t.navItems, icon: "items" as const, match: ["/menu"] }]
-      : []),
-  ];
+  // For DEBT_BOOK mode, the interface is standalone Debt Book + Invoices + More (no sell FAB, no menu).
+  const rightItems: NavItem[] = isDebtBook
+    ? [{ href: "/", label: "دفتر الديون", icon: "invoices", match: ["/", "/invoices/debts"] }]
+    : [
+        biz.hasTables
+          ? { href: "/", label: t.navTables, icon: "tables", match: ["/", "/tables"] }
+          : { href: "/", label: t.navHome, icon: "home", match: ["/"] },
+        ...(canMenu
+          ? [{ href: "/menu", label: biz.hasTables ? t.navMenu : user.businessType === "PHARMACY" ? t.navDrugs : t.navItems, icon: "items" as const, match: ["/menu"] }]
+          : []),
+      ];
 
   const leftItems: NavItem[] = [
-    ...(canInvoices ? [{ href: "/invoices", label: t.navInvoices, icon: "invoices" as const, match: ["/invoices"] }] : []),
+    ...(canInvoices ? [{ href: "/invoices", label: t.navInvoices, icon: "invoices" as const, match: isDebtBook ? ["/invoices"] : ["/invoices"] }] : []),
     { href: "/more", label: t.navMore, icon: "more", match: ["/more", "/purchases", "/reports", "/tables"] },
   ];
 
   const warmRoutes = [
     "/",
-    ...(biz.hasTables ? [] : ["/sell"]),
+    ...(biz.hasTables || isDebtBook ? [] : ["/sell"]),
     ...(canMenu ? ["/menu"] : []),
     ...(canInvoices ? ["/invoices"] : []),
-    ...(userCan(user, "purchases:manage") ? ["/purchases"] : []),
+    ...(!isDebtBook && userCan(user, "purchases:manage") ? ["/purchases"] : []),
     "/more",
-    "/offline-invoice",
+    ...(isDebtBook ? [] : ["/offline-invoice"]),
   ];
 
   return (
@@ -137,7 +141,7 @@ export default async function AppShell({
         {children}
       </main>
 
-      <BottomNav rightItems={rightItems} leftItems={leftItems} fab={biz.hasTables ? undefined : { href: "/sell", label: t.navSell }} />
+      <BottomNav rightItems={rightItems} leftItems={leftItems} fab={biz.hasTables || isDebtBook ? undefined : { href: "/sell", label: t.navSell }} />
     </div>
   );
 }

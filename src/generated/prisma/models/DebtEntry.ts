@@ -40,6 +40,7 @@ export type DebtEntryMinAggregateOutputType = {
   debtorId: string | null
   invoiceId: string | null
   amountCents: number | null
+  provider: string | null
   note: string | null
   createdAt: Date | null
 }
@@ -50,6 +51,7 @@ export type DebtEntryMaxAggregateOutputType = {
   debtorId: string | null
   invoiceId: string | null
   amountCents: number | null
+  provider: string | null
   note: string | null
   createdAt: Date | null
 }
@@ -60,6 +62,7 @@ export type DebtEntryCountAggregateOutputType = {
   debtorId: number
   invoiceId: number
   amountCents: number
+  provider: number
   note: number
   createdAt: number
   _all: number
@@ -80,6 +83,7 @@ export type DebtEntryMinAggregateInputType = {
   debtorId?: true
   invoiceId?: true
   amountCents?: true
+  provider?: true
   note?: true
   createdAt?: true
 }
@@ -90,6 +94,7 @@ export type DebtEntryMaxAggregateInputType = {
   debtorId?: true
   invoiceId?: true
   amountCents?: true
+  provider?: true
   note?: true
   createdAt?: true
 }
@@ -100,6 +105,7 @@ export type DebtEntryCountAggregateInputType = {
   debtorId?: true
   invoiceId?: true
   amountCents?: true
+  provider?: true
   note?: true
   createdAt?: true
   _all?: true
@@ -197,6 +203,7 @@ export type DebtEntryGroupByOutputType = {
   debtorId: string
   invoiceId: string | null
   amountCents: number
+  provider: string | null
   note: string | null
   createdAt: Date
   _count: DebtEntryCountAggregateOutputType | null
@@ -230,6 +237,7 @@ export type DebtEntryWhereInput = {
   debtorId?: Prisma.StringFilter<"DebtEntry"> | string
   invoiceId?: Prisma.StringNullableFilter<"DebtEntry"> | string | null
   amountCents?: Prisma.IntFilter<"DebtEntry"> | number
+  provider?: Prisma.StringNullableFilter<"DebtEntry"> | string | null
   note?: Prisma.StringNullableFilter<"DebtEntry"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DebtEntry"> | Date | string
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
@@ -242,6 +250,7 @@ export type DebtEntryOrderByWithRelationInput = {
   debtorId?: Prisma.SortOrder
   invoiceId?: Prisma.SortOrderInput | Prisma.SortOrder
   amountCents?: Prisma.SortOrder
+  provider?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   branch?: Prisma.BranchOrderByWithRelationInput
@@ -257,6 +266,7 @@ export type DebtEntryWhereUniqueInput = Prisma.AtLeast<{
   debtorId?: Prisma.StringFilter<"DebtEntry"> | string
   invoiceId?: Prisma.StringNullableFilter<"DebtEntry"> | string | null
   amountCents?: Prisma.IntFilter<"DebtEntry"> | number
+  provider?: Prisma.StringNullableFilter<"DebtEntry"> | string | null
   note?: Prisma.StringNullableFilter<"DebtEntry"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DebtEntry"> | Date | string
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
@@ -269,6 +279,7 @@ export type DebtEntryOrderByWithAggregationInput = {
   debtorId?: Prisma.SortOrder
   invoiceId?: Prisma.SortOrderInput | Prisma.SortOrder
   amountCents?: Prisma.SortOrder
+  provider?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.DebtEntryCountOrderByAggregateInput
@@ -287,6 +298,7 @@ export type DebtEntryScalarWhereWithAggregatesInput = {
   debtorId?: Prisma.StringWithAggregatesFilter<"DebtEntry"> | string
   invoiceId?: Prisma.StringNullableWithAggregatesFilter<"DebtEntry"> | string | null
   amountCents?: Prisma.IntWithAggregatesFilter<"DebtEntry"> | number
+  provider?: Prisma.StringNullableWithAggregatesFilter<"DebtEntry"> | string | null
   note?: Prisma.StringNullableWithAggregatesFilter<"DebtEntry"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"DebtEntry"> | Date | string
 }
@@ -295,6 +307,7 @@ export type DebtEntryCreateInput = {
   id?: string
   invoiceId?: string | null
   amountCents: number
+  provider?: string | null
   note?: string | null
   createdAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutDebtEntriesInput
@@ -307,6 +320,7 @@ export type DebtEntryUncheckedCreateInput = {
   debtorId: string
   invoiceId?: string | null
   amountCents: number
+  provider?: string | null
   note?: string | null
   createdAt?: Date | string
 }
@@ -315,6 +329,7 @@ export type DebtEntryUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutDebtEntriesNestedInput
@@ -327,6 +342,7 @@ export type DebtEntryUncheckedUpdateInput = {
   debtorId?: Prisma.StringFieldUpdateOperationsInput | string
   invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -337,6 +353,7 @@ export type DebtEntryCreateManyInput = {
   debtorId: string
   invoiceId?: string | null
   amountCents: number
+  provider?: string | null
   note?: string | null
   createdAt?: Date | string
 }
@@ -345,6 +362,7 @@ export type DebtEntryUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -355,6 +373,7 @@ export type DebtEntryUncheckedUpdateManyInput = {
   debtorId?: Prisma.StringFieldUpdateOperationsInput | string
   invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -375,6 +394,7 @@ export type DebtEntryCountOrderByAggregateInput = {
   debtorId?: Prisma.SortOrder
   invoiceId?: Prisma.SortOrder
   amountCents?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
   note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -389,6 +409,7 @@ export type DebtEntryMaxOrderByAggregateInput = {
   debtorId?: Prisma.SortOrder
   invoiceId?: Prisma.SortOrder
   amountCents?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
   note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -399,6 +420,7 @@ export type DebtEntryMinOrderByAggregateInput = {
   debtorId?: Prisma.SortOrder
   invoiceId?: Prisma.SortOrder
   amountCents?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
   note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -495,6 +517,7 @@ export type DebtEntryCreateWithoutBranchInput = {
   id?: string
   invoiceId?: string | null
   amountCents: number
+  provider?: string | null
   note?: string | null
   createdAt?: Date | string
   debtor: Prisma.DebtorCreateNestedOneWithoutEntriesInput
@@ -505,6 +528,7 @@ export type DebtEntryUncheckedCreateWithoutBranchInput = {
   debtorId: string
   invoiceId?: string | null
   amountCents: number
+  provider?: string | null
   note?: string | null
   createdAt?: Date | string
 }
@@ -544,6 +568,7 @@ export type DebtEntryScalarWhereInput = {
   debtorId?: Prisma.StringFilter<"DebtEntry"> | string
   invoiceId?: Prisma.StringNullableFilter<"DebtEntry"> | string | null
   amountCents?: Prisma.IntFilter<"DebtEntry"> | number
+  provider?: Prisma.StringNullableFilter<"DebtEntry"> | string | null
   note?: Prisma.StringNullableFilter<"DebtEntry"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DebtEntry"> | Date | string
 }
@@ -552,6 +577,7 @@ export type DebtEntryCreateWithoutDebtorInput = {
   id?: string
   invoiceId?: string | null
   amountCents: number
+  provider?: string | null
   note?: string | null
   createdAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutDebtEntriesInput
@@ -562,6 +588,7 @@ export type DebtEntryUncheckedCreateWithoutDebtorInput = {
   branchId: string
   invoiceId?: string | null
   amountCents: number
+  provider?: string | null
   note?: string | null
   createdAt?: Date | string
 }
@@ -597,6 +624,7 @@ export type DebtEntryCreateManyBranchInput = {
   debtorId: string
   invoiceId?: string | null
   amountCents: number
+  provider?: string | null
   note?: string | null
   createdAt?: Date | string
 }
@@ -605,6 +633,7 @@ export type DebtEntryUpdateWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   debtor?: Prisma.DebtorUpdateOneRequiredWithoutEntriesNestedInput
@@ -615,6 +644,7 @@ export type DebtEntryUncheckedUpdateWithoutBranchInput = {
   debtorId?: Prisma.StringFieldUpdateOperationsInput | string
   invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -624,6 +654,7 @@ export type DebtEntryUncheckedUpdateManyWithoutBranchInput = {
   debtorId?: Prisma.StringFieldUpdateOperationsInput | string
   invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -633,6 +664,7 @@ export type DebtEntryCreateManyDebtorInput = {
   branchId: string
   invoiceId?: string | null
   amountCents: number
+  provider?: string | null
   note?: string | null
   createdAt?: Date | string
 }
@@ -641,6 +673,7 @@ export type DebtEntryUpdateWithoutDebtorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutDebtEntriesNestedInput
@@ -651,6 +684,7 @@ export type DebtEntryUncheckedUpdateWithoutDebtorInput = {
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -660,6 +694,7 @@ export type DebtEntryUncheckedUpdateManyWithoutDebtorInput = {
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   invoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amountCents?: Prisma.IntFieldUpdateOperationsInput | number
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -672,6 +707,7 @@ export type DebtEntrySelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   debtorId?: boolean
   invoiceId?: boolean
   amountCents?: boolean
+  provider?: boolean
   note?: boolean
   createdAt?: boolean
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
@@ -684,6 +720,7 @@ export type DebtEntrySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   debtorId?: boolean
   invoiceId?: boolean
   amountCents?: boolean
+  provider?: boolean
   note?: boolean
   createdAt?: boolean
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
@@ -696,6 +733,7 @@ export type DebtEntrySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   debtorId?: boolean
   invoiceId?: boolean
   amountCents?: boolean
+  provider?: boolean
   note?: boolean
   createdAt?: boolean
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
@@ -708,11 +746,12 @@ export type DebtEntrySelectScalar = {
   debtorId?: boolean
   invoiceId?: boolean
   amountCents?: boolean
+  provider?: boolean
   note?: boolean
   createdAt?: boolean
 }
 
-export type DebtEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "debtorId" | "invoiceId" | "amountCents" | "note" | "createdAt", ExtArgs["result"]["debtEntry"]>
+export type DebtEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "debtorId" | "invoiceId" | "amountCents" | "provider" | "note" | "createdAt", ExtArgs["result"]["debtEntry"]>
 export type DebtEntryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   debtor?: boolean | Prisma.DebtorDefaultArgs<ExtArgs>
@@ -738,6 +777,7 @@ export type $DebtEntryPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     debtorId: string
     invoiceId: string | null
     amountCents: number
+    provider: string | null
     note: string | null
     createdAt: Date
   }, ExtArgs["result"]["debtEntry"]>
@@ -1170,6 +1210,7 @@ export interface DebtEntryFieldRefs {
   readonly debtorId: Prisma.FieldRef<"DebtEntry", 'String'>
   readonly invoiceId: Prisma.FieldRef<"DebtEntry", 'String'>
   readonly amountCents: Prisma.FieldRef<"DebtEntry", 'Int'>
+  readonly provider: Prisma.FieldRef<"DebtEntry", 'String'>
   readonly note: Prisma.FieldRef<"DebtEntry", 'String'>
   readonly createdAt: Prisma.FieldRef<"DebtEntry", 'DateTime'>
 }

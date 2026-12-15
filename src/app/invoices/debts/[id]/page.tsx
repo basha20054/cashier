@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { formatMoney } from "@/lib/money";
-import { fmtDateTime } from "@/lib/time";
+import { getPaymentProvider } from "@/lib/payment-providers";
+import { fmtDayDateTime } from "@/lib/time";
 import AppShell from "@/components/AppShell";
-import { payDebtor } from "../actions";
+import DebtPayForm from "@/components/DebtPayForm";
+import { addDebtAction } from "../actions";
 
 const field = "min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm";
 
@@ -19,6 +21,7 @@ export default async function DebtorDetailPage({
   const user = await requirePermission("invoices:read_all");
   const { id } = await params;
   const { e } = await searchParams;
+  const isDebtBook = user.businessType === "DEBT_BOOK";
 
   const debtor = await db.debtor.findFirst({
     where: { id, branchId: user.branchId },
@@ -29,58 +32,83 @@ export default async function DebtorDetailPage({
   return (
     <AppShell user={user} title={debtor.name}>
       <div className="flex items-center justify-between">
-        <Link href="/invoices/debts" className="text-xs font-bold text-[#4d56a7] underline">
+        <Link href={isDebtBook ? "/" : "/invoices/debts"} className="text-xs font-bold text-[#4d56a7] underline">
           ‹ دفتر الديون
         </Link>
         <span className="text-xs text-[#646b8c]">{debtor.entries.length} حركة</span>
       </div>
 
       <div className="rounded-2xl bg-gradient-to-l from-[#4d56a7] to-[#666dbf] p-4 text-white shadow-sm">
-        <div className="text-xs opacity-90">الرصيد الحالي لـ {debtor.name}</div>
-        <b className="ck-num text-3xl">{formatMoney(debtor.balanceCents, user.currency)}</b>
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <div className="text-xs opacity-90">الرصيد الحالي لـ {debtor.name}</div>
+            <b className="ck-num text-3xl">{formatMoney(debtor.balanceCents, user.currency)}</b>
+          </div>
+          {debtor.phone && (
+            <span dir="ltr" className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold">
+              {debtor.phone}
+            </span>
+          )}
+        </div>
       </div>
 
       {e && <p role="alert" className="rounded-xl bg-[#fdeaea] p-3 text-xs font-bold text-[#d64545]">{e}</p>}
 
-      <form action={payDebtor} className="ck-card flex flex-col gap-2">
-        <b className="text-sm text-[#1b1f3b]">تسجيل دفعة / سداد</b>
+      {/* تسجيل دين جديد بفاتورة */}
+      <form action={addDebtAction} className="ck-card flex flex-col gap-2">
+        <b className="text-sm text-[#1b1f3b]">+ تسجيل دين جديد (يرفع بفاتورة)</b>
         <input type="hidden" name="debtorId" value={debtor.id} />
+        <input type="hidden" name="redirectTo" value={`/invoices/debts/${debtor.id}`} />
         <div className="flex gap-2">
           <input
             name="amount"
             required
             inputMode="decimal"
             dir="ltr"
-            placeholder="المبلغ المدفوع"
+            placeholder="قيمة الدين"
             className={`${field} min-w-0 flex-1 text-left`}
           />
           <input
             name="note"
             maxLength={120}
-            placeholder="ملاحظة (اختياري)"
+            placeholder="بيان / تفاصيل (اختياري)"
             className={`${field} min-w-0 flex-1`}
           />
         </div>
-        <button className="min-h-11 rounded-xl bg-[#4d56a7] text-sm font-bold text-white">
-          حفظ الدفعة
+        <button className="min-h-11 rounded-xl bg-[#c95224] text-sm font-bold text-white">
+          تسجيل الدين ورفع الفاتورة
         </button>
       </form>
 
-      <h2 className="font-extrabold text-[#1b1f3b]">سجل الحركات</h2>
+      {/* تسجيل دفعة / سداد (نقدي أو تطبيق) */}
+      <div className="ck-card flex flex-col gap-2">
+        <b className="text-sm text-[#1b1f3b]">تسجيل دفعة / سداد</b>
+        <DebtPayForm debtorId={debtor.id} redirectTo={`/invoices/debts/${debtor.id}`} />
+      </div>
+
+      <h2 className="font-extrabold text-[#1b1f3b]">سجل الحركات والفواتير</h2>
       <div className="flex flex-col gap-2">
         {debtor.entries.map((entry) => {
           const isDebt = entry.amountCents < 0;
+          const providerObj = getPaymentProvider(entry.provider);
           return (
             <div key={entry.id} className="ck-card flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className={`ck-badge ${isDebt ? "ck-badge--unpaid" : "ck-badge--paid"}`}>
                     {isDebt ? "سحب دين" : "سداد"}
                   </span>
+                  {providerObj && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#eef0fa] px-2 py-0.5 text-[11px] font-bold text-[#3d4592]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={providerObj.logo} alt={providerObj.label} className="size-4 rounded object-cover" />
+                      {providerObj.label}
+                    </span>
+                  )}
                   {entry.note && <span className="truncate text-xs font-semibold text-[#1b1f3b]">{entry.note}</span>}
                 </div>
-                <div className="mt-1 flex items-center gap-2 text-xs text-[#646b8c]">
-                  <span dir="ltr">{fmtDateTime(entry.createdAt)}</span>
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#646b8c]">
+                  <span>{fmtDayDateTime(entry.createdAt)}</span>
                   {entry.invoiceId && (
                     <Link href={`/invoices/${entry.invoiceId}`} className="font-bold text-[#4d56a7] underline">
                       عرض الفاتورة

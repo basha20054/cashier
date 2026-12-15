@@ -13,6 +13,7 @@ enum BusinessType {
   SHOP
   PRODUCE
   PHARMACY
+  DEBT_BOOK
 }
 enum Role {
   SUPER_ADMIN
@@ -218,6 +219,7 @@ model Payment {
   id          String        @id @default(uuid())
   invoiceId   String
   method      PaymentMethod
+  provider    String?
   amountCents Int
   createdAt   DateTime      @default(now())
   invoice     Invoice       @relation(fields: [invoiceId], references: [id])
@@ -332,6 +334,7 @@ model DebtEntry {
   debtorId    String
   invoiceId   String?
   amountCents Int      // + debt added, - payment received
+  provider    String?
   note        String?
   createdAt   DateTime @default(now())
   branch      Branch   @relation(fields: [branchId], references: [id])

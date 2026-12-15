@@ -28,3 +28,13 @@ export const fmtDateTime = (d: Date) =>
   new Intl.DateTimeFormat("en-GB", { dateStyle: "short", timeStyle: "short", timeZone: TZ }).format(d);
 export const fmtTime = (d: Date) =>
   new Intl.DateTimeFormat("en-GB", { timeStyle: "short", timeZone: TZ }).format(d);
+export const fmtDayDateTime = (d: Date) =>
+  new Intl.DateTimeFormat("ar-EG", {
+    weekday: "long",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: TZ,
+  }).format(d);

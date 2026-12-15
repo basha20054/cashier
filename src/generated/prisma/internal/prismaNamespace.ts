@@ -2101,6 +2101,7 @@ export const PaymentScalarFieldEnum = {
   id: 'id',
   invoiceId: 'invoiceId',
   method: 'method',
+  provider: 'provider',
   amountCents: 'amountCents',
   createdAt: 'createdAt'
 } as const
@@ -2216,6 +2217,7 @@ export const DebtEntryScalarFieldEnum = {
   debtorId: 'debtorId',
   invoiceId: 'invoiceId',
   amountCents: 'amountCents',
+  provider: 'provider',
   note: 'note',
   createdAt: 'createdAt'
 } as const

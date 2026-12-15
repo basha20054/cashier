@@ -13,7 +13,8 @@ export const BusinessType = {
   RESTAURANT: 'RESTAURANT',
   SHOP: 'SHOP',
   PRODUCE: 'PRODUCE',
-  PHARMACY: 'PHARMACY'
+  PHARMACY: 'PHARMACY',
+  DEBT_BOOK: 'DEBT_BOOK'
 } as const
 
 export type BusinessType = (typeof BusinessType)[keyof typeof BusinessType]

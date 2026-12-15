@@ -20,15 +20,18 @@ export default async function MorePage() {
   const t = tDict(lang);
   const biz = getBusinessConfig(user.businessType);
 
-  const links = [
-    ...(biz.hasTables
-      ? [
-          { href: "/tables/manage", label: "إدارة الطاولات", sub: "إضافة أو تعديل أو حذف الطاولات", show: userCan(user, "tables:manage") },
-        ]
-      : []),
-    { href: "/purchases", label: t.purchases, sub: "فواتير الموردين والمخزون والمصاريف", show: userCan(user, "purchases:manage") },
-    { href: "/reports", label: t.reports, sub: "Excel", show: userCan(user, "reports:export") },
-  ].filter((l) => l.show);
+  const isDebtBook = user.businessType === "DEBT_BOOK";
+  const links = isDebtBook
+    ? []
+    : [
+        ...(biz.hasTables
+          ? [
+              { href: "/tables/manage", label: "إدارة الطاولات", sub: "إضافة أو تعديل أو حذف الطاولات", show: userCan(user, "tables:manage") },
+            ]
+          : []),
+        { href: "/purchases", label: t.purchases, sub: "فواتير الموردين والمخزون والمصاريف", show: userCan(user, "purchases:manage") },
+        { href: "/reports", label: t.reports, sub: "Excel", show: userCan(user, "reports:export") },
+      ].filter((l) => l.show);
 
   const row = "ck-card ck-card--interactive flex min-h-14 items-center justify-between gap-3";
 

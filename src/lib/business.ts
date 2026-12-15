@@ -1,4 +1,4 @@
-export type BusinessType = "RESTAURANT" | "SHOP" | "PRODUCE" | "PHARMACY";
+export type BusinessType = "RESTAURANT" | "SHOP" | "PRODUCE" | "PHARMACY" | "DEBT_BOOK";
 
 export type BusinessOption = {
   value: BusinessType;
@@ -51,6 +51,16 @@ export const BUSINESS_OPTIONS: readonly BusinessOption[] = [
     defaultUnit: "علبة",
     itemsLabel: "الأدوية",
     staffLabel: "صيدلي",
+  },
+  {
+    value: "DEBT_BOOK",
+    label: "دفتر ديون مستقل",
+    shortLabel: "دفتر الديون",
+    description: "واجهة مخصصة لدفتر الديون: إضافة زبائن، تسجيل الديون بفواتير، وسداد نقدي أو عبر التطبيقات",
+    hasTables: false,
+    defaultUnit: "حركة",
+    itemsLabel: "الزبائن",
+    staffLabel: "مسؤول الديون",
   },
 ] as const;
 

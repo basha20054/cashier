@@ -32,14 +32,22 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
 
       {e && <p role="alert" className="rounded-xl bg-[#fdeaea] p-3 text-xs font-bold text-[#d64545]">{e}</p>}
 
-      <form action={createDebtor} className="ck-card flex gap-2">
+      <form action={createDebtor} className="ck-card flex flex-wrap gap-2">
         <input
           name="name"
           required
           minLength={2}
           maxLength={60}
-          placeholder="إضافة اسم زبون جديد إلى دفتر الديون..."
-          className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm"
+          placeholder="اسم الزبون الجديد..."
+          className="min-h-11 min-w-[140px] flex-1 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm"
+        />
+        <input
+          name="phone"
+          type="tel"
+          dir="ltr"
+          maxLength={30}
+          placeholder="رقم الجوال (اختياري)"
+          className="min-h-11 w-36 rounded-xl border border-[#e3e6f2] bg-white px-3 text-left text-sm"
         />
         <button className="min-h-11 rounded-xl bg-[#4d56a7] px-4 text-sm font-bold text-white">
           إضافة
@@ -60,7 +68,10 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
             >
               <div className="min-w-0">
                 <b className="block truncate text-sm text-[#1b1f3b]">{d.name}</b>
-                <span className="text-xs text-[#646b8c]">{d._count.entries} حركة</span>
+                <span className="text-xs text-[#646b8c]">
+                  {d.phone ? <span dir="ltr">{d.phone} · </span> : null}
+                  {d._count.entries} حركة
+                </span>
               </div>
               <b className={`ck-num text-base ${d.balanceCents < 0 ? "text-[#c95224]" : "text-[#1c8a5f]"}`}>
                 {formatMoney(d.balanceCents, user.currency)}

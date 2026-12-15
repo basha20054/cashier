@@ -5,7 +5,8 @@ import { requireUser } from "@/lib/auth";
 import { userCan } from "@/lib/permissions";
 import { formatMoney } from "@/lib/money";
 import { formatQty, getBusinessConfig } from "@/lib/business";
-import { fmtDateTime } from "@/lib/time";
+import { getPaymentProvider } from "@/lib/payment-providers";
+import { fmtDayDateTime } from "@/lib/time";
 import AppShell from "@/components/AppShell";
 import PrintButton from "./PrintButton";
 
@@ -22,7 +23,8 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   if (!inv) notFound();
   if (!userCan(user, "invoices:read_all") && inv.createdById !== user.id) redirect("/?denied=1");
 
-  const when = fmtDateTime(inv.createdAt);
+  const when = fmtDayDateTime(inv.createdAt);
+  const isDebtBook = user.businessType === "DEBT_BOOK";
   return (
     <AppShell user={user} title={`فاتورة #${String(inv.number).padStart(4, "0")}`}>
       <article className="ck-card flex flex-col gap-3 print:border-0 print:shadow-none">
@@ -63,13 +65,35 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           <span>الإجمالي</span>
           <span className="ck-num text-[#4d56a7]">{formatMoney(inv.totalCents, inv.branch.currency)}</span>
         </div>
-        <div className="text-xs text-[#646b8c]">طريقة الدفع: {inv.payments.map((p) => METHOD[p.method]).join("، ")}</div>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[#646b8c]">
+          <span>طريقة الدفع:</span>
+          {inv.payments.map((p) => {
+            const prov = getPaymentProvider(p.provider);
+            return (
+              <span key={p.id} className="inline-flex items-center gap-1.5 font-bold text-[#1b1f3b]">
+                {METHOD[p.method]}
+                {prov && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#eef0fa] px-2 py-0.5 text-[11px] font-bold text-[#3d4592]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={prov.logo} alt={prov.label} className="size-4 rounded object-cover" />
+                    {prov.label}
+                  </span>
+                )}
+              </span>
+            );
+          })}
+        </div>
       </article>
       <div className="flex flex-wrap gap-2 print:hidden">
         <PrintButton />
-        {!biz.hasTables && (
+        {!biz.hasTables && !isDebtBook && (
           <Link href="/sell" className="flex min-h-12 flex-1 items-center justify-center rounded-xl bg-[#e87744] px-3 font-bold text-white">
             بيع جديد
+          </Link>
+        )}
+        {isDebtBook && (
+          <Link href="/" className="flex min-h-12 flex-1 items-center justify-center rounded-xl bg-[#4d56a7] px-3 font-bold text-white">
+            دفتر الديون
           </Link>
         )}
         {biz.hasTables && (

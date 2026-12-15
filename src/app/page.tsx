@@ -10,6 +10,7 @@ import { tDict } from "@/lib/i18n";
 import { addDays, fmtTime, startOfDay, todayYmd } from "@/lib/time";
 import AppShell from "@/components/AppShell";
 import AddTableFab from "@/components/AddTableFab";
+import DebtBookClient from "@/components/DebtBookClient";
 
 const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني", DEBT: "دين" } as const;
 const TABLE_STATUS = {
@@ -18,14 +19,38 @@ const TABLE_STATUS = {
   AWAITING_PAYMENT: { label: "بانتظار الدفع", cls: "ck-table--awaiting" },
 } as const;
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
+export default async function Home({ searchParams }: { searchParams: Promise<{ denied?: string; e?: string }> }) {
   const user = await requireUser();
   if (user.role === "SUPER_ADMIN") redirect("/admin/users");
-  const { denied } = await searchParams;
+  const { denied, e } = await searchParams;
   const biz = getBusinessConfig(user.businessType);
   const lang = await getLang();
   const t = tDict(lang);
   const cur = user.currency;
+
+  // Standalone Debt Book accounts land directly on the Debt Book interface ONLY.
+  if (user.businessType === "DEBT_BOOK") {
+    const debtors = await db.debtor.findMany({
+      where: { branchId: user.branchId },
+      orderBy: [{ balanceCents: "asc" }, { updatedAt: "desc" }],
+      include: { _count: { select: { entries: true } } },
+    });
+    return (
+      <AppShell user={user} title="دفتر الديون">
+        <DebtBookClient
+          customers={debtors.map((d) => ({
+            id: d.id,
+            name: d.name,
+            phone: d.phone,
+            balanceCents: d.balanceCents,
+            entriesCount: d._count.entries,
+          }))}
+          currency={cur}
+          errorMsg={e}
+        />
+      </AppShell>
+    );
+  }
 
   // Restaurant / Cafe accounts land directly on the Tables view ONLY.
   if (biz.hasTables) {
