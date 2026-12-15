@@ -57,7 +57,15 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
       : {}),
   };
 
-  const [invoices, sales, byMethod, expenses, purchases, daily, expenseList] = await Promise.all([
+  const quickSalePeriod: Prisma.InvoiceWhereInput = {
+    branchId: user.branchId,
+    createdAt: { gte, lt },
+    status: "PAID",
+    tableName: "بيع حر",
+    payments: { none: { method: "DEBT" } },
+  };
+
+  const [invoices, sales, byMethod, expenses, purchases, daily, expenseList, quickSalesAgg, quickByMethod] = await Promise.all([
     db.invoice.findMany({ where, orderBy: { number: "desc" }, take: 200, include: { payments: true } }),
     db.invoice.aggregate({ where: period, _count: true, _sum: { totalCents: true, cogsCents: true } }),
     db.payment.groupBy({ by: ["method"], where: { invoice: period }, _sum: { amountCents: true } }),
@@ -70,6 +78,12 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
           orderBy: { spentAt: "desc" },
           take: 100,
         })
+      : Promise.resolve([]),
+    isDebtBook
+      ? db.invoice.aggregate({ where: quickSalePeriod, _count: true, _sum: { totalCents: true } })
+      : Promise.resolve(null),
+    isDebtBook
+      ? db.payment.groupBy({ by: ["method"], where: { invoice: quickSalePeriod }, _sum: { amountCents: true } })
       : Promise.resolve([]),
   ]);
 
@@ -96,6 +110,9 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
   const cashflow = total - paidBuy - exp; // cash view: only paid portion counts as cash outflow
 
   const cur = user.currency;
+  const quickTotal = quickSalesAgg?._sum.totalCents ?? 0;
+  const quickCount = quickSalesAgg?._count ?? 0;
+  const quickByM = (m: "CASH" | "DIGITAL") => quickByMethod.find((x) => x.method === m)?._sum.amountCents ?? 0;
   const cards = [
     { label: "إجمالي المبيعات", value: formatMoney(total, cur) },
     { label: "عدد الفواتير", value: String(sales._count) },
@@ -172,6 +189,23 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
 
       {isDebtBook ? (
         <>
+          <div className="rounded-2xl bg-gradient-to-l from-[#0b888f] to-[#04c297] p-4 text-white shadow-sm">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <div className="text-xs opacity-90">إجمالي البيع اليومي (البيع الحر)</div>
+                <b className="ck-num text-3xl">{formatMoney(quickTotal, cur)}</b>
+              </div>
+              <div className="rounded-xl bg-white/15 px-3 py-1.5 text-center">
+                <div className="text-[10px] opacity-90">الفواتير</div>
+                <b className="ck-num text-base">{quickCount}</b>
+              </div>
+            </div>
+            <div className="mt-2 flex gap-4 text-xs opacity-95">
+              <span>نقدي: <b className="ck-num">{formatMoney(quickByM("CASH"), cur)}</b></span>
+              <span>إلكتروني: <b className="ck-num">{formatMoney(quickByM("DIGITAL"), cur)}</b></span>
+            </div>
+          </div>
+
           <StoreCostsCard
             items={expenseList.map((ex) => ({
               id: ex.id,

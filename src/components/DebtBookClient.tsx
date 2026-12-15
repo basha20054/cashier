@@ -6,6 +6,9 @@ import { formatMoney, parseMoneyToCents } from "@/lib/money";
 import { newUuid } from "@/lib/uuid";
 import { enqueueSyncItem, getOfflineCache, saveOfflineInvoice, setOfflineCache } from "@/lib/offline-db";
 import { addDebtAction, createDebtor } from "@/app/invoices/debts/actions";
+import { createQuickSale } from "@/app/sell/actions";
+import type { PaymentProviderId } from "@/lib/payment-providers";
+import BankProviderPicker from "./BankProviderPicker";
 import DebtPayForm from "./DebtPayForm";
 
 export type DebtBookCustomer = {
@@ -43,6 +46,12 @@ export default function DebtBookClient({
   const [debtAmount, setDebtAmount] = useState("");
   const [debtNote, setDebtNote] = useState("");
   const [payTarget, setPayTarget] = useState<DebtBookCustomer | null>(null);
+  const [quickSaleOpen, setQuickSaleOpen] = useState(false);
+  const [saleItemName, setSaleItemName] = useState("");
+  const [salePrice, setSalePrice] = useState("");
+  const [saleMethod, setSaleMethod] = useState<"CASH" | "DIGITAL" | "DEBT">("CASH");
+  const [saleProvider, setSaleProvider] = useState<PaymentProviderId>("BANK_OF_PALESTINE");
+  const [saleDebtorId, setSaleDebtorId] = useState(serverCustomers[0]?.id ?? "");
   const [localError, setLocalError] = useState("");
   const [pending, startTransition] = useTransition();
 
@@ -161,6 +170,81 @@ export default function DebtBookClient({
     });
   };
 
+  const handleQuickSale = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setLocalError("");
+    const name = saleItemName.trim();
+    const cents = parseMoneyToCents(salePrice);
+    if (!name) {
+      setLocalError("أدخل اسم الصنف");
+      return;
+    }
+    if (cents === null || cents <= 0) {
+      setLocalError("أدخل سعراً صالحاً");
+      return;
+    }
+    if (saleMethod === "DEBT" && !saleDebtorId) {
+      setLocalError("اختر اسم الزبون من دفتر الديون");
+      return;
+    }
+    const chosenDebtor = customers.find((c) => c.id === saleDebtorId);
+    const uuid = newUuid();
+    const payload = {
+      clientUuid: uuid,
+      method: saleMethod,
+      provider: saleMethod === "DIGITAL" ? saleProvider : undefined,
+      debtorId: saleMethod === "DEBT" ? saleDebtorId : undefined,
+      label: "بيع حر",
+      items: [{ productId: null, name, qty: 1, unitPriceCents: cents, saleMode: "BOX" as const }],
+    };
+
+    startTransition(async () => {
+      const saveLocal = async () => {
+        await saveOfflineInvoice({
+          uuid,
+          branchName,
+          cashierName,
+          tableName: saleMethod === "DEBT" ? (chosenDebtor?.name ?? "دين") : "بيع حر",
+          method: saleMethod,
+          provider: saleMethod === "DIGITAL" ? saleProvider : undefined,
+          totalCents: cents,
+          createdAt: new Date().toISOString(),
+          items: [{ name, qty: 1, unitPriceCents: cents }],
+        });
+        await enqueueSyncItem({
+          id: uuid,
+          kind: "QUICK_SALE",
+          label: `بيع حر: ${name} · ${formatMoney(cents, currency)}`,
+          payload,
+          createdAt: Date.now(),
+        });
+        setSaleItemName("");
+        setSalePrice("");
+        setQuickSaleOpen(false);
+        router.push(`/offline-invoice?uuid=${uuid}`);
+      };
+
+      if (!navigator.onLine || (saleMethod === "DEBT" && saleDebtorId.startsWith("local-"))) {
+        await saveLocal();
+        return;
+      }
+
+      try {
+        const r = await createQuickSale(payload);
+        if (r.invoiceId) {
+          setSaleItemName("");
+          setSalePrice("");
+          setQuickSaleOpen(false);
+          router.push(`/invoices/${r.invoiceId}`);
+        } else {
+          setLocalError(r.error ?? "تعذّر إتمام البيع");
+        }
+      } catch {
+        await saveLocal();
+      }
+    });
+  };
+
   return (
     <div className="flex flex-col gap-3 pb-6">
       {/* زر عائم دائري في أسفل يسار الشاشة لإضافة زبون */}
@@ -198,6 +282,22 @@ export default function DebtBookClient({
           </div>
         </div>
       </div>
+
+      {/* زر البيع الحر / السريع */}
+      <button
+        type="button"
+        onClick={() => {
+          setLocalError("");
+          if (!saleDebtorId && customers[0]) setSaleDebtorId(customers[0].id);
+          setQuickSaleOpen(true);
+        }}
+        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-[#0b888f] to-[#04c297] px-4 text-sm font-extrabold text-white shadow-sm transition active:scale-[0.99]"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        بيع حر / بيع سريع
+      </button>
 
       {(errorMsg || localError) && (
         <p role="alert" className="rounded-xl bg-[#fdeaea] p-3 text-xs font-bold text-[#d64545]">
@@ -448,6 +548,131 @@ export default function DebtBookClient({
                 setPayTarget(null);
               }}
             />
+          </div>
+        </div>
+      )}
+
+      {/* نافذة البيع الحر / السريع */}
+      {quickSaleOpen && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/55 p-4">
+          <div className="ck-card w-full max-w-md rounded-3xl p-5 shadow-xl">
+            <div className="mb-3 flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-extrabold text-[#0b2a2e]">بيع حر / بيع سريع</h2>
+                <p className="text-[11px] text-[#547276]">يُضاف إلى إجمالي البيع اليومي في الفواتير</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQuickSaleOpen(false)}
+                className="rounded-lg px-2 py-1 text-xs font-bold text-[#547276]"
+              >
+                إغلاق
+              </button>
+            </div>
+
+            {localError && (
+              <p role="alert" className="mb-2 rounded-xl bg-[#fdeaea] p-2.5 text-xs font-bold text-[#d64545]">
+                {localError}
+              </p>
+            )}
+
+            <form onSubmit={handleQuickSale} className="flex flex-col gap-3">
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-bold text-[#547276]">اسم الصنف</span>
+                <input
+                  required
+                  autoFocus
+                  maxLength={80}
+                  value={saleItemName}
+                  onChange={(e) => setSaleItemName(e.target.value)}
+                  placeholder="مثال: بضاعة / قطعة / خدمة"
+                  className="min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm text-[#0b2a2e]"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-bold text-[#547276]">السعر</span>
+                <input
+                  required
+                  inputMode="decimal"
+                  dir="ltr"
+                  value={salePrice}
+                  onChange={(e) => setSalePrice(e.target.value)}
+                  placeholder="0.00"
+                  className="min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-left text-base font-bold text-[#0b2a2e]"
+                />
+              </label>
+
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-bold text-[#547276]">طريقة الدفع</span>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSaleMethod("CASH")}
+                    className={`min-h-10 rounded-xl border text-xs font-extrabold transition ${
+                      saleMethod === "CASH"
+                        ? "border-[#0b888f] bg-[#0b888f] text-white"
+                        : "border-[#d7ece7] bg-white text-[#0b2a2e]"
+                    }`}
+                  >
+                    دفع نقدي
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSaleMethod("DIGITAL")}
+                    className={`min-h-10 rounded-xl border text-xs font-extrabold transition ${
+                      saleMethod === "DIGITAL"
+                        ? "border-[#e87744] bg-[#e87744] text-white"
+                        : "border-[#d7ece7] bg-white text-[#0b2a2e]"
+                    }`}
+                  >
+                    دفع إلكتروني
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSaleMethod("DEBT")}
+                    className={`min-h-10 rounded-xl border text-xs font-extrabold transition ${
+                      saleMethod === "DEBT"
+                        ? "border-[#d98236] bg-[#d98236] text-white"
+                        : "border-[#d7ece7] bg-white text-[#0b2a2e]"
+                    }`}
+                  >
+                    دين
+                  </button>
+                </div>
+              </div>
+
+              {saleMethod === "DIGITAL" && (
+                <BankProviderPicker value={saleProvider} onChange={setSaleProvider} />
+              )}
+
+              {saleMethod === "DEBT" && (
+                customers.length === 0 ? (
+                  <p className="rounded-xl bg-[#fff3e4] p-2.5 text-center text-xs font-bold text-[#7a4212]">
+                    أضف زبوناً أولاً من زر «إضافة زبون»
+                  </p>
+                ) : (
+                  <select
+                    value={saleDebtorId}
+                    onChange={(e) => setSaleDebtorId(e.target.value)}
+                    aria-label="اسم الزبون"
+                    className="min-h-11 rounded-xl border border-[#a9e5d7] bg-white px-3 text-sm font-bold text-[#0b2a2e]"
+                  >
+                    {customers.map((c) => (
+                      <option key={c.id} value={c.id}>{c.name}</option>
+                    ))}
+                  </select>
+                )
+              )}
+
+              <button
+                type="submit"
+                disabled={pending}
+                className="min-h-12 rounded-xl bg-[#0b888f] text-sm font-extrabold text-white shadow-sm disabled:opacity-50"
+              >
+                {pending ? "جارٍ الحفظ..." : "تأكيد وإصدار الفاتورة"}
+              </button>
+            </form>
           </div>
         </div>
       )}
