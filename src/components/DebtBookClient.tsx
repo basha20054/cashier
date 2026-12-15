@@ -44,12 +44,12 @@ export default function DebtBookClient({
 
   return (
     <div className="flex flex-col gap-3 pb-6">
-      {/* زر عائم دائري في أعلى يسار الشاشة لإضافة زبون */}
+      {/* زر عائم دائري في أسفل يسار الشاشة لإضافة زبون */}
       <button
         type="button"
         onClick={() => setAddCustomerOpen(true)}
         aria-label="إضافة زبون"
-        className="fixed left-4 top-20 z-30 flex size-16 flex-col items-center justify-center gap-0.5 rounded-full bg-gradient-to-br from-[#4d56a7] to-[#38408b] text-white shadow-lg ring-4 ring-white/50 transition active:scale-95 dark:ring-[#0e1122]/80"
+        className="fixed left-4 bottom-24 z-30 flex size-16 flex-col items-center justify-center gap-0.5 rounded-full bg-gradient-to-br from-[#4d56a7] to-[#38408b] text-white shadow-lg ring-4 ring-white/50 transition active:scale-95 dark:ring-[#0e1122]/80"
       >
         <svg
           width="20"
