@@ -1,5 +1,5 @@
-const STATIC_CACHE = "cashier-static-v3";
-const PAGES_CACHE = "cashier-pages-v3";
+const STATIC_CACHE = "cashier-static-v4";
+const PAGES_CACHE = "cashier-pages-v4";
 
 const PRECACHE_URLS = [
   "/",

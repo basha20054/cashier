@@ -11,19 +11,19 @@
   "background_color": "#f2fbf8",
   "icons": [
     {
-      "src": "/logo.png",
+      "src": "/logo.png?v=4",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/logo.png",
+      "src": "/logo.png?v=4",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/logo-dark.png",
+      "src": "/logo-dark.png?v=4",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

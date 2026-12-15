@@ -15,13 +15,13 @@ export default function LoginForm({ lang }: { lang: Lang }) {
         <div className="mx-auto mb-2 size-24 overflow-hidden rounded-3xl shadow-[0_12px_28px_rgba(4,194,151,0.28)] dark:shadow-[0_12px_28px_rgba(0,0,0,0.5)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/logo.png"
+            src="/logo.png?v=4"
             alt="كاشير"
             className="size-full object-cover dark:hidden"
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/logo-dark.png"
+            src="/logo-dark.png?v=4"
             alt="كاشير"
             className="hidden size-full object-cover dark:block"
           />

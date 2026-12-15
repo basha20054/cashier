@@ -35,9 +35,9 @@ export default async function AppShell({
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="size-10 shrink-0 overflow-hidden rounded-xl shadow-sm">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/logo.png" alt="كاشير" className="size-full object-cover dark:hidden" />
+                  <img src="/logo.png?v=4" alt="كاشير" className="size-full object-cover dark:hidden" />
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/logo-dark.png" alt="كاشير" className="hidden size-full object-cover dark:block" />
+                  <img src="/logo-dark.png?v=4" alt="كاشير" className="hidden size-full object-cover dark:block" />
                 </div>
                 <div className="ck-header__shop">
                   <h1 className="ck-header__title truncate" style={{ fontSize: "1.2rem" }}>
@@ -115,9 +115,9 @@ export default async function AppShell({
               </Link>
               <Link href="/" className="size-10 shrink-0 overflow-hidden rounded-xl shadow-sm">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo.png" alt="كاشير" className="size-full object-cover dark:hidden" />
+                <img src="/logo.png?v=4" alt="كاشير" className="size-full object-cover dark:hidden" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo-dark.png" alt="كاشير" className="hidden size-full object-cover dark:block" />
+                <img src="/logo-dark.png?v=4" alt="كاشير" className="hidden size-full object-cover dark:block" />
               </Link>
               <div className="ck-header__shop">
                 <h1 className="ck-header__title truncate" style={hero ? undefined : { fontSize: "1.2rem" }}>

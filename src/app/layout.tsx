@@ -13,10 +13,10 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
-      { url: "/logo.png", media: "(prefers-color-scheme: light)" },
-      { url: "/logo-dark.png", media: "(prefers-color-scheme: dark)" },
+      { url: "/logo.png?v=4", media: "(prefers-color-scheme: light)" },
+      { url: "/logo-dark.png?v=4", media: "(prefers-color-scheme: dark)" },
     ],
-    apple: "/logo.png",
+    apple: "/logo.png?v=4",
   },
 };
 export const viewport: Viewport = {
