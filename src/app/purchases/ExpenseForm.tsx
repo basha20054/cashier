@@ -5,7 +5,7 @@ import { parseMoneyToCents } from "@/lib/money";
 import { newUuid } from "@/lib/uuid";
 import { enqueueSyncItem } from "@/lib/offline-db";
 
-const field = "min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm";
+const field = "min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm";
 
 export default function ExpenseForm({ today }: { today: string }) {
   const router = useRouter();
@@ -118,8 +118,8 @@ export default function ExpenseForm({ today }: { today: string }) {
         className={field}
       />
       {error && <p role="alert" className="rounded-xl bg-[#fdeaea] p-2.5 text-xs font-bold text-[#d64545]">{error}</p>}
-      {savedMsg && <p role="status" className="rounded-xl bg-[#eef0fa] p-2.5 text-xs font-bold text-[#4d56a7]">{savedMsg}</p>}
-      <button disabled={pending} className="min-h-11 rounded-xl bg-[#38408b] text-sm font-bold text-white disabled:opacity-60">
+      {savedMsg && <p role="status" className="rounded-xl bg-[#e8faf5] p-2.5 text-xs font-bold text-[#0b888f]">{savedMsg}</p>}
+      <button disabled={pending} className="min-h-11 rounded-xl bg-[#074f59] text-sm font-bold text-white disabled:opacity-60">
         {pending ? "جارٍ الحفظ..." : "حفظ المصروف"}
       </button>
     </form>

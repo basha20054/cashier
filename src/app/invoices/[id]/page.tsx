@@ -35,22 +35,22 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
       <article className="ck-card flex flex-col gap-3 print:border-0 print:shadow-none">
         <header className="text-center">
           <h2 className="text-xl font-extrabold">{inv.branch.name}</h2>
-          <p className="text-sm text-[#646b8c]">فاتورة رقم {String(inv.number).padStart(4, "0")}</p>
+          <p className="text-sm text-[#547276]">فاتورة رقم {String(inv.number).padStart(4, "0")}</p>
           {inv.status === "VOID" && <p className="font-bold text-[#d64545]">ملغاة</p>}
         </header>
-        <div className="flex justify-between text-xs text-[#646b8c]">
+        <div className="flex justify-between text-xs text-[#547276]">
           <span>{inv.tableName}</span>
           <span dir="ltr">{when}</span>
         </div>
-        <div className="text-xs text-[#646b8c]">الكاشير: {inv.createdBy.name}</div>
+        <div className="text-xs text-[#547276]">الكاشير: {inv.createdBy.name}</div>
         {debtEntry?.debtor.phone && (
-          <div className="text-xs font-semibold text-[#1b1f3b]">
+          <div className="text-xs font-semibold text-[#0b2a2e]">
             رقم الزبون: <span dir="ltr">{debtEntry.debtor.phone}</span>
           </div>
         )}
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-[#e3e6f2] text-right text-[#646b8c]">
+            <tr className="border-b border-[#d7ece7] text-right text-[#547276]">
               <th className="py-1.5">الصنف</th>
               <th>الكمية</th>
               <th>السعر</th>
@@ -61,7 +61,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
             {inv.items.map((i) => {
               const q = Number(i.qty);
               return (
-                <tr key={i.id} className="border-b border-[#f5f6fb]">
+                <tr key={i.id} className="border-b border-[#f2fbf8]">
                   <td className="py-1.5">{i.productName}</td>
                   <td className="ck-num">{formatQty(q)}</td>
                   <td className="ck-num">{formatMoney(i.unitPriceCents, inv.branch.currency)}</td>
@@ -73,17 +73,17 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         </table>
         <div className="flex justify-between text-xl font-extrabold">
           <span>الإجمالي</span>
-          <span className="ck-num text-[#4d56a7]">{formatMoney(inv.totalCents, inv.branch.currency)}</span>
+          <span className="ck-num text-[#0b888f]">{formatMoney(inv.totalCents, inv.branch.currency)}</span>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#646b8c]">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[#547276]">
           <span>طريقة الدفع:</span>
           {inv.payments.map((p) => {
             const prov = getPaymentProvider(p.provider);
             return (
-              <span key={p.id} className="inline-flex items-center gap-1.5 font-bold text-[#1b1f3b]">
+              <span key={p.id} className="inline-flex items-center gap-1.5 font-bold text-[#0b2a2e]">
                 {METHOD[p.method]}
                 {prov && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#eef0fa] px-2 py-0.5 text-[11px] font-bold text-[#3d4592]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#e8faf5] px-2 py-0.5 text-[11px] font-bold text-[#0a6c78]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={prov.logo} alt={prov.label} className="size-4 rounded object-cover" />
                     {prov.label}
@@ -102,17 +102,17 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           </Link>
         )}
         {isDebtBook && (
-          <Link href="/" className="flex min-h-12 flex-1 items-center justify-center rounded-xl bg-[#4d56a7] px-3 font-bold text-white">
+          <Link href="/" className="flex min-h-12 flex-1 items-center justify-center rounded-xl bg-[#0b888f] px-3 font-bold text-white">
             دفتر الديون
           </Link>
         )}
         {biz.hasTables && (
-          <Link href="/" className="flex min-h-12 flex-1 items-center justify-center rounded-xl border border-[#e3e6f2] bg-white px-3 font-bold">
+          <Link href="/" className="flex min-h-12 flex-1 items-center justify-center rounded-xl border border-[#d7ece7] bg-white px-3 font-bold">
             الطاولات
           </Link>
         )}
         {userCan(user, "invoices:read_all") && (
-          <Link href="/invoices" className="flex min-h-12 flex-1 items-center justify-center rounded-xl border border-[#e3e6f2] bg-white px-3 font-bold">
+          <Link href="/invoices" className="flex min-h-12 flex-1 items-center justify-center rounded-xl border border-[#d7ece7] bg-white px-3 font-bold">
             كل الفواتير
           </Link>
         )}

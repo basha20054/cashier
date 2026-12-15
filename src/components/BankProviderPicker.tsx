@@ -19,8 +19,8 @@ export default function BankProviderPicker({
             onClick={() => onChange(p.id)}
             className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border p-2 text-center transition ${
               selected
-                ? "border-[#4d56a7] bg-[#eef0fa] ring-2 ring-[#4d56a7]/30"
-                : "border-[#e3e6f2] bg-white hover:border-[#666dbf]"
+                ? "border-[#0b888f] bg-[#e8faf5] ring-2 ring-[#0b888f]/30"
+                : "border-[#d7ece7] bg-white hover:border-[#04c297]"
             }`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -29,7 +29,7 @@ export default function BankProviderPicker({
               alt={p.label}
               className="size-12 rounded-xl object-cover shadow-xs"
             />
-            <span className="text-[11px] font-extrabold text-[#1b1f3b]">{p.label}</span>
+            <span className="text-[11px] font-extrabold text-[#0b2a2e]">{p.label}</span>
           </button>
         );
       })}

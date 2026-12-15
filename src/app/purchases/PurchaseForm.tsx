@@ -7,7 +7,7 @@ import { enqueueSyncItem } from "@/lib/offline-db";
 import { createPurchase } from "./actions";
 
 type Row = { key: number; name: string; qty: string; unitCost: string; productId: string };
-const field = "min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm";
+const field = "min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm";
 const blank = (key: number): Row => ({ key, name: "", qty: "1", unitCost: "", productId: "" });
 
 export default function PurchaseForm({
@@ -97,7 +97,7 @@ export default function PurchaseForm({
         </select>
       </div>
       {rows.map((r) => (
-        <div key={r.key} className="flex flex-col gap-2 rounded-xl border border-[#e3e6f2] bg-[#f5f6fb]/60 p-2">
+        <div key={r.key} className="flex flex-col gap-2 rounded-xl border border-[#d7ece7] bg-[#f2fbf8]/60 p-2">
           <input value={r.name} onChange={(e) => set(r.key, { name: e.target.value })} placeholder="المادة (بندورة، قهوة، سكر، أكواب...)" className={field} />
           <div className="flex gap-2">
             <input value={r.qty} onChange={(e) => set(r.key, { qty: e.target.value })} inputMode="decimal" dir="ltr" placeholder="الكمية" aria-label="الكمية" className={`${field} min-w-0 flex-1 text-left`} />
@@ -112,12 +112,12 @@ export default function PurchaseForm({
           {rows.length > 1 && <button type="button" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} className="min-h-10 rounded-xl border border-[#f5c6cf] bg-[#fde8ec] text-xs font-bold text-[#c0334d]">حذف المادة</button>}
         </div>
       ))}
-      <button type="button" onClick={() => { setRows((rs) => [...rs, blank(next)]); setNext(next + 1); }} className="min-h-11 rounded-xl border border-dashed border-[#4d56a7] text-sm font-bold text-[#4d56a7]">+ مادة أخرى</button>
+      <button type="button" onClick={() => { setRows((rs) => [...rs, blank(next)]); setNext(next + 1); }} className="min-h-11 rounded-xl border border-dashed border-[#0b888f] text-sm font-bold text-[#0b888f]">+ مادة أخرى</button>
       <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="ملاحظات (اختياري)" className={field} />
-      <div className="flex items-center justify-between text-lg"><b>الإجمالي</b><b className="ck-num text-[#4d56a7]">{formatMoney(total, currency)}</b></div>
-      <div className="flex flex-col gap-1.5 rounded-xl border border-[#e3e6f2] bg-[#f5f6fb]/70 p-2.5">
+      <div className="flex items-center justify-between text-lg"><b>الإجمالي</b><b className="ck-num text-[#0b888f]">{formatMoney(total, currency)}</b></div>
+      <div className="flex flex-col gap-1.5 rounded-xl border border-[#d7ece7] bg-[#f2fbf8]/70 p-2.5">
         <div className="flex items-center justify-between gap-2">
-          <label className="text-xs font-bold text-[#1b1f3b]" htmlFor="purchase-paid">الدفعة الأولى (اتركه فارغاً للدفع الكامل)</label>
+          <label className="text-xs font-bold text-[#0b2a2e]" htmlFor="purchase-paid">الدفعة الأولى (اتركه فارغاً للدفع الكامل)</label>
           <input
             id="purchase-paid"
             value={paidAmount}
@@ -130,7 +130,7 @@ export default function PurchaseForm({
         </div>
         {total > 0 && (
           <div className="flex items-center justify-between text-xs font-bold">
-            <span className="text-[#646b8c]">المتبقي للمورد</span>
+            <span className="text-[#547276]">المتبقي للمورد</span>
             <span className={`ck-num ${remaining > 0 ? "text-[#c95224]" : "text-[#1c8a5f]"}`}>
               {remaining > 0 ? formatMoney(remaining, currency) : "مدفوعة بالكامل"}
             </span>
@@ -138,8 +138,8 @@ export default function PurchaseForm({
         )}
       </div>
       {error && <p role="alert" className="rounded-xl bg-[#fdeaea] p-3 text-sm font-bold text-[#d64545]">{error}</p>}
-      {savedMsg && <p role="status" className="rounded-xl bg-[#eef0fa] p-3 text-sm font-bold text-[#4d56a7]">{savedMsg}</p>}
-      <button type="button" disabled={pending} onClick={submit} className="min-h-11 rounded-xl bg-[#4d56a7] text-sm font-bold text-white disabled:opacity-60">{pending ? "جارٍ الحفظ..." : "حفظ المشتريات"}</button>
+      {savedMsg && <p role="status" className="rounded-xl bg-[#e8faf5] p-3 text-sm font-bold text-[#0b888f]">{savedMsg}</p>}
+      <button type="button" disabled={pending} onClick={submit} className="min-h-11 rounded-xl bg-[#0b888f] text-sm font-bold text-white disabled:opacity-60">{pending ? "جارٍ الحفظ..." : "حفظ المشتريات"}</button>
     </div>
   );
 }

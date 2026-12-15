@@ -9,8 +9,8 @@ import ConfirmButton from "./ConfirmButton";
 import ImagePicker from "./ImagePicker";
 import { createCategory, createProduct, deleteCategory, deleteProduct, renameCategory, updateProduct } from "./actions";
 
-const field = "min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm";
-const ghost = "min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm font-bold";
+const field = "min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm";
+const ghost = "min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm font-bold";
 
 const fmtDateInput = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
 
@@ -30,7 +30,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
   return (
     <AppShell user={user} title={biz.itemsLabel}>
       {e && <p role="alert" className="rounded-xl bg-[#fdeaea] p-3 text-sm font-bold text-[#d64545]">{e}</p>}
-      {!canManage && <p className="ck-card bg-[#eef0fa] text-sm">يمكنك تعديل اسم الصنف وسعره وتوفره.</p>}
+      {!canManage && <p className="ck-card bg-[#e8faf5] text-sm">يمكنك تعديل اسم الصنف وسعره وتوفره.</p>}
 
       {canManage && (
         <form action={createCategory} className="ck-card flex gap-2">
@@ -46,7 +46,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
             required
             className={`${field} min-w-0 flex-1`}
           />
-          <button className="min-h-11 rounded-xl bg-[#4d56a7] px-4 text-sm font-bold text-white">إضافة</button>
+          <button className="min-h-11 rounded-xl bg-[#0b888f] px-4 text-sm font-bold text-white">إضافة</button>
         </form>
       )}
 
@@ -70,7 +70,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
                 <input name="stripsPerBox" type="number" min={1} max={100} defaultValue={1} dir="ltr" placeholder="عدد الأشرطة بالعلبة" aria-label="عدد الأشرطة بالعلبة" className={`${field} min-w-0 flex-1 text-left`} />
                 <input name="stripPrice" inputMode="decimal" dir="ltr" placeholder="سعر الشريط (اختياري)" aria-label="سعر الشريط" className={`${field} min-w-0 flex-1 text-left`} />
               </div>
-              <label className="flex items-center justify-between gap-2 text-xs text-[#646b8c]">
+              <label className="flex items-center justify-between gap-2 text-xs text-[#547276]">
                 <span>تاريخ انتهاء الصلاحية (اختياري)</span>
                 <input name="expiryDate" type="date" dir="ltr" className={`${field} w-44`} />
               </label>
@@ -81,7 +81,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
             <input name="cost" inputMode="decimal" placeholder="التكلفة" dir="ltr" className={`${field} min-w-0 flex-1 text-left`} />
           </div>
           <ImagePicker />
-          <button className="min-h-11 rounded-xl bg-[#4d56a7] text-sm font-bold text-white">
+          <button className="min-h-11 rounded-xl bg-[#0b888f] text-sm font-bold text-white">
             {isPharmacy ? "إضافة الدواء" : "إضافة الصنف"}
           </button>
         </form>
@@ -93,7 +93,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
             <div className="flex gap-2">
               <form action={renameCategory} className="flex min-w-0 flex-1 gap-2">
                 <input type="hidden" name="id" value={c.id} />
-                <input name="name" defaultValue={c.name} required aria-label="اسم التصنيف" className={`${field} min-w-0 flex-1 font-bold text-[#1b1f3b]`} />
+                <input name="name" defaultValue={c.name} required aria-label="اسم التصنيف" className={`${field} min-w-0 flex-1 font-bold text-[#0b2a2e]`} />
                 <button className={ghost}>حفظ</button>
               </form>
               <form action={deleteCategory}>
@@ -102,9 +102,9 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
               </form>
             </div>
           ) : (
-            <h2 className="font-extrabold text-[#1b1f3b]">{c.name}</h2>
+            <h2 className="font-extrabold text-[#0b2a2e]">{c.name}</h2>
           )}
-          {c.products.length === 0 && <p className="text-sm text-[#646b8c]">لا أصناف</p>}
+          {c.products.length === 0 && <p className="text-sm text-[#547276]">لا أصناف</p>}
           {c.products.map((p) => (
             <div key={p.id} className="ck-card flex flex-col gap-2">
               <form action={updateProduct} className="flex flex-col gap-2">
@@ -127,15 +127,15 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
                   <>
                     <input name="activeIngredient" defaultValue={p.activeIngredient ?? ""} placeholder="المادة الفعالة" className={field} />
                     <div className="flex gap-2">
-                      <label className="flex min-w-0 flex-1 flex-col text-[11px] text-[#646b8c]">
+                      <label className="flex min-w-0 flex-1 flex-col text-[11px] text-[#547276]">
                         أشرطة/علبة
                         <input name="stripsPerBox" type="number" min={1} max={100} defaultValue={p.stripsPerBox} dir="ltr" className={`${field} text-left`} />
                       </label>
-                      <label className="flex min-w-0 flex-1 flex-col text-[11px] text-[#646b8c]">
+                      <label className="flex min-w-0 flex-1 flex-col text-[11px] text-[#547276]">
                         سعر الشريط
                         <input name="stripPrice" inputMode="decimal" defaultValue={p.stripPriceCents !== null ? centsToInput(p.stripPriceCents) : ""} dir="ltr" placeholder="تلقائي" className={`${field} text-left`} />
                       </label>
-                      <label className="flex min-w-0 flex-1 flex-col text-[11px] text-[#646b8c]">
+                      <label className="flex min-w-0 flex-1 flex-col text-[11px] text-[#547276]">
                         تاريخ الانتهاء
                         <input name="expiryDate" type="date" defaultValue={fmtDateInput(p.expiryDate)} dir="ltr" className={field} />
                       </label>
@@ -148,13 +148,13 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
                 </div>
                 {canManage && (
                   <div className="flex items-center gap-2 text-sm">
-                    <label className="flex items-center gap-2 whitespace-nowrap"><input type="checkbox" name="tracksStock" defaultChecked={p.tracksStock} className="size-4 accent-[#4d56a7]" /> تتبّع المخزون</label>
+                    <label className="flex items-center gap-2 whitespace-nowrap"><input type="checkbox" name="tracksStock" defaultChecked={p.tracksStock} className="size-4 accent-[#0b888f]" /> تتبّع المخزون</label>
                     <input name="stockQty" inputMode="decimal" defaultValue={p.stockQty.toString()} dir="ltr" aria-label="الكمية المتوفرة" placeholder="الكمية" className={`${field} min-w-0 flex-1 text-left`} />
                   </div>
                 )}
                 <div className="flex items-center justify-between text-sm">
-                  <label className="flex items-center gap-2"><input type="checkbox" name="available" defaultChecked={p.available} className="size-4 accent-[#4d56a7]" /> متوفر</label>
-                  <button className="min-h-10 rounded-xl border border-[#4d56a7] bg-[#eef0fa] px-4 font-bold text-[#4d56a7]">حفظ</button>
+                  <label className="flex items-center gap-2"><input type="checkbox" name="available" defaultChecked={p.available} className="size-4 accent-[#0b888f]" /> متوفر</label>
+                  <button className="min-h-10 rounded-xl border border-[#0b888f] bg-[#e8faf5] px-4 font-bold text-[#0b888f]">حفظ</button>
                 </div>
               </form>
               {canManage && (

@@ -153,7 +153,7 @@ export default function OfflineProvider({ warmRoutes, lang = "ar" }: { warmRoute
       )}
 
       {online && syncing && (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#ccd1ef] bg-[#eef0fa] px-3 py-2 text-xs font-bold text-[#3d4592]">
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#a9e5d7] bg-[#e8faf5] px-3 py-2 text-xs font-bold text-[#0a6c78]">
           <span>{t.syncingNow} ({queue.length})</span>
         </div>
       )}
@@ -167,7 +167,7 @@ export default function OfflineProvider({ warmRoutes, lang = "ar" }: { warmRoute
           <button
             type="button"
             onClick={syncNow}
-            className="rounded-lg bg-[#4d56a7] px-2.5 py-1 text-[11px] font-bold text-white"
+            className="rounded-lg bg-[#0b888f] px-2.5 py-1 text-[11px] font-bold text-white"
           >
             {t.syncNowBtn}
           </button>

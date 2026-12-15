@@ -168,7 +168,7 @@ export default function DebtBookClient({
         type="button"
         onClick={() => setAddCustomerOpen(true)}
         aria-label="إضافة زبون"
-        className="fixed left-4 bottom-24 z-30 flex size-16 flex-col items-center justify-center gap-0.5 rounded-full bg-gradient-to-br from-[#4d56a7] to-[#38408b] text-white shadow-lg ring-4 ring-white/50 transition active:scale-95 dark:ring-[#0e1122]/80"
+        className="fixed left-4 bottom-24 z-30 flex size-16 flex-col items-center justify-center gap-0.5 rounded-full bg-gradient-to-br from-[#0b888f] to-[#074f59] text-white shadow-lg ring-4 ring-white/50 transition active:scale-95 dark:ring-[#061c21]/80"
       >
         <svg
           width="20"
@@ -211,12 +211,12 @@ export default function DebtBookClient({
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="ابحث باسم الزبون أو رقم الجوال..."
-        className="min-h-11 w-full rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm text-[#1b1f3b]"
+        className="min-h-11 w-full rounded-xl border border-[#d7ece7] bg-white px-3 text-sm text-[#0b2a2e]"
       />
 
       {/* قائمة الزبائن */}
       {filtered.length === 0 ? (
-        <div className="ck-card text-center text-sm text-[#646b8c]">
+        <div className="ck-card text-center text-sm text-[#547276]">
           {customers.length === 0
             ? "لا يوجد زبائن بعد. اضغط على زر «إضافة زبون» الدائري في أسفل يسار الشاشة."
             : "لا توجد نتائج مطابقة للبحث."}
@@ -231,16 +231,16 @@ export default function DebtBookClient({
                 <div className="flex items-start justify-between gap-3">
                   {isLocal ? (
                     <div className="min-w-0 flex-1">
-                      <b className="block truncate text-base text-[#1b1f3b]">{c.name}</b>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#646b8c]">
+                      <b className="block truncate text-base text-[#0b2a2e]">{c.name}</b>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#547276]">
                         {c.phone && <span dir="ltr" className="font-semibold">{c.phone}</span>}
                         <span>· محفوظ محلياً (بانتظار المزامنة)</span>
                       </div>
                     </div>
                   ) : (
                     <Link href={`/invoices/debts/${c.id}`} className="min-w-0 flex-1">
-                      <b className="block truncate text-base text-[#1b1f3b]">{c.name}</b>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#646b8c]">
+                      <b className="block truncate text-base text-[#0b2a2e]">{c.name}</b>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#547276]">
                         {c.phone && (
                           <span dir="ltr" className="font-semibold">
                             {c.phone}
@@ -279,7 +279,7 @@ export default function DebtBookClient({
                   {!isLocal && (
                     <Link
                       href={`/invoices/debts/${c.id}`}
-                      className="grid min-h-10 place-items-center rounded-xl bg-[#eef0fa] px-2 text-xs font-extrabold text-[#3d4592] transition hover:opacity-90"
+                      className="grid min-h-10 place-items-center rounded-xl bg-[#e8faf5] px-2 text-xs font-extrabold text-[#0a6c78] transition hover:opacity-90"
                     >
                       السجل والفواتير
                     </Link>
@@ -296,11 +296,11 @@ export default function DebtBookClient({
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/55 p-4">
           <div className="ck-card w-full max-w-md rounded-3xl p-5 shadow-xl">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-base font-extrabold text-[#1b1f3b]">إضافة زبون جديد</h2>
+              <h2 className="text-base font-extrabold text-[#0b2a2e]">إضافة زبون جديد</h2>
               <button
                 type="button"
                 onClick={() => setAddCustomerOpen(false)}
-                className="rounded-lg px-2 py-1 text-xs font-bold text-[#646b8c]"
+                className="rounded-lg px-2 py-1 text-xs font-bold text-[#547276]"
               >
                 إغلاق
               </button>
@@ -308,7 +308,7 @@ export default function DebtBookClient({
             <form action={createDebtor} onSubmit={handleAddCustomer} className="flex flex-col gap-3">
               <input type="hidden" name="redirectTo" value="/" />
               <label className="flex flex-col gap-1">
-                <span className="text-xs font-bold text-[#646b8c]">اسم الزبون</span>
+                <span className="text-xs font-bold text-[#547276]">اسم الزبون</span>
                 <input
                   name="name"
                   required
@@ -318,11 +318,11 @@ export default function DebtBookClient({
                   onChange={(e) => setNewName(e.target.value)}
                   autoFocus
                   placeholder="مثال: أحمد محمد"
-                  className="min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm text-[#1b1f3b]"
+                  className="min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm text-[#0b2a2e]"
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-xs font-bold text-[#646b8c]">رقم الجوال</span>
+                <span className="text-xs font-bold text-[#547276]">رقم الجوال</span>
                 <input
                   name="phone"
                   type="tel"
@@ -331,13 +331,13 @@ export default function DebtBookClient({
                   value={newPhone}
                   onChange={(e) => setNewPhone(e.target.value)}
                   placeholder="059xxxxxxx"
-                  className="min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-left text-sm text-[#1b1f3b]"
+                  className="min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-left text-sm text-[#0b2a2e]"
                 />
               </label>
               <button
                 type="submit"
                 disabled={pending}
-                className="min-h-11 rounded-xl bg-[#4d56a7] text-sm font-extrabold text-white disabled:opacity-50"
+                className="min-h-11 rounded-xl bg-[#0b888f] text-sm font-extrabold text-white disabled:opacity-50"
               >
                 {pending ? "جارٍ الحفظ..." : "حفظ الزبون"}
               </button>
@@ -352,17 +352,17 @@ export default function DebtBookClient({
           <div className="ck-card w-full max-w-md rounded-3xl p-5 shadow-xl">
             <div className="mb-3 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-extrabold text-[#1b1f3b]">
+                <h2 className="text-base font-extrabold text-[#0b2a2e]">
                   تسجيل دين — {debtTarget.name}
                 </h2>
-                <p className="text-[11px] text-[#646b8c]">
+                <p className="text-[11px] text-[#547276]">
                   سيتم رفع فاتورة رسمية باليوم والتاريخ تلقائياً
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setDebtTarget(null)}
-                className="rounded-lg px-2 py-1 text-xs font-bold text-[#646b8c]"
+                className="rounded-lg px-2 py-1 text-xs font-bold text-[#547276]"
               >
                 إغلاق
               </button>
@@ -371,7 +371,7 @@ export default function DebtBookClient({
               <input type="hidden" name="debtorId" value={debtTarget.id} />
               <input type="hidden" name="redirectTo" value="/" />
               <label className="flex flex-col gap-1">
-                <span className="text-xs font-bold text-[#646b8c]">قيمة الدين</span>
+                <span className="text-xs font-bold text-[#547276]">قيمة الدين</span>
                 <input
                   name="amount"
                   required
@@ -381,18 +381,18 @@ export default function DebtBookClient({
                   inputMode="decimal"
                   dir="ltr"
                   placeholder="0.00"
-                  className="min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-left text-base font-bold text-[#1b1f3b]"
+                  className="min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-left text-base font-bold text-[#0b2a2e]"
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-xs font-bold text-[#646b8c]">بيان / تفاصيل الدين (اختياري)</span>
+                <span className="text-xs font-bold text-[#547276]">بيان / تفاصيل الدين (اختياري)</span>
                 <input
                   name="note"
                   maxLength={120}
                   value={debtNote}
                   onChange={(e) => setDebtNote(e.target.value)}
                   placeholder="مثال: بضاعة / طلب بتاريخ اليوم"
-                  className="min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm text-[#1b1f3b]"
+                  className="min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm text-[#0b2a2e]"
                 />
               </label>
               <button
@@ -413,10 +413,10 @@ export default function DebtBookClient({
           <div className="ck-card w-full max-w-md rounded-3xl p-5 shadow-xl">
             <div className="mb-3 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-extrabold text-[#1b1f3b]">
+                <h2 className="text-base font-extrabold text-[#0b2a2e]">
                   سداد دين — {payTarget.name}
                 </h2>
-                <p className="text-xs text-[#646b8c]">
+                <p className="text-xs text-[#547276]">
                   الرصيد الحالي:{" "}
                   <b className="ck-num text-[#c95224]">
                     {formatMoney(payTarget.balanceCents, currency)}
@@ -426,7 +426,7 @@ export default function DebtBookClient({
               <button
                 type="button"
                 onClick={() => setPayTarget(null)}
-                className="rounded-lg px-2 py-1 text-xs font-bold text-[#646b8c]"
+                className="rounded-lg px-2 py-1 text-xs font-bold text-[#547276]"
               >
                 إغلاق
               </button>

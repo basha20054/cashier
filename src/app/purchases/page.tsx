@@ -37,8 +37,8 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
 
       <ExpenseForm today={today} />
 
-      <h2 className="font-extrabold text-[#1b1f3b]">المخزون</h2>
-      {tracked.length === 0 && <p className="ck-card text-sm text-[#646b8c]">لا توجد أصناف بتتبّع مخزون. فعّله من «الأصناف» عند الصنف، ثم اربط به المشتريات.</p>}
+      <h2 className="font-extrabold text-[#0b2a2e]">المخزون</h2>
+      {tracked.length === 0 && <p className="ck-card text-sm text-[#547276]">لا توجد أصناف بتتبّع مخزون. فعّله من «الأصناف» عند الصنف، ثم اربط به المشتريات.</p>}
       {tracked.map((p) => (
         <div key={p.id} className="ck-card flex items-center justify-between">
           <b className="text-sm">{p.name}</b>
@@ -46,19 +46,19 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
         </div>
       ))}
 
-      <h2 className="font-extrabold text-[#1b1f3b]">آخر المشتريات</h2>
-      {purchases.length === 0 && <p className="text-sm text-[#646b8c]">لا مشتريات بعد</p>}
+      <h2 className="font-extrabold text-[#0b2a2e]">آخر المشتريات</h2>
+      {purchases.length === 0 && <p className="text-sm text-[#547276]">لا مشتريات بعد</p>}
       {purchases.map((p) => {
         const remaining = Math.max(0, p.totalCents - p.paidCents);
         return (
           <div key={p.id} className="ck-card flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <b className="text-sm">{p.supplier?.name ?? "بدون مورد"}</b>
-              <b className="ck-num text-sm text-[#4d56a7]">{formatMoney(p.totalCents, user.currency)}</b>
+              <b className="ck-num text-sm text-[#0b888f]">{formatMoney(p.totalCents, user.currency)}</b>
             </div>
-            <div className="text-xs text-[#646b8c]"><span dir="ltr">{fmtDateTime(p.purchasedAt)}</span> · {METHOD[p.method]}</div>
+            <div className="text-xs text-[#547276]"><span dir="ltr">{fmtDateTime(p.purchasedAt)}</span> · {METHOD[p.method]}</div>
             <div className="text-xs">{p.items.map((i) => `${i.name} × ${Number(i.qty)}`).join("، ")}</div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e3e6f2] pt-1.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#d7ece7] pt-1.5 text-xs">
               <span>المدفوع: <b className="ck-num text-[#1c8a5f]">{formatMoney(p.paidCents, user.currency)}</b></span>
               <span className={`font-bold ${remaining > 0 ? "text-[#c95224]" : "text-[#1c8a5f]"}`}>
                 {remaining > 0 ? `المتبقي: ${formatMoney(remaining, user.currency)}` : "مدفوعة بالكامل ✓"}
@@ -73,9 +73,9 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
                   dir="ltr"
                   defaultValue={centsToInput(remaining)}
                   aria-label="مبلغ السداد"
-                  className="min-h-9 min-w-0 flex-1 rounded-xl border border-[#e3e6f2] bg-[#f5f6fb] px-2.5 text-left text-xs"
+                  className="min-h-9 min-w-0 flex-1 rounded-xl border border-[#d7ece7] bg-[#f2fbf8] px-2.5 text-left text-xs"
                 />
-                <button className="min-h-9 rounded-xl bg-[#4d56a7] px-3 text-xs font-bold text-white">
+                <button className="min-h-9 rounded-xl bg-[#0b888f] px-3 text-xs font-bold text-white">
                   سداد دفعة
                 </button>
               </form>
@@ -84,11 +84,11 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
         );
       })}
 
-      <h2 className="font-extrabold text-[#1b1f3b]">آخر المصروفات</h2>
-      {expenses.length === 0 && <p className="text-sm text-[#646b8c]">لا مصروفات بعد</p>}
+      <h2 className="font-extrabold text-[#0b2a2e]">آخر المصروفات</h2>
+      {expenses.length === 0 && <p className="text-sm text-[#547276]">لا مصروفات بعد</p>}
       {expenses.map((x) => (
         <div key={x.id} className="ck-card flex items-center justify-between gap-2">
-          <div><b className="text-sm">{x.title}</b><div className="text-xs text-[#646b8c]"><span dir="ltr">{fmtDateTime(x.spentAt)}</span></div></div>
+          <div><b className="text-sm">{x.title}</b><div className="text-xs text-[#547276]"><span dir="ltr">{fmtDateTime(x.spentAt)}</span></div></div>
           <div className="flex items-center gap-2">
             <b className="ck-num text-sm">{formatMoney(x.amountCents)}</b>
             <form action={deleteExpense}>

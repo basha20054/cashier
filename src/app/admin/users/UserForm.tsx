@@ -3,15 +3,15 @@ import { useActionState } from "react";
 import { BUSINESS_OPTIONS } from "@/lib/business";
 import { createUser, type UserFormState } from "./actions";
 
-const input = "min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm";
+const input = "min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm";
 
 export default function UserForm() {
   const [state, action, pending] = useActionState<UserFormState, FormData>(createUser, undefined);
   return (
-    <form action={action} className="ck-card ck-card--elevated flex flex-col gap-3 border-[#ccd1ef]">
+    <form action={action} className="ck-card ck-card--elevated flex flex-col gap-3 border-[#a9e5d7]">
       <div>
-        <h2 className="text-base font-extrabold text-[#1b1f3b]">إضافة مشترك جديد</h2>
-        <p className="text-xs text-[#646b8c]">يحصل كل مشترك على متجر وحسابات مستقلة بالخدمة التي تحددها له فقط.</p>
+        <h2 className="text-base font-extrabold text-[#0b2a2e]">إضافة مشترك جديد</h2>
+        <p className="text-xs text-[#547276]">يحصل كل مشترك على متجر وحسابات مستقلة بالخدمة التي تحددها له فقط.</p>
       </div>
 
       <input name="shopName" placeholder="اسم المحل أو المطعم (مثال: خضار أبو أحمد)" className={input} />
@@ -25,8 +25,8 @@ export default function UserForm() {
         </select>
       </div>
 
-      <label className="flex items-center justify-between gap-2 rounded-xl border border-[#e3e6f2] bg-[#f5f6fb]/60 px-3 py-2">
-        <span className="text-xs font-bold text-[#1b1f3b]">عدد الأجهزة المسموح بها لهذا الحساب</span>
+      <label className="flex items-center justify-between gap-2 rounded-xl border border-[#d7ece7] bg-[#f2fbf8]/60 px-3 py-2">
+        <span className="text-xs font-bold text-[#0b2a2e]">عدد الأجهزة المسموح بها لهذا الحساب</span>
         <input
           name="maxDevices"
           type="number"
@@ -34,28 +34,28 @@ export default function UserForm() {
           max={20}
           defaultValue={1}
           dir="ltr"
-          className="min-h-9 w-20 rounded-lg border border-[#e3e6f2] bg-white px-2 text-center text-sm font-bold text-[#1b1f3b]"
+          className="min-h-9 w-20 rounded-lg border border-[#d7ece7] bg-white px-2 text-center text-sm font-bold text-[#0b2a2e]"
         />
       </label>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-xs font-bold text-[#646b8c]">نوع الخدمة المطلوبة</span>
+        <span className="text-xs font-bold text-[#547276]">نوع الخدمة المطلوبة</span>
         <div className="grid gap-2 sm:grid-cols-2">
           {BUSINESS_OPTIONS.map((opt, idx) => (
             <label
               key={opt.value}
-              className="flex cursor-pointer items-start gap-2 rounded-xl border border-[#e3e6f2] bg-[#f5f6fb]/60 p-2.5 has-[:checked]:border-[#4d56a7] has-[:checked]:bg-[#eef0fa]"
+              className="flex cursor-pointer items-start gap-2 rounded-xl border border-[#d7ece7] bg-[#f2fbf8]/60 p-2.5 has-[:checked]:border-[#0b888f] has-[:checked]:bg-[#e8faf5]"
             >
               <input
                 type="radio"
                 name="businessType"
                 value={opt.value}
                 defaultChecked={idx === 2}
-                className="mt-1 size-4 accent-[#4d56a7]"
+                className="mt-1 size-4 accent-[#0b888f]"
               />
               <div className="min-w-0">
-                <div className="text-xs font-extrabold text-[#1b1f3b]">{opt.label}</div>
-                <div className="text-[11px] leading-snug text-[#646b8c]">{opt.description}</div>
+                <div className="text-xs font-extrabold text-[#0b2a2e]">{opt.label}</div>
+                <div className="text-[11px] leading-snug text-[#547276]">{opt.description}</div>
               </div>
             </label>
           ))}
@@ -63,9 +63,9 @@ export default function UserForm() {
       </div>
 
       {state?.error && <p role="alert" className="rounded-xl bg-[#fdeaea] p-2.5 text-xs font-bold text-[#d64545]">{state.error}</p>}
-      {state?.ok && <p role="status" className="rounded-xl bg-[#eef0fa] p-2.5 text-xs font-bold text-[#4d56a7]">تم إنشاء حساب المشترك وتفعيل خدمته بنجاح</p>}
+      {state?.ok && <p role="status" className="rounded-xl bg-[#e8faf5] p-2.5 text-xs font-bold text-[#0b888f]">تم إنشاء حساب المشترك وتفعيل خدمته بنجاح</p>}
 
-      <button disabled={pending} className="min-h-12 rounded-xl bg-gradient-to-l from-[#4d56a7] to-[#666dbf] text-sm font-bold text-white shadow-sm disabled:opacity-60">
+      <button disabled={pending} className="min-h-12 rounded-xl bg-gradient-to-l from-[#0b888f] to-[#04c297] text-sm font-bold text-white shadow-sm disabled:opacity-60">
         {pending ? "جارٍ الإنشاء..." : "إضافة المستخدم وتفعيل الخدمة"}
       </button>
     </form>

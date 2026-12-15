@@ -76,7 +76,7 @@ export default function StoreCostsCard({
 
   return (
     <section className="flex flex-col gap-3">
-      <div className="rounded-2xl bg-gradient-to-l from-[#4d56a7] to-[#666dbf] p-4 text-white shadow-sm">
+      <div className="rounded-2xl bg-gradient-to-l from-[#0b888f] to-[#04c297] p-4 text-white shadow-sm">
         <div className="text-xs opacity-90">تكلفة المحل (الإيجارات، الكهرباء، العمال)</div>
         <b className="ck-num text-3xl">{formatMoney(totalCents, currency)}</b>
       </div>
@@ -88,7 +88,7 @@ export default function StoreCostsCard({
       )}
 
       <form action={addStoreCostAction} onSubmit={handleSubmit} className="ck-card flex flex-col gap-2.5">
-        <b className="text-sm text-[#1b1f3b]">إضافة تكلفة محل</b>
+        <b className="text-sm text-[#0b2a2e]">إضافة تكلفة محل</b>
         <div className="flex flex-wrap gap-1.5">
           {PRESETS.map((p) => (
             <button
@@ -97,8 +97,8 @@ export default function StoreCostsCard({
               onClick={() => setTitle(p)}
               className={`min-h-9 rounded-full border px-3.5 text-xs font-bold transition ${
                 title === p
-                  ? "border-[#4d56a7] bg-[#4d56a7] text-white"
-                  : "border-[#e3e6f2] bg-white text-[#1b1f3b]"
+                  ? "border-[#0b888f] bg-[#0b888f] text-white"
+                  : "border-[#d7ece7] bg-white text-[#0b2a2e]"
               }`}
             >
               {p}
@@ -114,7 +114,7 @@ export default function StoreCostsCard({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="البند (إيجار / كهرباء / عمال)"
-            className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm"
+            className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm"
           />
           <input
             name="amount"
@@ -124,13 +124,13 @@ export default function StoreCostsCard({
             inputMode="decimal"
             dir="ltr"
             placeholder="المبلغ"
-            className="min-h-11 w-28 rounded-xl border border-[#e3e6f2] bg-white px-3 text-left text-sm"
+            className="min-h-11 w-28 rounded-xl border border-[#d7ece7] bg-white px-3 text-left text-sm"
           />
         </div>
         <button
           type="submit"
           disabled={pending}
-          className="min-h-11 rounded-xl bg-[#4d56a7] text-sm font-bold text-white disabled:opacity-50"
+          className="min-h-11 rounded-xl bg-[#0b888f] text-sm font-bold text-white disabled:opacity-50"
         >
           {pending ? "جارٍ الحفظ..." : "حفظ التكلفة"}
         </button>
@@ -138,15 +138,15 @@ export default function StoreCostsCard({
 
       {items.length > 0 && (
         <div className="ck-card flex flex-col gap-2">
-          <b className="text-xs text-[#646b8c]">تفاصيل تكاليف المحل ({items.length})</b>
+          <b className="text-xs text-[#547276]">تفاصيل تكاليف المحل ({items.length})</b>
           {items.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between border-b border-[#f5f6fb] pb-1.5 last:border-0 last:pb-0"
+              className="flex items-center justify-between border-b border-[#f2fbf8] pb-1.5 last:border-0 last:pb-0"
             >
               <div>
-                <b className="text-sm text-[#1b1f3b]">{item.title}</b>
-                <span className="mr-2 text-xs text-[#646b8c]">{item.timeLabel}</span>
+                <b className="text-sm text-[#0b2a2e]">{item.title}</b>
+                <span className="mr-2 text-xs text-[#547276]">{item.timeLabel}</span>
               </div>
               <b className="ck-num text-sm text-[#c95224]">{formatMoney(item.amountCents, currency)}</b>
             </div>

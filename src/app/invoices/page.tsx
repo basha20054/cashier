@@ -9,7 +9,7 @@ import AppShell from "@/components/AppShell";
 import StoreCostsCard from "@/components/StoreCostsCard";
 
 const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني", DEBT: "دين" } as const;
-const field = "min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm";
+const field = "min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm";
 const ymd = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
 const dayKey = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d);
 const monthKey = (d: Date) => dayKey(d).slice(0, 7);
@@ -166,7 +166,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
       )}
       <div className="flex gap-2 overflow-x-auto">
         {presets.map((p) => (
-          <Link key={p.label} href={`/invoices?from=${p.from}&to=${p.to}`} className={`min-h-10 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-bold ${p.from === from && p.to === to ? "border-[#4d56a7] bg-[#4d56a7] text-white" : "border-[#e3e6f2] bg-white"}`}>{p.label}</Link>
+          <Link key={p.label} href={`/invoices?from=${p.from}&to=${p.to}`} className={`min-h-10 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-bold ${p.from === from && p.to === to ? "border-[#0b888f] bg-[#0b888f] text-white" : "border-[#d7ece7] bg-white"}`}>{p.label}</Link>
         ))}
       </div>
 
@@ -186,11 +186,11 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
           />
           {showMonthly && monthList.length > 0 && (
             <div className="ck-card flex flex-col gap-2">
-              <div className="text-sm font-bold text-[#1b1f3b]">جدول الإحصائيات الشهرية ({monthList.length} شهر)</div>
+              <div className="text-sm font-bold text-[#0b2a2e]">جدول الإحصائيات الشهرية ({monthList.length} شهر)</div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-[#e3e6f2] text-right text-[#646b8c]">
+                    <tr className="border-b border-[#d7ece7] text-right text-[#547276]">
                       <th className="py-1.5">الشهر</th>
                       <th className="py-1.5">عدد الحركات</th>
                       <th className="py-1.5">السداد المحصّل</th>
@@ -201,8 +201,8 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                     {monthList.map((ym) => {
                       const s = monthStats.get(ym)!;
                       return (
-                        <tr key={ym} className="border-b border-[#f5f6fb] last:border-0">
-                          <td className="py-1.5 font-bold text-[#1b1f3b]">{formatMonthAr(ym)}</td>
+                        <tr key={ym} className="border-b border-[#f2fbf8] last:border-0">
+                          <td className="py-1.5 font-bold text-[#0b2a2e]">{formatMonthAr(ym)}</td>
                           <td className="ck-num py-1.5">{s.count}</td>
                           <td className="ck-num py-1.5 font-bold text-[#1c8a5f]">{formatMoney(s.totalCents, cur)}</td>
                           <td className="ck-num py-1.5 font-bold text-[#c95224]">{formatMoney(s.expCents, cur)}</td>
@@ -217,7 +217,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
         </>
       ) : (
         <>
-          <div className={`rounded-2xl p-4 text-white ${profit >= 0 ? "bg-gradient-to-l from-[#4d56a7] to-[#666dbf]" : "bg-[#d64545]"}`}>
+          <div className={`rounded-2xl p-4 text-white ${profit >= 0 ? "bg-gradient-to-l from-[#0b888f] to-[#04c297]" : "bg-[#d64545]"}`}>
             <div className="text-sm opacity-90">صافي الربح التقديري ({from === to ? from : `${from} → ${to}`})</div>
             <b className="ck-num text-3xl">{formatMoney(profit, cur)}</b>
             <div className="mt-1 text-xs opacity-90">= المبيعات − تكلفة البضاعة المباعة − المصروفات التشغيلية</div>
@@ -230,11 +230,11 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
               </div>
             ))}
           </div>
-          <p className="text-xs text-[#646b8c]">المشتريات لا تُخصم من الربح مباشرة لأنها تذهب إلى المخزون؛ تُحتسب تكلفتها عند البيع. وتظهر في «صافي الدفق النقدي».</p>
+          <p className="text-xs text-[#547276]">المشتريات لا تُخصم من الربح مباشرة لأنها تذهب إلى المخزون؛ تُحتسب تكلفتها عند البيع. وتظهر في «صافي الدفق النقدي».</p>
 
           {showChart && (
             <div className="ck-card">
-              <div className="mb-1 text-sm font-bold text-[#646b8c]">المبيعات اليومية</div>
+              <div className="mb-1 text-sm font-bold text-[#547276]">المبيعات اليومية</div>
               <div className="overflow-x-auto">
                 <svg viewBox={`0 0 ${dayList.length * 26} 100`} style={{ minWidth: dayList.length * 22 }} className="h-28 w-full" role="img" aria-label="رسم بياني للمبيعات اليومية">
                   {dayList.map((d, i) => {
@@ -243,8 +243,8 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                     return (
                       <g key={d}>
                         <title>{`${d}: ${formatMoney(v)}`}</title>
-                        <rect x={i * 26 + 3} y={80 - h} width="20" height={h} rx="3" fill="#4d56a7" />
-                        <text x={i * 26 + 13} y="95" fontSize="9" textAnchor="middle" fill="#646b8c">{Number(d.slice(8))}</text>
+                        <rect x={i * 26 + 3} y={80 - h} width="20" height={h} rx="3" fill="#0b888f" />
+                        <text x={i * 26 + 13} y="95" fontSize="9" textAnchor="middle" fill="#547276">{Number(d.slice(8))}</text>
                       </g>
                     );
                   })}
@@ -254,7 +254,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
           )}
           {showMonthly && monthList.length > 0 && (
             <div className="ck-card flex flex-col gap-3">
-              <div className="text-sm font-bold text-[#1b1f3b]">إحصائية الجداول السنوية ({monthList.length} شهر)</div>
+              <div className="text-sm font-bold text-[#0b2a2e]">إحصائية الجداول السنوية ({monthList.length} شهر)</div>
               <div className="overflow-x-auto">
                 <svg viewBox={`0 0 ${monthList.length * 36} 105`} style={{ minWidth: monthList.length * 32 }} className="h-32 w-full" role="img" aria-label="رسم بياني للمبيعات الشهرية لمدة سنة">
                   {monthList.map((ym, i) => {
@@ -263,8 +263,8 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                     return (
                       <g key={ym}>
                         <title>{`${formatMonthAr(ym)}: ${formatMoney(v, cur)}`}</title>
-                        <rect x={i * 36 + 5} y={82 - h} width="26" height={h} rx="4" fill="#4d56a7" />
-                        <text x={i * 36 + 18} y="97" fontSize="9" textAnchor="middle" fill="#646b8c">{ym.slice(5)}/{ym.slice(2, 4)}</text>
+                        <rect x={i * 36 + 5} y={82 - h} width="26" height={h} rx="4" fill="#0b888f" />
+                        <text x={i * 36 + 18} y="97" fontSize="9" textAnchor="middle" fill="#547276">{ym.slice(5)}/{ym.slice(2, 4)}</text>
                       </g>
                     );
                   })}
@@ -273,7 +273,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-[#e3e6f2] text-right text-[#646b8c]">
+                    <tr className="border-b border-[#d7ece7] text-right text-[#547276]">
                       <th className="py-1.5">الشهر</th>
                       <th className="py-1.5">الفواتير</th>
                       <th className="py-1.5">المبيعات</th>
@@ -284,11 +284,11 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                     {monthList.map((ym) => {
                       const s = monthStats.get(ym)!;
                       return (
-                        <tr key={ym} className="border-b border-[#f5f6fb] last:border-0">
-                          <td className="py-1.5 font-bold text-[#1b1f3b]">{formatMonthAr(ym)}</td>
+                        <tr key={ym} className="border-b border-[#f2fbf8] last:border-0">
+                          <td className="py-1.5 font-bold text-[#0b2a2e]">{formatMonthAr(ym)}</td>
                           <td className="ck-num py-1.5">{s.count}</td>
-                          <td className="ck-num py-1.5 font-bold text-[#4d56a7]">{formatMoney(s.totalCents, cur)}</td>
-                          <td className="ck-num py-1.5 text-[#646b8c]">{formatMoney(s.cogsCents, cur)}</td>
+                          <td className="ck-num py-1.5 font-bold text-[#0b888f]">{formatMoney(s.totalCents, cur)}</td>
+                          <td className="ck-num py-1.5 text-[#547276]">{formatMoney(s.cogsCents, cur)}</td>
                         </tr>
                       );
                     })}
@@ -302,8 +302,8 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
 
       <form className="ck-card flex flex-col gap-2">
         <div className="flex gap-2">
-          <label className="flex min-w-0 flex-1 flex-col text-xs text-[#646b8c]">من<input type="date" name="from" defaultValue={from} dir="ltr" className={field} /></label>
-          <label className="flex min-w-0 flex-1 flex-col text-xs text-[#646b8c]">إلى<input type="date" name="to" defaultValue={to} dir="ltr" className={field} /></label>
+          <label className="flex min-w-0 flex-1 flex-col text-xs text-[#547276]">من<input type="date" name="from" defaultValue={from} dir="ltr" className={field} /></label>
+          <label className="flex min-w-0 flex-1 flex-col text-xs text-[#547276]">إلى<input type="date" name="to" defaultValue={to} dir="ltr" className={field} /></label>
         </div>
         <div className="flex gap-2">
           <input name="q" defaultValue={q} placeholder="رقم الفاتورة أو الصنف أو البيان" className={`${field} min-w-0 flex-1`} />
@@ -314,24 +314,24 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
             {isDebtBook && <option value="DEBT">دين</option>}
           </select>
         </div>
-        <button className="min-h-11 rounded-xl bg-[#4d56a7] text-sm font-bold text-white">بحث</button>
-        <Link href={`/api/export?type=full&from=${from}&to=${to}`} className="flex min-h-11 items-center justify-center rounded-xl border border-[#e3e6f2] text-sm font-bold">تصدير هذه الفترة إلى Excel</Link>
+        <button className="min-h-11 rounded-xl bg-[#0b888f] text-sm font-bold text-white">بحث</button>
+        <Link href={`/api/export?type=full&from=${from}&to=${to}`} className="flex min-h-11 items-center justify-center rounded-xl border border-[#d7ece7] text-sm font-bold">تصدير هذه الفترة إلى Excel</Link>
       </form>
 
-      {invoices.length === 0 && <p className="ck-card text-sm text-[#646b8c]">لا توجد فواتير في هذه الفترة</p>}
+      {invoices.length === 0 && <p className="ck-card text-sm text-[#547276]">لا توجد فواتير في هذه الفترة</p>}
       {invoices.map((inv) => {
         const debtorInfo = debtorByInvoice.get(inv.id);
         return (
           <Link key={inv.id} href={`/invoices/${inv.id}`} className="ck-card ck-card--interactive flex items-center justify-between gap-2">
             <div className="min-w-0">
               <b className="ck-num">#{String(inv.number).padStart(4, "0")}</b>
-              <span className="text-sm text-[#646b8c]"> · {inv.tableName} · <span dir="ltr">{fmtTime(inv.createdAt)}</span></span>
+              <span className="text-sm text-[#547276]"> · {inv.tableName} · <span dir="ltr">{fmtTime(inv.createdAt)}</span></span>
               {debtorInfo?.phone && (
-                <div className="text-xs font-semibold text-[#1b1f3b]">
+                <div className="text-xs font-semibold text-[#0b2a2e]">
                   رقم الزبون: <span dir="ltr">{debtorInfo.phone}</span>
                 </div>
               )}
-              <div className="text-xs text-[#646b8c]">
+              <div className="text-xs text-[#547276]">
                 {inv.payments
                   .map((p) => {
                     const prov = getPaymentProvider(p.provider);
@@ -341,11 +341,11 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                 {inv.status === "VOID" && <b className="text-[#d64545]"> · ملغاة</b>}
               </div>
             </div>
-            <b className={`ck-num shrink-0 ${inv.status === "VOID" ? "text-[#646b8c] line-through" : "text-[#4d56a7]"}`}>{formatMoney(inv.totalCents, cur)}</b>
+            <b className={`ck-num shrink-0 ${inv.status === "VOID" ? "text-[#547276] line-through" : "text-[#0b888f]"}`}>{formatMoney(inv.totalCents, cur)}</b>
           </Link>
         );
       })}
-      {invoices.length === 200 && <p className="text-center text-xs text-[#646b8c]">يُعرض آخر 200 فاتورة. ضيّق الفترة لعرض الباقي.</p>}
+      {invoices.length === 200 && <p className="text-center text-xs text-[#547276]">يُعرض آخر 200 فاتورة. ضيّق الفترة لعرض الباقي.</p>}
     </AppShell>
   );
 }

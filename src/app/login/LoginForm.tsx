@@ -11,44 +11,57 @@ export default function LoginForm({ lang }: { lang: Lang }) {
   return (
     <>
       <div className="text-center">
-        {/* Adaptive Logo Square: Light mode = Indigo square + white wordmark | Dark mode = White square + black wordmark */}
-        <div className="mx-auto mb-3 grid size-24 place-items-center rounded-3xl border border-[#3d4592]/20 bg-gradient-to-br from-[#4d56a7] to-[#38408b] p-3 shadow-[0_12px_30px_rgba(77,86,167,0.28)] dark:border-white/20 dark:bg-white dark:bg-none dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
+        {/* New App Icon (adapts to Light & Dark mode) */}
+        <div className="mx-auto mb-2 size-24 overflow-hidden rounded-3xl shadow-[0_12px_28px_rgba(4,194,151,0.28)] dark:shadow-[0_12px_28px_rgba(0,0,0,0.5)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/brand-wordmark.png"
+            src="/logo.png"
             alt="كاشير"
-            className="h-auto w-full object-contain brightness-0 invert dark:invert-0"
+            className="size-full object-cover dark:hidden"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo-dark.png"
+            alt="كاشير"
+            className="hidden size-full object-cover dark:block"
           />
         </div>
-        <p className="mt-1 text-sm font-medium text-[#646b8c] dark:text-[#a6aed0]">{t.loginSubtitle}</p>
+        {/* Old wordmark logo rendered as text underneath the new icon */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand-wordmark.png"
+          alt="كاشير"
+          className="mx-auto mb-1 h-9 w-auto object-contain dark:brightness-0 dark:invert"
+        />
+        <p className="mt-1 text-sm font-medium text-[#547276] dark:text-[#96b8bc]">{t.loginSubtitle}</p>
       </div>
 
       <form action={action} className="ck-card ck-card--elevated flex flex-col gap-4 rounded-3xl p-5">
         <label className="flex flex-col gap-1.5">
-          <span className="text-xs font-bold text-[#646b8c] dark:text-[#a6aed0]">{t.username}</span>
+          <span className="text-xs font-bold text-[#547276] dark:text-[#96b8bc]">{t.username}</span>
           <input
             name="username"
             autoComplete="username"
             required
             dir="ltr"
-            className="min-h-12 rounded-xl border border-[#e3e6f2] bg-white px-3 text-left text-[#1b1f3b] focus:border-[#4d56a7] focus:outline-none"
+            className="min-h-12 rounded-xl border border-[#d5ece7] bg-white px-3 text-left text-[#0b2a2e] focus:border-[#04c297] focus:outline-none"
           />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="text-xs font-bold text-[#646b8c] dark:text-[#a6aed0]">{t.password}</span>
+          <span className="text-xs font-bold text-[#547276] dark:text-[#96b8bc]">{t.password}</span>
           <input
             name="password"
             type="password"
             autoComplete="current-password"
             required
             dir="ltr"
-            className="min-h-12 rounded-xl border border-[#e3e6f2] bg-white px-3 text-left text-[#1b1f3b] focus:border-[#4d56a7] focus:outline-none"
+            className="min-h-12 rounded-xl border border-[#d5ece7] bg-white px-3 text-left text-[#0b2a2e] focus:border-[#04c297] focus:outline-none"
           />
         </label>
         {state?.error && <p role="alert" className="text-sm font-bold text-[#d64545]">{state.error}</p>}
         <button
           disabled={pending}
-          className="min-h-12 rounded-xl bg-gradient-to-l from-[#4d56a7] to-[#666dbf] font-bold text-white shadow-[0_6px_16px_rgba(77,86,167,0.32)] transition active:scale-[0.99] disabled:opacity-60"
+          className="min-h-12 rounded-xl bg-gradient-to-l from-[#04c297] to-[#0d8190] font-bold text-white shadow-[0_6px_16px_rgba(4,194,151,0.32)] transition active:scale-[0.99] disabled:opacity-60"
         >
           {pending ? t.signingIn : t.signIn}
         </button>

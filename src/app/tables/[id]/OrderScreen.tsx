@@ -219,14 +219,14 @@ export default function OrderScreen(props: {
     <div className="ck-stack">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <h2 className="text-lg font-extrabold text-[#1b1f3b]">{table.name}</h2>
+          <h2 className="text-lg font-extrabold text-[#0b2a2e]">{table.name}</h2>
           {offlineMode && <span className="ck-badge ck-badge--awaiting">محفوظ محلياً</span>}
         </div>
-        <Link href="/" className="text-sm font-bold text-[#4d56a7] underline">كل الطاولات</Link>
+        <Link href="/" className="text-sm font-bold text-[#0b888f] underline">كل الطاولات</Link>
       </div>
 
       {categories.length === 0 ? (
-        <p className="ck-card text-sm text-[#646b8c]">لا توجد أصناف في المنيو بعد. يضيفها المدير من صفحة «المنيو».</p>
+        <p className="ck-card text-sm text-[#547276]">لا توجد أصناف في المنيو بعد. يضيفها المدير من صفحة «المنيو».</p>
       ) : (
         <>
           <div className="flex gap-2 overflow-x-auto pb-1">
@@ -235,7 +235,7 @@ export default function OrderScreen(props: {
                 key={c.id}
                 onClick={() => setActiveCat(c.id)}
                 className={`min-h-10 whitespace-nowrap rounded-full border px-4 text-sm font-bold ${
-                  c.id === cat?.id ? "border-[#4d56a7] bg-[#4d56a7] text-white" : "border-[#e3e6f2] bg-white"
+                  c.id === cat?.id ? "border-[#0b888f] bg-[#0b888f] text-white" : "border-[#d7ece7] bg-white"
                 }`}
               >
                 {c.name}
@@ -248,15 +248,15 @@ export default function OrderScreen(props: {
                 key={p.id}
                 disabled={pending}
                 onClick={() => handleAddProduct(p)}
-                className="ck-card ck-card--interactive flex min-h-20 items-center gap-2.5 text-right active:bg-[#eef0fa] disabled:opacity-60"
+                className="ck-card ck-card--interactive flex min-h-20 items-center gap-2.5 text-right active:bg-[#e8faf5] disabled:opacity-60"
               >
                 {p.imageUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.imageUrl} alt="" className="size-12 shrink-0 rounded-xl border border-[#e3e6f2] object-cover" />
+                  <img src={p.imageUrl} alt="" className="size-12 shrink-0 rounded-xl border border-[#d7ece7] object-cover" />
                 )}
                 <div className="flex min-w-0 flex-1 flex-col items-start justify-between gap-1">
                   <b className="line-clamp-2 text-sm leading-snug">{p.name}</b>
-                  <span className="ck-num text-xs font-bold text-[#4d56a7]">{formatMoney(p.priceCents)}</span>
+                  <span className="ck-num text-xs font-bold text-[#0b888f]">{formatMoney(p.priceCents)}</span>
                 </div>
               </button>
             ))}
@@ -266,24 +266,24 @@ export default function OrderScreen(props: {
 
       <section className="ck-card flex flex-col gap-2.5">
         <h3 className="font-extrabold">الطلب</h3>
-        {items.length === 0 && <p className="text-sm text-[#646b8c]">لم تتم إضافة أصناف بعد</p>}
+        {items.length === 0 && <p className="text-sm text-[#547276]">لم تتم إضافة أصناف بعد</p>}
         {items.map((i) => (
-          <div key={i.id} className="flex items-center justify-between gap-2 border-b border-[#e3e6f2] pb-2 last:border-b-0 last:pb-0">
+          <div key={i.id} className="flex items-center justify-between gap-2 border-b border-[#d7ece7] pb-2 last:border-b-0 last:pb-0">
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-bold">{i.name}</div>
-              <div className="ck-num text-xs text-[#646b8c]">{formatMoney(Math.round(i.qty * i.unitPriceCents))}</div>
+              <div className="ck-num text-xs text-[#547276]">{formatMoney(Math.round(i.qty * i.unitPriceCents))}</div>
             </div>
             <div className="flex items-center gap-1">
-              <button disabled={pending} aria-label="إنقاص" onClick={() => handleSetQty(i, i.qty - 1)} className="size-10 rounded-xl border border-[#e3e6f2] bg-[#f5f6fb] text-lg font-bold">−</button>
+              <button disabled={pending} aria-label="إنقاص" onClick={() => handleSetQty(i, i.qty - 1)} className="size-10 rounded-xl border border-[#d7ece7] bg-[#f2fbf8] text-lg font-bold">−</button>
               <b className="ck-num w-9 text-center text-sm">{formatQty(i.qty)}</b>
-              <button disabled={pending} aria-label="زيادة" onClick={() => handleSetQty(i, i.qty + 1)} className="size-10 rounded-xl bg-[#4d56a7] text-lg font-bold text-white">+</button>
-              <button disabled={pending} aria-label="حذف" onClick={() => handleSetQty(i, 0)} className="size-10 rounded-xl border border-[#e3e6f2] text-[#d64545]">✕</button>
+              <button disabled={pending} aria-label="زيادة" onClick={() => handleSetQty(i, i.qty + 1)} className="size-10 rounded-xl bg-[#0b888f] text-lg font-bold text-white">+</button>
+              <button disabled={pending} aria-label="حذف" onClick={() => handleSetQty(i, 0)} className="size-10 rounded-xl border border-[#d7ece7] text-[#d64545]">✕</button>
             </div>
           </div>
         ))}
-        <div className="mt-1 flex items-center justify-between border-t border-[#e3e6f2] pt-3 text-xl font-extrabold">
+        <div className="mt-1 flex items-center justify-between border-t border-[#d7ece7] pt-3 text-xl font-extrabold">
           <span>الإجمالي</span>
-          <span className="ck-num text-[#4d56a7]">{formatMoney(total)}</span>
+          <span className="ck-num text-[#0b888f]">{formatMoney(total)}</span>
         </div>
       </section>
 
@@ -292,11 +292,11 @@ export default function OrderScreen(props: {
       {items.length > 0 && (orderId || offlineMode) && (
         <section className="flex flex-col gap-2.5">
           {tableStatus !== "AWAITING_PAYMENT" && (
-            <button disabled={pending} onClick={handleRequestBill} className={`${btn} border border-[#e3e6f2] bg-white`}>طلب الحساب</button>
+            <button disabled={pending} onClick={handleRequestBill} className={`${btn} border border-[#d7ece7] bg-white`}>طلب الحساب</button>
           )}
           {confirm ? (
-            <div className="flex flex-col gap-2 rounded-2xl border-2 border-[#4d56a7] bg-[#eef0fa] p-3">
-              <p className="text-center text-base font-extrabold text-[#2e3575]">
+            <div className="flex flex-col gap-2 rounded-2xl border-2 border-[#0b888f] bg-[#e8faf5] p-3">
+              <p className="text-center text-base font-extrabold text-[#074f59]">
                 تأكيد {confirm === "DEBT" ? "تسجيل دين" : "دفع"} {formatMoney(total)}{" "}
                 {confirm === "CASH" ? "نقداً" : confirm === "DIGITAL" ? "إلكترونياً" : ""}؟
               </p>
@@ -314,7 +314,7 @@ export default function OrderScreen(props: {
                     value={debtorId}
                     onChange={(e) => setDebtorId(e.target.value)}
                     aria-label="اسم الزبون"
-                    className="min-h-11 rounded-xl border border-[#ccd1ef] bg-white px-3 text-sm font-bold"
+                    className="min-h-11 rounded-xl border border-[#a9e5d7] bg-white px-3 text-sm font-bold"
                   >
                     {debtors.map((d) => (
                       <option key={d.id} value={d.id}>{d.name}</option>
@@ -323,13 +323,13 @@ export default function OrderScreen(props: {
                 )
               )}
               <div className="flex gap-2">
-                <button disabled={pending} onClick={() => pay(confirm)} className={`${btn} flex-1 bg-[#4d56a7] text-white`}>{pending ? "جارٍ الحفظ..." : "تأكيد"}</button>
-                <button disabled={pending} onClick={() => setConfirm(null)} className={`${btn} flex-1 border border-[#e3e6f2] bg-white`}>إلغاء</button>
+                <button disabled={pending} onClick={() => pay(confirm)} className={`${btn} flex-1 bg-[#0b888f] text-white`}>{pending ? "جارٍ الحفظ..." : "تأكيد"}</button>
+                <button disabled={pending} onClick={() => setConfirm(null)} className={`${btn} flex-1 border border-[#d7ece7] bg-white`}>إلغاء</button>
               </div>
             </div>
           ) : (
             <div className="flex gap-2">
-              <button disabled={pending} onClick={() => setConfirm("CASH")} className={`${btn} flex-1 bg-[#4d56a7] text-white`}>دفع نقدي</button>
+              <button disabled={pending} onClick={() => setConfirm("CASH")} className={`${btn} flex-1 bg-[#0b888f] text-white`}>دفع نقدي</button>
               <button disabled={pending} onClick={() => setConfirm("DIGITAL")} className={`${btn} flex-1 bg-[#e87744] text-white`}>دفع إلكتروني</button>
               <button disabled={pending} onClick={() => setConfirm("DEBT")} className={`${btn} flex-1 bg-[#d98236] text-white`}>دين</button>
             </div>

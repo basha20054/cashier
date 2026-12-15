@@ -33,9 +33,11 @@ export default async function AppShell({
           <div className="ck-container">
             <div className="ck-header__top">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#38408b] p-1.5 shadow-sm dark:bg-white">
+                <div className="size-10 shrink-0 overflow-hidden rounded-xl shadow-sm">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/brand-wordmark.png" alt="كاشير" className="h-auto w-full object-contain brightness-0 invert dark:invert-0" />
+                  <img src="/logo.png" alt="كاشير" className="size-full object-cover dark:hidden" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/logo-dark.png" alt="كاشير" className="hidden size-full object-cover dark:block" />
                 </div>
                 <div className="ck-header__shop">
                   <h1 className="ck-header__title truncate" style={{ fontSize: "1.2rem" }}>
@@ -111,9 +113,11 @@ export default async function AppShell({
                   <path d="M4 7h16M4 12h16M4 17h16" />
                 </svg>
               </Link>
-              <Link href="/" className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#38408b] p-1.5 shadow-sm dark:bg-white">
+              <Link href="/" className="size-10 shrink-0 overflow-hidden rounded-xl shadow-sm">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/brand-wordmark.png" alt="كاشير" className="h-auto w-full object-contain brightness-0 invert dark:invert-0" />
+                <img src="/logo.png" alt="كاشير" className="size-full object-cover dark:hidden" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logo-dark.png" alt="كاشير" className="hidden size-full object-cover dark:block" />
               </Link>
               <div className="ck-header__shop">
                 <h1 className="ck-header__title truncate" style={hero ? undefined : { fontSize: "1.2rem" }}>

@@ -19,7 +19,7 @@ export default function BarcodeInput({
         dir="ltr"
         maxLength={40}
         placeholder={placeholder}
-        className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#e3e6f2] bg-white px-3 text-left text-sm"
+        className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#d7ece7] bg-white px-3 text-left text-sm"
       />
       <BarcodeScanButton label="مسح" onDetected={(code) => setValue(code)} />
     </div>

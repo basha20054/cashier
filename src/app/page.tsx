@@ -77,7 +77,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             <span className="ck-legend__item"><span className="ck-dot ck-dot--awaiting" /> بانتظار الدفع</span>
           </div>
           {userCan(user, "tables:manage") && (
-            <Link href="/tables/manage" className="text-xs font-bold text-[#4d56a7] underline">
+            <Link href="/tables/manage" className="text-xs font-bold text-[#0b888f] underline">
               إدارة الطاولات
             </Link>
           )}
@@ -86,10 +86,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         {user.role === "WAITER" && userCan(user, "tables:add") && <AddTableFab />}
 
         {tables.length === 0 ? (
-          <p className="ck-card text-sm text-[#646b8c]">
+          <p className="ck-card text-sm text-[#547276]">
             لا توجد طاولات بعد.{" "}
             {userCan(user, "tables:manage") ? (
-              <Link href="/tables/manage" className="font-bold text-[#4d56a7] underline">
+              <Link href="/tables/manage" className="font-bold text-[#0b888f] underline">
                 أضف طاولة من إدارة الطاولات
               </Link>
             ) : (
@@ -351,9 +351,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             <Link href="/tables" className="ck-section-link">عرض كل الطاولات ‹</Link>
           </div>
           {openTables.length === 0 ? (
-            <Link href="/tables" className="ck-card ck-card--interactive flex items-center justify-between text-sm text-[#646b8c]">
+            <Link href="/tables" className="ck-card ck-card--interactive flex items-center justify-between text-sm text-[#547276]">
               <span>كل الطاولات متاحة حالياً</span>
-              <span className="font-bold text-[#4d56a7]">فتح واجهة الطاولات ‹</span>
+              <span className="font-bold text-[#0b888f]">فتح واجهة الطاولات ‹</span>
             </Link>
           ) : (
             <div className="ck-tables">
@@ -384,7 +384,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         <section className="ck-card ck-alerts">
           <div className="ck-alerts__head">
             <span>{t.expiryAlerts}</span>
-            <Link href="/menu" className="text-xs font-bold text-[#4d56a7]">{t.navDrugs}</Link>
+            <Link href="/menu" className="text-xs font-bold text-[#0b888f]">{t.navDrugs}</Link>
           </div>
           <ul className="ck-alerts__list">
             {expiringDrugs.map((p) => {
@@ -411,7 +411,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         <section className="ck-card ck-alerts">
           <div className="ck-alerts__head">
             <span>{t.stockAlerts}</span>
-            <Link href="/purchases" className="text-xs font-bold text-[#4d56a7]">{t.restock}</Link>
+            <Link href="/purchases" className="text-xs font-bold text-[#0b888f]">{t.restock}</Link>
           </div>
           <ul className="ck-alerts__list">
             {lowStock.map((p) => {
@@ -442,7 +442,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           {canReadAll && <Link href="/invoices" className="ck-section-link">{t.allInvoices} ‹</Link>}
         </div>
         {latestInvoices.length === 0 ? (
-          <div className="ck-card text-sm text-[#646b8c]">
+          <div className="ck-card text-sm text-[#547276]">
             {t.noInvoicesToday}
           </div>
         ) : (
@@ -458,12 +458,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                     <b className="ck-num text-sm">#{String(inv.number).padStart(4, "0")}</b>
                     <span className="truncate text-sm font-semibold">{inv.tableName}</span>
                   </div>
-                  <div className="text-xs text-[#646b8c]">
+                  <div className="text-xs text-[#547276]">
                     {inv.payments.map((p) => METHOD[p.method]).join("، ")} ·{" "}
                     <span dir="ltr">{fmtTime(inv.createdAt)}</span>
                   </div>
                 </div>
-                <b className="ck-num text-base text-[#4d56a7]">{formatMoney(inv.totalCents, cur)}</b>
+                <b className="ck-num text-base text-[#0b888f]">{formatMoney(inv.totalCents, cur)}</b>
               </Link>
             ))}
           </div>

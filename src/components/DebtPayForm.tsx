@@ -98,7 +98,7 @@ export default function DebtPayForm({
           inputMode="decimal"
           dir="ltr"
           placeholder="المبلغ المدفوع"
-          className="min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-left text-sm text-[#1b1f3b]"
+          className="min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-left text-sm text-[#0b2a2e]"
         />
         <input
           name="note"
@@ -106,7 +106,7 @@ export default function DebtPayForm({
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="ملاحظة (اختياري)"
-          className="min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm text-[#1b1f3b]"
+          className="min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm text-[#0b2a2e]"
         />
       </div>
 
@@ -117,8 +117,8 @@ export default function DebtPayForm({
           onClick={() => setMethod("CASH")}
           className={`min-h-11 rounded-xl border text-sm font-extrabold transition ${
             method === "CASH"
-              ? "border-[#4d56a7] bg-[#4d56a7] text-white shadow-sm"
-              : "border-[#e3e6f2] bg-white text-[#1b1f3b]"
+              ? "border-[#0b888f] bg-[#0b888f] text-white shadow-sm"
+              : "border-[#d7ece7] bg-white text-[#0b2a2e]"
           }`}
         >
           تم دفع نقدي
@@ -128,8 +128,8 @@ export default function DebtPayForm({
           onClick={() => setMethod("DIGITAL")}
           className={`min-h-11 rounded-xl border text-sm font-extrabold transition ${
             method === "DIGITAL"
-              ? "border-[#4d56a7] bg-[#4d56a7] text-white shadow-sm"
-              : "border-[#e3e6f2] bg-white text-[#1b1f3b]"
+              ? "border-[#0b888f] bg-[#0b888f] text-white shadow-sm"
+              : "border-[#d7ece7] bg-white text-[#0b2a2e]"
           }`}
         >
           تطبيق (دفع إلكتروني)
@@ -148,8 +148,8 @@ export default function DebtPayForm({
                 onClick={() => setProvider(p.id)}
                 className={`flex flex-col items-center justify-center gap-2 rounded-2xl border p-2.5 text-center transition ${
                   selected
-                    ? "border-[#4d56a7] bg-[#eef0fa] ring-2 ring-[#4d56a7]/30"
-                    : "border-[#e3e6f2] bg-white hover:border-[#666dbf]"
+                    ? "border-[#0b888f] bg-[#e8faf5] ring-2 ring-[#0b888f]/30"
+                    : "border-[#d7ece7] bg-white hover:border-[#04c297]"
                 }`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -158,7 +158,7 @@ export default function DebtPayForm({
                   alt={p.label}
                   className="size-14 rounded-xl object-cover shadow-xs"
                 />
-                <span className="text-xs font-extrabold text-[#1b1f3b]">{p.label}</span>
+                <span className="text-xs font-extrabold text-[#0b2a2e]">{p.label}</span>
               </button>
             );
           })}
@@ -168,7 +168,7 @@ export default function DebtPayForm({
       <button
         type="submit"
         disabled={pending}
-        className="min-h-12 rounded-xl bg-[#4d56a7] text-sm font-extrabold text-white shadow-sm transition hover:bg-[#3d4592] disabled:opacity-50"
+        className="min-h-12 rounded-xl bg-[#0b888f] text-sm font-extrabold text-white shadow-sm transition hover:bg-[#0a6c78] disabled:opacity-50"
       >
         {pending ? "جارٍ الحفظ..." : "حفظ الفاتورة والسداد"}
       </button>

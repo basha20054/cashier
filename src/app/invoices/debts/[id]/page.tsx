@@ -9,7 +9,7 @@ import AppShell from "@/components/AppShell";
 import DebtPayForm from "@/components/DebtPayForm";
 import { addDebtAction } from "../actions";
 
-const field = "min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm";
+const field = "min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm";
 
 export default async function DebtorDetailPage({
   params,
@@ -32,13 +32,13 @@ export default async function DebtorDetailPage({
   return (
     <AppShell user={user} title={debtor.name}>
       <div className="flex items-center justify-between">
-        <Link href={isDebtBook ? "/" : "/invoices/debts"} className="text-xs font-bold text-[#4d56a7] underline">
+        <Link href={isDebtBook ? "/" : "/invoices/debts"} className="text-xs font-bold text-[#0b888f] underline">
           ‹ دفتر الديون
         </Link>
-        <span className="text-xs text-[#646b8c]">{debtor.entries.length} حركة</span>
+        <span className="text-xs text-[#547276]">{debtor.entries.length} حركة</span>
       </div>
 
-      <div className="rounded-2xl bg-gradient-to-l from-[#4d56a7] to-[#666dbf] p-4 text-white shadow-sm">
+      <div className="rounded-2xl bg-gradient-to-l from-[#0b888f] to-[#04c297] p-4 text-white shadow-sm">
         <div className="flex items-center justify-between gap-2">
           <div>
             <div className="text-xs opacity-90">الرصيد الحالي لـ {debtor.name}</div>
@@ -56,7 +56,7 @@ export default async function DebtorDetailPage({
 
       {/* تسجيل دين جديد بفاتورة */}
       <form action={addDebtAction} className="ck-card flex flex-col gap-2">
-        <b className="text-sm text-[#1b1f3b]">+ تسجيل دين جديد (يرفع بفاتورة)</b>
+        <b className="text-sm text-[#0b2a2e]">+ تسجيل دين جديد (يرفع بفاتورة)</b>
         <input type="hidden" name="debtorId" value={debtor.id} />
         <input type="hidden" name="redirectTo" value={`/invoices/debts/${debtor.id}`} />
         <div className="flex gap-2">
@@ -82,7 +82,7 @@ export default async function DebtorDetailPage({
 
       {/* تسجيل دفعة / سداد (نقدي أو تطبيق) */}
       <div className="ck-card flex flex-col gap-2">
-        <b className="text-sm text-[#1b1f3b]">تسجيل دفعة / سداد</b>
+        <b className="text-sm text-[#0b2a2e]">تسجيل دفعة / سداد</b>
         <DebtPayForm
           debtorId={debtor.id}
           debtorName={debtor.name}
@@ -92,7 +92,7 @@ export default async function DebtorDetailPage({
         />
       </div>
 
-      <h2 className="font-extrabold text-[#1b1f3b]">سجل الحركات والفواتير</h2>
+      <h2 className="font-extrabold text-[#0b2a2e]">سجل الحركات والفواتير</h2>
       <div className="flex flex-col gap-2">
         {debtor.entries.map((entry) => {
           const isDebt = entry.amountCents < 0;
@@ -105,18 +105,18 @@ export default async function DebtorDetailPage({
                     {isDebt ? "سحب دين" : "سداد"}
                   </span>
                   {providerObj && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#eef0fa] px-2 py-0.5 text-[11px] font-bold text-[#3d4592]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#e8faf5] px-2 py-0.5 text-[11px] font-bold text-[#0a6c78]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={providerObj.logo} alt={providerObj.label} className="size-4 rounded object-cover" />
                       {providerObj.label}
                     </span>
                   )}
-                  {entry.note && <span className="truncate text-xs font-semibold text-[#1b1f3b]">{entry.note}</span>}
+                  {entry.note && <span className="truncate text-xs font-semibold text-[#0b2a2e]">{entry.note}</span>}
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#646b8c]">
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#547276]">
                   <span>{fmtDayDateTime(entry.createdAt)}</span>
                   {entry.invoiceId && (
-                    <Link href={`/invoices/${entry.invoiceId}`} className="font-bold text-[#4d56a7] underline">
+                    <Link href={`/invoices/${entry.invoiceId}`} className="font-bold text-[#0b888f] underline">
                       عرض الفاتورة
                     </Link>
                   )}

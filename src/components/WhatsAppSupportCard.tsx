@@ -50,7 +50,7 @@ export default function WhatsAppSupportCard({
       href={waUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center justify-center gap-2.5 rounded-2xl border border-[#cdeed9] bg-white px-4 py-3 text-xs font-bold text-[#1b1f3b] shadow-sm transition hover:border-[#25D366] hover:bg-[#f2fcf5] active:scale-[0.99] dark:border-[#25D366]/35 dark:bg-[#171b33] dark:text-[#f5f6fb] dark:hover:bg-[#1c2838]"
+      className="flex items-center justify-center gap-2.5 rounded-2xl border border-[#cdeed9] bg-white px-4 py-3 text-xs font-bold text-[#0b2a2e] shadow-sm transition hover:border-[#25D366] hover:bg-[#f2fcf5] active:scale-[0.99] dark:border-[#25D366]/35 dark:bg-[#0c282f] dark:text-[#f2fbf8] dark:hover:bg-[#1c2838]"
     >
       <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#25D366] text-white shadow-sm" aria-hidden="true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -59,7 +59,7 @@ export default function WhatsAppSupportCard({
       </span>
       <span className="flex flex-col text-start">
         <span>{title}</span>
-        {variant === "subscriber" && <span className="text-[11px] font-normal text-[#646b8c] dark:text-[#a6aed0]">{c.subscriberSub}</span>}
+        {variant === "subscriber" && <span className="text-[11px] font-normal text-[#547276] dark:text-[#8cb6ba]">{c.subscriberSub}</span>}
         <span dir="ltr" className="text-[11px] font-semibold text-[#1c8a5f] dark:text-[#4ade80]">+972 59 748 7181</span>
       </span>
     </a>

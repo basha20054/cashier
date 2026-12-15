@@ -48,13 +48,13 @@ export default function ImagePicker({ initialUrl }: { initialUrl?: string | null
       <input type="hidden" name="imageUrl" value={url} />
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt="" className="size-11 shrink-0 rounded-xl border border-[#e3e6f2] object-cover" />
+        <img src={url} alt="" className="size-11 shrink-0 rounded-xl border border-[#d7ece7] object-cover" />
       ) : (
-        <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-dashed border-[#e3e6f2] bg-[#f5f6fb] text-[10px] text-[#646b8c]">
+        <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-dashed border-[#d7ece7] bg-[#f2fbf8] text-[10px] text-[#547276]">
           صورة
         </div>
       )}
-      <label className="flex min-h-10 cursor-pointer items-center rounded-xl border border-[#e3e6f2] bg-[#f5f6fb] px-3 text-xs font-bold text-[#1b1f3b] hover:border-[#4d56a7]">
+      <label className="flex min-h-10 cursor-pointer items-center rounded-xl border border-[#d7ece7] bg-[#f2fbf8] px-3 text-xs font-bold text-[#0b2a2e] hover:border-[#0b888f]">
         {url ? "تغيير الصورة" : "إضافة صورة مصغرة"}
         <input type="file" accept="image/*" onChange={onFile} className="sr-only" />
       </label>

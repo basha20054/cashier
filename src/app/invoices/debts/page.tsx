@@ -19,10 +19,10 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
   return (
     <AppShell user={user} title="دفتر الديون">
       <div className="flex items-center justify-between">
-        <Link href="/invoices" className="text-xs font-bold text-[#4d56a7] underline">
+        <Link href="/invoices" className="text-xs font-bold text-[#0b888f] underline">
           ‹ العودة للفواتير
         </Link>
-        <span className="text-xs text-[#646b8c]">{debtors.length} زبون</span>
+        <span className="text-xs text-[#547276]">{debtors.length} زبون</span>
       </div>
 
       <div className="rounded-2xl bg-gradient-to-l from-[#d98236] to-[#e87744] p-4 text-white shadow-sm">
@@ -39,7 +39,7 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
           minLength={2}
           maxLength={60}
           placeholder="اسم الزبون الجديد..."
-          className="min-h-11 min-w-[140px] flex-1 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm"
+          className="min-h-11 min-w-[140px] flex-1 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm"
         />
         <input
           name="phone"
@@ -47,15 +47,15 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
           dir="ltr"
           maxLength={30}
           placeholder="رقم الجوال (اختياري)"
-          className="min-h-11 w-36 rounded-xl border border-[#e3e6f2] bg-white px-3 text-left text-sm"
+          className="min-h-11 w-36 rounded-xl border border-[#d7ece7] bg-white px-3 text-left text-sm"
         />
-        <button className="min-h-11 rounded-xl bg-[#4d56a7] px-4 text-sm font-bold text-white">
+        <button className="min-h-11 rounded-xl bg-[#0b888f] px-4 text-sm font-bold text-white">
           إضافة
         </button>
       </form>
 
       {debtors.length === 0 ? (
-        <div className="ck-card text-sm text-[#646b8c]">
+        <div className="ck-card text-sm text-[#547276]">
           أضف أسماء الزبائن هنا أولاً لتتمكن من اختيارهم عند الدفع بـ «دين».
         </div>
       ) : (
@@ -67,8 +67,8 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
               className="ck-card ck-card--interactive flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
-                <b className="block truncate text-sm text-[#1b1f3b]">{d.name}</b>
-                <span className="text-xs text-[#646b8c]">
+                <b className="block truncate text-sm text-[#0b2a2e]">{d.name}</b>
+                <span className="text-xs text-[#547276]">
                   {d.phone ? <span dir="ltr">{d.phone} · </span> : null}
                   {d._count.entries} حركة
                 </span>

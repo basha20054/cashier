@@ -9,7 +9,7 @@ import ConfirmButton from "@/app/menu/ConfirmButton";
 import UserForm from "./UserForm";
 import { deleteSubscriber, revokeUserSessions, setUserActive, updateSubscriber } from "./actions";
 
-const field = "min-h-10 rounded-xl border border-[#e3e6f2] bg-white px-3 text-xs";
+const field = "min-h-10 rounded-xl border border-[#d7ece7] bg-white px-3 text-xs";
 
 export default async function UsersPage() {
   const admin = await requirePermission("users:manage");
@@ -32,20 +32,20 @@ export default async function UsersPage() {
   return (
     <AppShell user={admin} title="إدارة المشتركين">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-bold text-[#646b8c]">اللغة / Language</span>
+        <span className="text-xs font-bold text-[#547276]">اللغة / Language</span>
         <LanguageSwitcher lang={lang} compact />
       </div>
       <div className="grid grid-cols-3 gap-2">
         <div className="ck-card text-center">
-          <div className="text-[11px] font-bold text-[#646b8c]">المشتركون</div>
-          <b className="ck-num text-xl text-[#4d56a7]">{subscribers.length}</b>
+          <div className="text-[11px] font-bold text-[#547276]">المشتركون</div>
+          <b className="ck-num text-xl text-[#0b888f]">{subscribers.length}</b>
         </div>
         <div className="ck-card text-center">
-          <div className="text-[11px] font-bold text-[#646b8c]">الفعّالون</div>
+          <div className="text-[11px] font-bold text-[#547276]">الفعّالون</div>
           <b className="ck-num text-xl text-[#1c8a5f]">{activeCount}</b>
         </div>
         <div className="ck-card text-center">
-          <div className="text-[11px] font-bold text-[#646b8c]">الموقوفون</div>
+          <div className="text-[11px] font-bold text-[#547276]">الموقوفون</div>
           <b className="ck-num text-xl text-[#d64545]">{subscribers.length - activeCount}</b>
         </div>
       </div>
@@ -54,11 +54,11 @@ export default async function UsersPage() {
 
       <div className="ck-section-head">
         <h2 className="ck-section-title">المستخدمون المسجلون</h2>
-        <span className="text-xs text-[#646b8c]">{subscribers.length} حساب</span>
+        <span className="text-xs text-[#547276]">{subscribers.length} حساب</span>
       </div>
 
       {subscribers.length === 0 ? (
-        <div className="ck-card text-sm text-[#646b8c]">
+        <div className="ck-card text-sm text-[#547276]">
           لا يوجد مشتركون بعد. استخدم النموذج بالأعلى لإضافة أول مستخدم وتحديد خدمته.
         </div>
       ) : (
@@ -77,26 +77,26 @@ export default async function UsersPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <b className="text-sm text-[#1b1f3b]">{u.branch.name}</b>
+                      <b className="text-sm text-[#0b2a2e]">{u.branch.name}</b>
                       <span className="ck-badge ck-badge--info">{biz.label}</span>
                       <span className={`ck-badge ${u.active ? "ck-badge--paid" : "ck-badge--unpaid"}`}>
                         {u.active ? "فعّال" : "موقوف"}
                       </span>
                     </div>
-                    <div className="mt-0.5 text-xs text-[#646b8c]">
+                    <div className="mt-0.5 text-xs text-[#547276]">
                       {u.name} · <span dir="ltr">{u.username}</span>
                     </div>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[#646b8c]">
-                      <span className="rounded-lg bg-[#f5f6fb] px-2 py-0.5">
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[#547276]">
+                      <span className="rounded-lg bg-[#f2fbf8] px-2 py-0.5">
                         المدة: {daysJoined === 0 ? "اليوم" : `${daysJoined} يوم`}
                       </span>
-                      <span className="rounded-lg bg-[#f5f6fb] px-2 py-0.5">
-                        الاستخدام: <b className="ck-num text-[#4d56a7]">{u._count.invoices}</b> فاتورة · <b className="ck-num text-[#4d56a7]">{u._count.logs}</b> نشاط
+                      <span className="rounded-lg bg-[#f2fbf8] px-2 py-0.5">
+                        الاستخدام: <b className="ck-num text-[#0b888f]">{u._count.invoices}</b> فاتورة · <b className="ck-num text-[#0b888f]">{u._count.logs}</b> نشاط
                       </span>
-                      <span className="rounded-lg bg-[#f5f6fb] px-2 py-0.5">
+                      <span className="rounded-lg bg-[#f2fbf8] px-2 py-0.5">
                         آخر دخول/نشاط: {lastUsed ? <span dir="ltr">{fmtDateTime(lastUsed)}</span> : "لم يستخدم بعد"}
                       </span>
-                      <span className="rounded-lg bg-[#eef0fa] px-2 py-0.5 text-[#3d4592]">
+                      <span className="rounded-lg bg-[#e8faf5] px-2 py-0.5 text-[#0a6c78]">
                         الأجهزة النشطة: <b className="ck-num">{activeDeviceCount}</b> / <b className="ck-num">{u.maxDevices}</b>
                       </span>
                     </div>
@@ -109,7 +109,7 @@ export default async function UsersPage() {
                         className={`min-h-9 rounded-xl border px-3 text-xs font-bold ${
                           u.active
                             ? "border-[#ffc7ad] bg-[#fff0ea] text-[#c95224]"
-                            : "border-[#ccd1ef] bg-[#eef0fa] text-[#4d56a7]"
+                            : "border-[#a9e5d7] bg-[#e8faf5] text-[#0b888f]"
                         }`}
                       >
                         {u.active ? "إيقاف" : "تفعيل"}
@@ -127,7 +127,7 @@ export default async function UsersPage() {
                   </div>
                 </div>
 
-                <form action={updateSubscriber} className="flex flex-wrap gap-2 border-t border-[#e3e6f2] pt-2.5">
+                <form action={updateSubscriber} className="flex flex-wrap gap-2 border-t border-[#d7ece7] pt-2.5">
                   <input type="hidden" name="id" value={u.id} />
                   <input
                     name="shopName"
@@ -155,7 +155,7 @@ export default async function UsersPage() {
                     <option value="ILS">₪ شيكل</option>
                     <option value="EUR">€ يورو</option>
                   </select>
-                  <label className="flex items-center gap-1 rounded-xl border border-[#e3e6f2] bg-[#f5f6fb]/60 px-2 text-[11px] font-bold text-[#646b8c]">
+                  <label className="flex items-center gap-1 rounded-xl border border-[#d7ece7] bg-[#f2fbf8]/60 px-2 text-[11px] font-bold text-[#547276]">
                     أجهزة:
                     <input
                       name="maxDevices"
@@ -165,17 +165,17 @@ export default async function UsersPage() {
                       defaultValue={u.maxDevices}
                       dir="ltr"
                       aria-label="عدد الأجهزة المسموح بها"
-                      className="min-h-8 w-12 rounded-lg border border-[#e3e6f2] bg-white px-1 text-center text-xs font-bold text-[#1b1f3b]"
+                      className="min-h-8 w-12 rounded-lg border border-[#d7ece7] bg-white px-1 text-center text-xs font-bold text-[#0b2a2e]"
                     />
                   </label>
-                  <button className="min-h-10 rounded-xl bg-[#4d56a7] px-3 text-xs font-bold text-white">
+                  <button className="min-h-10 rounded-xl bg-[#0b888f] px-3 text-xs font-bold text-white">
                     حفظ الخدمة
                   </button>
                 </form>
                 {activeDeviceCount > 0 && (
                   <form action={revokeUserSessions} className="flex justify-end">
                     <input type="hidden" name="id" value={u.id} />
-                    <button className="min-h-8 rounded-lg border border-[#e3e6f2] bg-[#f5f6fb] px-3 text-[11px] font-bold text-[#646b8c] hover:text-[#d64545]">
+                    <button className="min-h-8 rounded-lg border border-[#d7ece7] bg-[#f2fbf8] px-3 text-[11px] font-bold text-[#547276] hover:text-[#d64545]">
                       تسجيل خروج الأجهزة النشطة ({activeDeviceCount})
                     </button>
                   </form>

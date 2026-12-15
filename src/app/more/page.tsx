@@ -40,7 +40,7 @@ export default async function MorePage() {
       <div className="ck-card flex items-center justify-between gap-3">
         <div>
           <b className="text-base">{user.name}</b>
-          <div className="text-xs text-[#646b8c]">
+          <div className="text-xs text-[#547276]">
             {user.username} · {user.branchName}
           </div>
         </div>
@@ -49,14 +49,14 @@ export default async function MorePage() {
 
       {/* Language selector */}
       <section className="ck-card flex flex-col gap-2">
-        <b className="text-sm text-[#1b1f3b]">{t.languageLabel}</b>
+        <b className="text-sm text-[#0b2a2e]">{t.languageLabel}</b>
         <LanguageSwitcher lang={lang} />
       </section>
 
       {/* Currency selector (ILS / EUR) */}
       {user.role === "ADMIN" && (
         <section className="ck-card flex flex-col gap-2">
-          <b className="text-sm text-[#1b1f3b]">{t.currencyLabel}</b>
+          <b className="text-sm text-[#0b2a2e]">{t.currencyLabel}</b>
           <div className="flex gap-2">
             {(
               [
@@ -72,8 +72,8 @@ export default async function MorePage() {
                     type="submit"
                     className={`min-h-10 w-full rounded-xl border text-xs font-bold transition ${
                       active
-                        ? "border-[#4d56a7] bg-[#4d56a7] text-white"
-                        : "border-[#e3e6f2] bg-white text-[#1b1f3b] hover:border-[#666dbf]"
+                        ? "border-[#0b888f] bg-[#0b888f] text-white"
+                        : "border-[#d7ece7] bg-white text-[#0b2a2e] hover:border-[#04c297]"
                     }`}
                   >
                     {c.label}
@@ -91,9 +91,9 @@ export default async function MorePage() {
             <Link key={l.href} href={l.href} className={row}>
               <div>
                 <div className="font-bold text-sm">{l.label}</div>
-                <div className="text-xs text-[#646b8c]">{l.sub}</div>
+                <div className="text-xs text-[#547276]">{l.sub}</div>
               </div>
-              <span aria-hidden="true" className="text-lg font-bold text-[#646b8c]">‹</span>
+              <span aria-hidden="true" className="text-lg font-bold text-[#547276]">‹</span>
             </Link>
           ))}
         </section>

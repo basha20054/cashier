@@ -17,49 +17,49 @@
 /* 1. TOKENS
    ========================================================================== */
 :root {
-  /* Logo brand palette (Indigo #4D56A7 / #666DBF + Coral #FF9665 + Peach #FFB874) */
-  --ck-emerald-900: #2e3575;
-  --ck-emerald-800: #3d4592;
-  --ck-emerald-700: #4d56a7;
-  --ck-emerald-600: #666dbf;
-  --ck-emerald-100: #e2e5f7;
-  --ck-emerald-50:  #eef0fa;
+  /* Logo brand palette (Mint Emerald #01D599 / #04C297 -> Deep Teal #0B888F / #0D8190) */
+  --ck-emerald-900: #074f59;
+  --ck-emerald-800: #0a6c78;
+  --ck-emerald-700: #0b888f;
+  --ck-emerald-600: #04c297;
+  --ck-emerald-100: #d2f5ec;
+  --ck-emerald-50:  #e8faf5;
 
   /* Neutrals */
   --ck-white: #ffffff;
-  --ck-bg: #f5f6fb;
+  --ck-bg: #f2fbf8;
   --ck-surface: #ffffff;
-  --ck-border: #e3e6f2;
-  --ck-text: #1b1f3b;
-  --ck-text-muted: #646b8c;
+  --ck-border: #d7ece7;
+  --ck-text: #0b2a2e;
+  --ck-text-muted: #547276;
   --ck-on-dark: #ffffff;
   --ck-on-dark-muted: rgba(255, 255, 255, 0.78);
 
-  /* Cash card (soft warm peach from #FFB874) */
+  /* Cash card (soft warm peach) */
   --ck-cream: #fff3e4;
   --ck-cream-border: #ffd5a8;
   --ck-cream-text: #7a4212;
   --ck-gold: #ff9665;
 
   /* Debts */
-  --ck-receivable-bg: #eef0fa;
-  --ck-receivable-border: #ccd1ef;
-  --ck-receivable-text: #3d4592;
+  --ck-receivable-bg: #e8faf5;
+  --ck-receivable-border: #a9e5d7;
+  --ck-receivable-text: #0a6c78;
   --ck-payable-bg: #fff0ea;
   --ck-payable-border: #ffc7ad;
   --ck-payable-text: #c95224;
 
   /* Quick-action tiles – derived from logo palette (white text) */
-  --ck-tile-sale:     #4d56a7;
-  --ck-tile-purchase: #666dbf;
+  --ck-tile-sale:     #0b888f;
+  --ck-tile-purchase: #04c297;
   --ck-tile-menu:     #e87744;
   --ck-tile-debts:    #d98236;
 
   /* Status */
-  --ck-available: #4d56a7;  --ck-available-bg: #eef0fa;
+  --ck-available: #0b888f;  --ck-available-bg: #e8faf5;
   --ck-occupied:  #e87744;  --ck-occupied-bg:  #fff0ea;
   --ck-awaiting:  #e09132;  --ck-awaiting-bg:  #fff4e4;
-  --ck-info:      #666dbf;  --ck-info-bg:      #eef0fa;
+  --ck-info:      #04c297;  --ck-info-bg:      #e8faf5;
   --ck-danger:    #d64545;  --ck-danger-bg:    #fdeaea;
   --ck-warning:   #d98236;  --ck-warning-bg:   #fff4e4;
   --ck-success:   #1c8a5f;  --ck-success-bg:   #e0f5ec;
@@ -558,13 +558,13 @@
 }
 .ck-badge--dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
-.ck-badge--available { --b-color: #3d4592; --b-bg: var(--ck-available-bg); }
+.ck-badge--available { --b-color: #0a6c78; --b-bg: var(--ck-available-bg); }
 .ck-badge--occupied  { --b-color: #c95224; --b-bg: var(--ck-occupied-bg); }
 .ck-badge--awaiting  { --b-color: #9e5814; --b-bg: var(--ck-awaiting-bg); }
-.ck-badge--paid      { --b-color: #3d4592; --b-bg: var(--ck-emerald-50); }
+.ck-badge--paid      { --b-color: #0a6c78; --b-bg: var(--ck-emerald-50); }
 .ck-badge--unpaid    { --b-color: #b23a3a; --b-bg: var(--ck-danger-bg); }
 .ck-badge--partial   { --b-color: #9e5814; --b-bg: var(--ck-warning-bg); }
-.ck-badge--info      { --b-color: #4d56a7; --b-bg: var(--ck-info-bg); }
+.ck-badge--info      { --b-color: #0b888f; --b-bg: var(--ck-info-bg); }
 .ck-badge--brand     { --b-color: var(--ck-white); --b-bg: var(--ck-emerald-700); }
 
 .ck-count {
@@ -716,46 +716,46 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ck-bg: #0e1122;
-    --ck-surface: #171b33;
-    --ck-border: #2a3159;
-    --ck-text: #f5f6fb;
-    --ck-text-muted: #a6aed0;
-    --ck-emerald-50: rgba(102, 109, 191, 0.18);
-    --ck-emerald-100: rgba(102, 109, 191, 0.28);
+    --ck-bg: #061c21;
+    --ck-surface: #0c282f;
+    --ck-border: #1a434d;
+    --ck-text: #eefaf7;
+    --ck-text-muted: #8cb6ba;
+    --ck-emerald-50: rgba(4, 194, 151, 0.16);
+    --ck-emerald-100: rgba(4, 194, 151, 0.26);
     --ck-cream: #2b211a;
     --ck-cream-border: #593c24;
     --ck-cream-text: #ffd5a8;
-    --ck-receivable-bg: #21274a;
-    --ck-receivable-border: #343d73;
-    --ck-receivable-text: #b4bcff;
+    --ck-receivable-bg: #0f383f;
+    --ck-receivable-border: #1d5c66;
+    --ck-receivable-text: #5eead4;
     --ck-payable-bg: #351f16;
     --ck-payable-border: #5c3322;
     --ck-payable-text: #fdba74;
-    --ck-available-bg: #21274a;
+    --ck-available-bg: #0f383f;
     --ck-occupied-bg: #351f16;
     --ck-awaiting-bg: #302315;
-    --ck-info-bg: #21274a;
+    --ck-info-bg: #0f383f;
     --ck-danger-bg: #381820;
     --ck-warning-bg: #302315;
     --ck-success-bg: #133127;
-    --ck-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
-    --ck-shadow-md: 0 6px 18px rgba(0, 0, 0, 0.36);
+    --ck-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.3);
+    --ck-shadow-md: 0 6px 18px rgba(0, 0, 0, 0.4);
   }
-  .ck-badge--available { --b-color: #b4bcff; }
+  .ck-badge--available { --b-color: #5eead4; }
   .ck-badge--occupied  { --b-color: #fdba74; }
   .ck-badge--awaiting  { --b-color: #fcd34d; }
-  .ck-badge--paid      { --b-color: #b4bcff; }
+  .ck-badge--paid      { --b-color: #5eead4; }
   .ck-badge--unpaid    { --b-color: #fda4af; }
   .ck-badge--partial   { --b-color: #fcd34d; }
-  .ck-badge--info      { --b-color: #b4bcff; }
+  .ck-badge--info      { --b-color: #5eead4; }
   .ck-bottom-nav {
-    background: #14182e;
-    border-top: 1px solid #2a3159;
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+    background: #092228;
+    border-top: 1px solid #1a434d;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.48);
   }
   .ck-nav-fab {
-    border-color: #14182e;
+    border-color: #092228;
   }
 }
 

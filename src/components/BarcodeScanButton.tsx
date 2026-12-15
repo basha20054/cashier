@@ -138,7 +138,7 @@ export default function BarcodeScanButton({
           setErr("");
           setOpen(true);
         }}
-        className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[#4d56a7] bg-[#eef0fa] px-3 text-xs font-bold text-[#4d56a7] active:scale-[0.98]"
+        className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[#0b888f] bg-[#e8faf5] px-3 text-xs font-bold text-[#0b888f] active:scale-[0.98]"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
@@ -151,14 +151,14 @@ export default function BarcodeScanButton({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
           <div className="ck-card flex w-full max-w-sm flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
-              <b className="text-sm text-[#1b1f3b]">وجّه الكاميرا نحو الباركود</b>
+              <b className="text-sm text-[#0b2a2e]">وجّه الكاميرا نحو الباركود</b>
               <div className="flex items-center gap-1.5">
                 {torchSupported && (
                   <button
                     type="button"
                     onClick={toggleTorch}
                     className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${
-                      torchOn ? "border-[#e87744] bg-[#fff0ea] text-[#c95224]" : "border-[#e3e6f2]"
+                      torchOn ? "border-[#e87744] bg-[#fff0ea] text-[#c95224]" : "border-[#d7ece7]"
                     }`}
                   >
                     فلاش
@@ -167,7 +167,7 @@ export default function BarcodeScanButton({
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="rounded-lg border border-[#e3e6f2] px-2.5 py-1 text-xs font-bold"
+                  className="rounded-lg border border-[#d7ece7] px-2.5 py-1 text-xs font-bold"
                 >
                   إغلاق
                 </button>
@@ -185,7 +185,7 @@ export default function BarcodeScanButton({
               </div>
             )}
 
-            <p className="text-center text-[11px] text-[#646b8c]">
+            <p className="text-center text-[11px] text-[#547276]">
               يدعم الباركود العادي (EAN-13 / Code-128 / UPC) وQR على الأندرويد والآيفون
             </p>
           </div>

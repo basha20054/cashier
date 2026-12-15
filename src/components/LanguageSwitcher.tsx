@@ -15,8 +15,8 @@ export default function LanguageSwitcher({ lang, compact = false }: { lang: Lang
                 compact ? "px-2.5 py-1 text-[11px]" : "min-h-10 px-3.5 text-xs"
               } ${
                 active
-                  ? "border-[#4d56a7] bg-[#4d56a7] text-white"
-                  : "border-[#e3e6f2] bg-white text-[#1b1f3b] hover:border-[#666dbf]"
+                  ? "border-[#0b888f] bg-[#0b888f] text-white"
+                  : "border-[#d7ece7] bg-white text-[#0b2a2e] hover:border-[#04c297]"
               }`}
             >
               {compact ? opt.short : opt.label}
