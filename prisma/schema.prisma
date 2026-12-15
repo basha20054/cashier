@@ -75,6 +75,7 @@ model User {
   role         Role     @default(WAITER)
   active       Boolean  @default(true)
   deleted      Boolean  @default(false)
+  maxDevices   Int      @default(1)
   grants       String[] @default([]) // extra permissions granted by an admin (e.g. "menu:edit")
   createdAt    DateTime @default(now())
   branch       Branch   @relation(fields: [branchId], references: [id])
@@ -89,6 +90,7 @@ model Session {
   id        String   @id @default(uuid())
   userId    String
   tokenHash String   @unique // SHA-256 of the cookie token; raw token is never stored
+  deviceId  String?
   createdAt DateTime @default(now())
   expiresAt DateTime
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -20,8 +20,18 @@ export type UserModel = runtime.Types.Result.DefaultSelection<Prisma.$UserPayloa
 
 export type AggregateUser = {
   _count: UserCountAggregateOutputType | null
+  _avg: UserAvgAggregateOutputType | null
+  _sum: UserSumAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
+}
+
+export type UserAvgAggregateOutputType = {
+  maxDevices: number | null
+}
+
+export type UserSumAggregateOutputType = {
+  maxDevices: number | null
 }
 
 export type UserMinAggregateOutputType = {
@@ -33,6 +43,7 @@ export type UserMinAggregateOutputType = {
   role: $Enums.Role | null
   active: boolean | null
   deleted: boolean | null
+  maxDevices: number | null
   createdAt: Date | null
 }
 
@@ -45,6 +56,7 @@ export type UserMaxAggregateOutputType = {
   role: $Enums.Role | null
   active: boolean | null
   deleted: boolean | null
+  maxDevices: number | null
   createdAt: Date | null
 }
 
@@ -57,11 +69,20 @@ export type UserCountAggregateOutputType = {
   role: number
   active: number
   deleted: number
+  maxDevices: number
   grants: number
   createdAt: number
   _all: number
 }
 
+
+export type UserAvgAggregateInputType = {
+  maxDevices?: true
+}
+
+export type UserSumAggregateInputType = {
+  maxDevices?: true
+}
 
 export type UserMinAggregateInputType = {
   id?: true
@@ -72,6 +93,7 @@ export type UserMinAggregateInputType = {
   role?: true
   active?: true
   deleted?: true
+  maxDevices?: true
   createdAt?: true
 }
 
@@ -84,6 +106,7 @@ export type UserMaxAggregateInputType = {
   role?: true
   active?: true
   deleted?: true
+  maxDevices?: true
   createdAt?: true
 }
 
@@ -96,6 +119,7 @@ export type UserCountAggregateInputType = {
   role?: true
   active?: true
   deleted?: true
+  maxDevices?: true
   grants?: true
   createdAt?: true
   _all?: true
@@ -139,6 +163,18 @@ export type UserAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: UserAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: UserSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: UserMinAggregateInputType
@@ -169,6 +205,8 @@ export type UserGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: UserCountAggregateInputType | true
+  _avg?: UserAvgAggregateInputType
+  _sum?: UserSumAggregateInputType
   _min?: UserMinAggregateInputType
   _max?: UserMaxAggregateInputType
 }
@@ -182,9 +220,12 @@ export type UserGroupByOutputType = {
   role: $Enums.Role
   active: boolean
   deleted: boolean
+  maxDevices: number
   grants: string[]
   createdAt: Date
   _count: UserCountAggregateOutputType | null
+  _avg: UserAvgAggregateOutputType | null
+  _sum: UserSumAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
 }
@@ -216,6 +257,7 @@ export type UserWhereInput = {
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   active?: Prisma.BoolFilter<"User"> | boolean
   deleted?: Prisma.BoolFilter<"User"> | boolean
+  maxDevices?: Prisma.IntFilter<"User"> | number
   grants?: Prisma.StringNullableListFilter<"User">
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
@@ -235,6 +277,7 @@ export type UserOrderByWithRelationInput = {
   role?: Prisma.SortOrder
   active?: Prisma.SortOrder
   deleted?: Prisma.SortOrder
+  maxDevices?: Prisma.SortOrder
   grants?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   branch?: Prisma.BranchOrderByWithRelationInput
@@ -257,6 +300,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   active?: Prisma.BoolFilter<"User"> | boolean
   deleted?: Prisma.BoolFilter<"User"> | boolean
+  maxDevices?: Prisma.IntFilter<"User"> | number
   grants?: Prisma.StringNullableListFilter<"User">
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
@@ -276,11 +320,14 @@ export type UserOrderByWithAggregationInput = {
   role?: Prisma.SortOrder
   active?: Prisma.SortOrder
   deleted?: Prisma.SortOrder
+  maxDevices?: Prisma.SortOrder
   grants?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
+  _avg?: Prisma.UserAvgOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
+  _sum?: Prisma.UserSumOrderByAggregateInput
 }
 
 export type UserScalarWhereWithAggregatesInput = {
@@ -295,6 +342,7 @@ export type UserScalarWhereWithAggregatesInput = {
   role?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
   active?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   deleted?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  maxDevices?: Prisma.IntWithAggregatesFilter<"User"> | number
   grants?: Prisma.StringNullableListFilter<"User">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
@@ -307,6 +355,7 @@ export type UserCreateInput = {
   role?: $Enums.Role
   active?: boolean
   deleted?: boolean
+  maxDevices?: number
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -326,6 +375,7 @@ export type UserUncheckedCreateInput = {
   role?: $Enums.Role
   active?: boolean
   deleted?: boolean
+  maxDevices?: number
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutWaiterInput
@@ -343,6 +393,7 @@ export type UserUpdateInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxDevices?: Prisma.IntFieldUpdateOperationsInput | number
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutUsersNestedInput
@@ -362,6 +413,7 @@ export type UserUncheckedUpdateInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxDevices?: Prisma.IntFieldUpdateOperationsInput | number
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutWaiterNestedInput
@@ -380,6 +432,7 @@ export type UserCreateManyInput = {
   role?: $Enums.Role
   active?: boolean
   deleted?: boolean
+  maxDevices?: number
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
 }
@@ -392,6 +445,7 @@ export type UserUpdateManyMutationInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxDevices?: Prisma.IntFieldUpdateOperationsInput | number
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -405,6 +459,7 @@ export type UserUncheckedUpdateManyInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxDevices?: Prisma.IntFieldUpdateOperationsInput | number
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -436,8 +491,13 @@ export type UserCountOrderByAggregateInput = {
   role?: Prisma.SortOrder
   active?: Prisma.SortOrder
   deleted?: Prisma.SortOrder
+  maxDevices?: Prisma.SortOrder
   grants?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type UserAvgOrderByAggregateInput = {
+  maxDevices?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -449,6 +509,7 @@ export type UserMaxOrderByAggregateInput = {
   role?: Prisma.SortOrder
   active?: Prisma.SortOrder
   deleted?: Prisma.SortOrder
+  maxDevices?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -461,7 +522,12 @@ export type UserMinOrderByAggregateInput = {
   role?: Prisma.SortOrder
   active?: Prisma.SortOrder
   deleted?: Prisma.SortOrder
+  maxDevices?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type UserSumOrderByAggregateInput = {
+  maxDevices?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
@@ -526,6 +592,14 @@ export type EnumRoleFieldUpdateOperationsInput = {
 
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
+}
+
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type UserUpdategrantsInput = {
@@ -619,6 +693,7 @@ export type UserCreateWithoutBranchInput = {
   role?: $Enums.Role
   active?: boolean
   deleted?: boolean
+  maxDevices?: number
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   orders?: Prisma.OrderCreateNestedManyWithoutWaiterInput
@@ -636,6 +711,7 @@ export type UserUncheckedCreateWithoutBranchInput = {
   role?: $Enums.Role
   active?: boolean
   deleted?: boolean
+  maxDevices?: number
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutWaiterInput
@@ -683,6 +759,7 @@ export type UserScalarWhereInput = {
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   active?: Prisma.BoolFilter<"User"> | boolean
   deleted?: Prisma.BoolFilter<"User"> | boolean
+  maxDevices?: Prisma.IntFilter<"User"> | number
   grants?: Prisma.StringNullableListFilter<"User">
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
 }
@@ -695,6 +772,7 @@ export type UserCreateWithoutSessionsInput = {
   role?: $Enums.Role
   active?: boolean
   deleted?: boolean
+  maxDevices?: number
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -713,6 +791,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   role?: $Enums.Role
   active?: boolean
   deleted?: boolean
+  maxDevices?: number
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutWaiterInput
@@ -745,6 +824,7 @@ export type UserUpdateWithoutSessionsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxDevices?: Prisma.IntFieldUpdateOperationsInput | number
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutUsersNestedInput
@@ -763,6 +843,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxDevices?: Prisma.IntFieldUpdateOperationsInput | number
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutWaiterNestedInput
@@ -779,6 +860,7 @@ export type UserCreateWithoutOrdersInput = {
   role?: $Enums.Role
   active?: boolean
   deleted?: boolean
+  maxDevices?: number
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -797,6 +879,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   role?: $Enums.Role
   active?: boolean
   deleted?: boolean
+  maxDevices?: number
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
@@ -829,6 +912,7 @@ export type UserUpdateWithoutOrdersInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxDevices?: Prisma.IntFieldUpdateOperationsInput | number
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutUsersNestedInput
@@ -847,6 +931,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxDevices?: Prisma.IntFieldUpdateOperationsInput | number
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -863,6 +948,7 @@ export type UserCreateWithoutInvoicesInput = {
   role?: $Enums.Role
   active?: boolean
   deleted?: boolean
+  maxDevices?: number
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -881,6 +967,7 @@ export type UserUncheckedCreateWithoutInvoicesInput = {
   role?: $Enums.Role
   active?: boolean
   deleted?: boolean
+  maxDevices?: number
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutWaiterInput
@@ -902,6 +989,7 @@ export type UserCreateWithoutVoidedInvoicesInput = {
   role?: $Enums.Role
   active?: boolean
   deleted?: boolean
+  maxDevices?: number
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -920,6 +1008,7 @@ export type UserUncheckedCreateWithoutVoidedInvoicesInput = {
   role?: $Enums.Role
   active?: boolean
   deleted?: boolean
+  maxDevices?: number
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutWaiterInput
@@ -952,6 +1041,7 @@ export type UserUpdateWithoutInvoicesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxDevices?: Prisma.IntFieldUpdateOperationsInput | number
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutUsersNestedInput
@@ -970,6 +1060,7 @@ export type UserUncheckedUpdateWithoutInvoicesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxDevices?: Prisma.IntFieldUpdateOperationsInput | number
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutWaiterNestedInput
@@ -997,6 +1088,7 @@ export type UserUpdateWithoutVoidedInvoicesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxDevices?: Prisma.IntFieldUpdateOperationsInput | number
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutUsersNestedInput
@@ -1015,6 +1107,7 @@ export type UserUncheckedUpdateWithoutVoidedInvoicesInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxDevices?: Prisma.IntFieldUpdateOperationsInput | number
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutWaiterNestedInput
@@ -1031,6 +1124,7 @@ export type UserCreateWithoutLogsInput = {
   role?: $Enums.Role
   active?: boolean
   deleted?: boolean
+  maxDevices?: number
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   branch: Prisma.BranchCreateNestedOneWithoutUsersInput
@@ -1049,6 +1143,7 @@ export type UserUncheckedCreateWithoutLogsInput = {
   role?: $Enums.Role
   active?: boolean
   deleted?: boolean
+  maxDevices?: number
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutWaiterInput
@@ -1081,6 +1176,7 @@ export type UserUpdateWithoutLogsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxDevices?: Prisma.IntFieldUpdateOperationsInput | number
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneRequiredWithoutUsersNestedInput
@@ -1099,6 +1195,7 @@ export type UserUncheckedUpdateWithoutLogsInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxDevices?: Prisma.IntFieldUpdateOperationsInput | number
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutWaiterNestedInput
@@ -1115,6 +1212,7 @@ export type UserCreateManyBranchInput = {
   role?: $Enums.Role
   active?: boolean
   deleted?: boolean
+  maxDevices?: number
   grants?: Prisma.UserCreategrantsInput | string[]
   createdAt?: Date | string
 }
@@ -1127,6 +1225,7 @@ export type UserUpdateWithoutBranchInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxDevices?: Prisma.IntFieldUpdateOperationsInput | number
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUpdateManyWithoutWaiterNestedInput
@@ -1144,6 +1243,7 @@ export type UserUncheckedUpdateWithoutBranchInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxDevices?: Prisma.IntFieldUpdateOperationsInput | number
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutWaiterNestedInput
@@ -1161,6 +1261,7 @@ export type UserUncheckedUpdateManyWithoutBranchInput = {
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxDevices?: Prisma.IntFieldUpdateOperationsInput | number
   grants?: Prisma.UserUpdategrantsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1241,6 +1342,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   role?: boolean
   active?: boolean
   deleted?: boolean
+  maxDevices?: boolean
   grants?: boolean
   createdAt?: boolean
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
@@ -1261,6 +1363,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   role?: boolean
   active?: boolean
   deleted?: boolean
+  maxDevices?: boolean
   grants?: boolean
   createdAt?: boolean
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
@@ -1275,6 +1378,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   role?: boolean
   active?: boolean
   deleted?: boolean
+  maxDevices?: boolean
   grants?: boolean
   createdAt?: boolean
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
@@ -1289,11 +1393,12 @@ export type UserSelectScalar = {
   role?: boolean
   active?: boolean
   deleted?: boolean
+  maxDevices?: boolean
   grants?: boolean
   createdAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "name" | "username" | "passwordHash" | "role" | "active" | "deleted" | "grants" | "createdAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "name" | "username" | "passwordHash" | "role" | "active" | "deleted" | "maxDevices" | "grants" | "createdAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   orders?: boolean | Prisma.User$ordersArgs<ExtArgs>
@@ -1329,6 +1434,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     role: $Enums.Role
     active: boolean
     deleted: boolean
+    maxDevices: number
     grants: string[]
     createdAt: Date
   }, ExtArgs["result"]["user"]>
@@ -1768,6 +1874,7 @@ export interface UserFieldRefs {
   readonly role: Prisma.FieldRef<"User", 'Role'>
   readonly active: Prisma.FieldRef<"User", 'Boolean'>
   readonly deleted: Prisma.FieldRef<"User", 'Boolean'>
+  readonly maxDevices: Prisma.FieldRef<"User", 'Int'>
   readonly grants: Prisma.FieldRef<"User", 'String[]'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
 }

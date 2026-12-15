@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { DUMMY_HASH, verifyPassword } from "@/lib/password";
-import { createSession, destroySession, getSessionUser } from "@/lib/session";
+import { createSession, destroySession, getOrCreateDeviceId, getSessionUser } from "@/lib/session";
 
 const schema = z.object({
   username: z.string().trim().toLowerCase().min(1).max(50),
@@ -33,7 +33,26 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     return { error: "اسم المستخدم أو كلمة المرور غير صحيحة" };
   }
 
-  await createSession(user.id);
+  const deviceId = await getOrCreateDeviceId();
+  if (user.role !== "SUPER_ADMIN") {
+    const now = new Date();
+    const activeSessions = await db.session.findMany({
+      where: { userId: user.id, expiresAt: { gte: now } },
+      select: { id: true, deviceId: true },
+    });
+    const otherDevices = new Set(
+      activeSessions
+        .filter((s) => s.deviceId !== deviceId)
+        .map((s) => s.deviceId ?? s.id),
+    );
+    if (otherDevices.size >= user.maxDevices) {
+      return {
+        error: `تم الوصول للحد الأقصى للأجهزة المسموح بها لهذا الحساب (${user.maxDevices}). تواصل مع المدير أو سجّل الخروج من جهاز آخر.`,
+      };
+    }
+  }
+
+  await createSession(user.id, deviceId);
   await db.activityLog.create({
     data: { branchId: user.branchId, userId: user.id, action: "LOGIN", entity: "auth", entityId: username },
   });

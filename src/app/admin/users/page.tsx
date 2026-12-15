@@ -7,7 +7,7 @@ import AppShell from "@/components/AppShell";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import ConfirmButton from "@/app/menu/ConfirmButton";
 import UserForm from "./UserForm";
-import { deleteSubscriber, setUserActive, updateSubscriber } from "./actions";
+import { deleteSubscriber, revokeUserSessions, setUserActive, updateSubscriber } from "./actions";
 
 const field = "min-h-10 rounded-xl border border-[#e3e6f2] bg-white px-3 text-xs";
 
@@ -20,11 +20,12 @@ export default async function UsersPage() {
       branch: { select: { name: true, businessType: true, currency: true } },
       _count: { select: { invoices: true, logs: true } },
       logs: { orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true } },
-      sessions: { orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true } },
+      sessions: { orderBy: { createdAt: "desc" }, select: { id: true, deviceId: true, createdAt: true, expiresAt: true } },
     },
     orderBy: { createdAt: "desc" },
   });
   const nowMs = subscribers.reduce((m) => m, 0) || new Date().getTime();
+  const nowDate = new Date(nowMs);
 
   const activeCount = subscribers.filter((u) => u.active).length;
 
@@ -68,6 +69,9 @@ export default async function UsersPage() {
             const lastLog = u.logs[0]?.createdAt ?? null;
             const lastSess = u.sessions[0]?.createdAt ?? null;
             const lastUsed = lastLog && lastSess ? (lastLog > lastSess ? lastLog : lastSess) : (lastLog ?? lastSess);
+            const activeDeviceCount = new Set(
+              u.sessions.filter((s) => s.expiresAt >= nowDate).map((s) => s.deviceId ?? s.id),
+            ).size;
             return (
               <div key={u.id} className="ck-card flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-2">
@@ -91,6 +95,9 @@ export default async function UsersPage() {
                       </span>
                       <span className="rounded-lg bg-[#f5f6fb] px-2 py-0.5">
                         آخر دخول/نشاط: {lastUsed ? <span dir="ltr">{fmtDateTime(lastUsed)}</span> : "لم يستخدم بعد"}
+                      </span>
+                      <span className="rounded-lg bg-[#eef0fa] px-2 py-0.5 text-[#3d4592]">
+                        الأجهزة النشطة: <b className="ck-num">{activeDeviceCount}</b> / <b className="ck-num">{u.maxDevices}</b>
                       </span>
                     </div>
                   </div>
@@ -148,10 +155,31 @@ export default async function UsersPage() {
                     <option value="ILS">₪ شيكل</option>
                     <option value="EUR">€ يورو</option>
                   </select>
+                  <label className="flex items-center gap-1 rounded-xl border border-[#e3e6f2] bg-[#f5f6fb]/60 px-2 text-[11px] font-bold text-[#646b8c]">
+                    أجهزة:
+                    <input
+                      name="maxDevices"
+                      type="number"
+                      min={1}
+                      max={20}
+                      defaultValue={u.maxDevices}
+                      dir="ltr"
+                      aria-label="عدد الأجهزة المسموح بها"
+                      className="min-h-8 w-12 rounded-lg border border-[#e3e6f2] bg-white px-1 text-center text-xs font-bold text-[#1b1f3b]"
+                    />
+                  </label>
                   <button className="min-h-10 rounded-xl bg-[#4d56a7] px-3 text-xs font-bold text-white">
                     حفظ الخدمة
                   </button>
                 </form>
+                {activeDeviceCount > 0 && (
+                  <form action={revokeUserSessions} className="flex justify-end">
+                    <input type="hidden" name="id" value={u.id} />
+                    <button className="min-h-8 rounded-lg border border-[#e3e6f2] bg-[#f5f6fb] px-3 text-[11px] font-bold text-[#646b8c] hover:text-[#d64545]">
+                      تسجيل خروج الأجهزة النشطة ({activeDeviceCount})
+                    </button>
+                  </form>
+                )}
               </div>
             );
           })}

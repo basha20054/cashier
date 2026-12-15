@@ -25,6 +25,19 @@ export default function UserForm() {
         </select>
       </div>
 
+      <label className="flex items-center justify-between gap-2 rounded-xl border border-[#e3e6f2] bg-[#f5f6fb]/60 px-3 py-2">
+        <span className="text-xs font-bold text-[#1b1f3b]">عدد الأجهزة المسموح بها لهذا الحساب</span>
+        <input
+          name="maxDevices"
+          type="number"
+          min={1}
+          max={20}
+          defaultValue={1}
+          dir="ltr"
+          className="min-h-9 w-20 rounded-lg border border-[#e3e6f2] bg-white px-2 text-center text-sm font-bold text-[#1b1f3b]"
+        />
+      </label>
+
       <div className="flex flex-col gap-1.5">
         <span className="text-xs font-bold text-[#646b8c]">نوع الخدمة المطلوبة</span>
         <div className="grid gap-2 sm:grid-cols-2">

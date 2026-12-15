@@ -12,6 +12,7 @@ const createSchema = z.object({
   password: z.string().min(8).max(200),
   businessType: z.enum(["RESTAURANT", "SHOP", "PRODUCE", "PHARMACY", "DEBT_BOOK"]),
   currency: z.enum(["ILS", "EUR"]).default("ILS"),
+  maxDevices: z.coerce.number().int().min(1).max(20).default(1),
 });
 
 export type UserFormState = { error?: string; ok?: boolean } | undefined;
@@ -22,7 +23,7 @@ export async function createUser(_prev: UserFormState, fd: FormData): Promise<Us
   if (!parsed.success) {
     return { error: "تحقق من البيانات: الاسم، واسم دخول إنجليزي (3 أحرف فأكثر)، وكلمة مرور 8 أحرف فأكثر، ونوع الخدمة" };
   }
-  const { name, shopName, username, password, businessType, currency } = parsed.data;
+  const { name, shopName, username, password, businessType, currency, maxDevices } = parsed.data;
   const branchName = shopName?.trim() || name;
 
   try {
@@ -38,6 +39,7 @@ export async function createUser(_prev: UserFormState, fd: FormData): Promise<Us
           username,
           role: "ADMIN",
           passwordHash,
+          maxDevices,
           grants: [],
         },
       });
@@ -66,6 +68,7 @@ const updateSchema = z.object({
   shopName: z.string().trim().min(2).max(60),
   businessType: z.enum(["RESTAURANT", "SHOP", "PRODUCE", "PHARMACY", "DEBT_BOOK"]),
   currency: z.enum(["ILS", "EUR"]).default("ILS"),
+  maxDevices: z.coerce.number().int().min(1).max(20).optional(),
 });
 
 export async function updateSubscriber(fd: FormData): Promise<void> {
@@ -73,12 +76,13 @@ export async function updateSubscriber(fd: FormData): Promise<void> {
   const parsed = updateSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return;
 
-  const { id, shopName, businessType, currency } = parsed.data;
+  const { id, shopName, businessType, currency, maxDevices } = parsed.data;
   const target = await db.user.findUnique({ where: { id }, select: { id: true, role: true, branchId: true } });
   if (!target || target.role === "SUPER_ADMIN") return;
 
   await db.$transaction([
     db.branch.update({ where: { id: target.branchId }, data: { name: shopName, businessType, currency } }),
+    ...(maxDevices !== undefined ? [db.user.update({ where: { id: target.id }, data: { maxDevices } })] : []),
     db.activityLog.create({
       data: {
         branchId: target.branchId,
@@ -86,7 +90,29 @@ export async function updateSubscriber(fd: FormData): Promise<void> {
         action: "SUBSCRIBER_UPDATED",
         entity: "User",
         entityId: target.id,
-        details: { shopName, businessType, currency },
+        details: { shopName, businessType, currency, maxDevices },
+      },
+    }),
+  ]);
+  revalidatePath("/admin/users");
+}
+
+export async function revokeUserSessions(fd: FormData): Promise<void> {
+  const admin = await requirePermission("users:manage");
+  const id = String(fd.get("id") ?? "");
+  const target = await db.user.findUnique({ where: { id }, select: { id: true, role: true, branchId: true, username: true } });
+  if (!target || target.role === "SUPER_ADMIN") return;
+
+  await db.$transaction([
+    db.session.deleteMany({ where: { userId: target.id } }),
+    db.activityLog.create({
+      data: {
+        branchId: target.branchId,
+        userId: admin.id,
+        action: "SUBSCRIBER_SESSIONS_REVOKED",
+        entity: "User",
+        entityId: target.id,
+        details: { username: target.username },
       },
     }),
   ]);

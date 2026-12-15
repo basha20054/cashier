@@ -108,6 +108,7 @@ export const UserScalarFieldEnum = {
   role: 'role',
   active: 'active',
   deleted: 'deleted',
+  maxDevices: 'maxDevices',
   grants: 'grants',
   createdAt: 'createdAt'
 } as const
@@ -119,6 +120,7 @@ export const SessionScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   tokenHash: 'tokenHash',
+  deviceId: 'deviceId',
   createdAt: 'createdAt',
   expiresAt: 'expiresAt'
 } as const
