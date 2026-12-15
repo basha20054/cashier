@@ -92,6 +92,7 @@ const paySchema = z.object({
   method: z.enum(["CASH", "DIGITAL", "DEBT"]),
   clientUuid: z.string().uuid(),
   debtorId: z.string().uuid().optional(),
+  provider: z.enum(["BANK_OF_PALESTINE", "PALPAY", "JAWWAL_PAY"]).optional(),
 });
 
 /**
@@ -104,9 +105,10 @@ export async function payOrder(
   method: "CASH" | "DIGITAL" | "DEBT",
   clientUuid: string,
   debtorId?: string,
+  provider?: string,
 ): Promise<Result & { invoiceId?: string }> {
   const user = await requirePermission("payments:create");
-  const parsed = paySchema.safeParse({ orderId, method, clientUuid, debtorId });
+  const parsed = paySchema.safeParse({ orderId, method, clientUuid, debtorId, provider });
   if (!parsed.success) return { error: "بيانات غير صالحة" };
   if (method === "DEBT" && !parsed.data.debtorId) {
     return { error: "اختر اسم الزبون من دفتر الديون" };
@@ -168,7 +170,13 @@ export async function payOrder(
                 unitCostCents: it.product?.costCents ?? 0,
               })),
             },
-            payments: { create: { method, amountCents: subtotal } },
+            payments: {
+              create: {
+                method,
+                provider: method === "DIGITAL" ? (parsed.data.provider ?? null) : null,
+                amountCents: subtotal,
+              },
+            },
           },
         });
 

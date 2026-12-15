@@ -12,6 +12,8 @@ import {
   saveOfflineInvoice,
   setOfflineCache,
 } from "@/lib/offline-db";
+import BankProviderPicker from "@/components/BankProviderPicker";
+import type { PaymentProviderId } from "@/lib/payment-providers";
 import { addItem, payOrder, requestBill, setItemQty } from "../actions";
 
 type Item = { id: string; productId: string; name: string; qty: number; unitPriceCents: number };
@@ -36,6 +38,7 @@ export default function OrderScreen(props: {
   const [offlineMode, setOfflineMode] = useState(false);
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState<Method | null>(null);
+  const [provider, setProvider] = useState<PaymentProviderId>("BANK_OF_PALESTINE");
   const [debtorId, setDebtorId] = useState(debtors[0]?.id ?? "");
   const payId = useRef<string | null>(null);
 
@@ -181,6 +184,7 @@ export default function OrderScreen(props: {
             clientUuid: uuid,
             tableId: table.id,
             method,
+            provider: method === "DIGITAL" ? provider : undefined,
             debtorId: method === "DEBT" ? debtorId : undefined,
             items: items.filter((i) => i.productId).map((i) => ({ productId: i.productId, qty: i.qty })),
           },
@@ -195,7 +199,13 @@ export default function OrderScreen(props: {
       }
 
       try {
-        const r = await payOrder(orderId, method, uuid, method === "DEBT" ? debtorId : undefined);
+        const r = await payOrder(
+          orderId,
+          method,
+          uuid,
+          method === "DEBT" ? debtorId : undefined,
+          method === "DIGITAL" ? provider : undefined,
+        );
         if (r.invoiceId) router.push(`/invoices/${r.invoiceId}`);
         else setError(r.error ?? "تعذّر إتمام الدفع");
       } catch {
@@ -289,6 +299,9 @@ export default function OrderScreen(props: {
                 تأكيد {confirm === "DEBT" ? "تسجيل دين" : "دفع"} {formatMoney(total)}{" "}
                 {confirm === "CASH" ? "نقداً" : confirm === "DIGITAL" ? "إلكترونياً" : ""}؟
               </p>
+              {confirm === "DIGITAL" && (
+                <BankProviderPicker value={provider} onChange={setProvider} />
+              )}
               {confirm === "DEBT" && (
                 debtors.length === 0 ? (
                   <p className="rounded-xl bg-[#fff3e4] p-2.5 text-center text-xs font-bold text-[#7a4212]">

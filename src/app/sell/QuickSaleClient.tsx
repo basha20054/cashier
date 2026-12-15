@@ -7,6 +7,8 @@ import { formatPharmacyStock, formatQty, type BusinessType } from "@/lib/busines
 import { newUuid } from "@/lib/uuid";
 import { enqueueSyncItem, saveOfflineInvoice, setOfflineCache } from "@/lib/offline-db";
 import BarcodeScanButton from "@/components/BarcodeScanButton";
+import BankProviderPicker from "@/components/BankProviderPicker";
+import type { PaymentProviderId } from "@/lib/payment-providers";
 import { createQuickSale } from "./actions";
 
 type Product = {
@@ -91,6 +93,7 @@ export default function QuickSaleClient({
   const [customQty, setCustomQty] = useState("1");
 
   const [confirm, setConfirm] = useState<"CASH" | "DIGITAL" | "DEBT" | null>(null);
+  const [provider, setProvider] = useState<PaymentProviderId>("BANK_OF_PALESTINE");
   const [debtorId, setDebtorId] = useState(debtors[0]?.id ?? "");
   const [error, setError] = useState("");
   const payId = useRef<string | null>(null);
@@ -211,6 +214,7 @@ export default function QuickSaleClient({
       const payload = {
         clientUuid: uuid,
         method,
+        provider: method === "DIGITAL" ? provider : undefined,
         debtorId: method === "DEBT" ? debtorId : undefined,
         label: label.trim() || undefined,
         items: cart.map((l) => ({
@@ -589,6 +593,9 @@ export default function QuickSaleClient({
                 <span className="ck-num">{formatMoney(totalCents, currency)}</span>{" "}
                 {confirm === "CASH" ? "نقداً" : confirm === "DIGITAL" ? "إلكترونياً" : ""}؟
               </p>
+              {confirm === "DIGITAL" && (
+                <BankProviderPicker value={provider} onChange={setProvider} />
+              )}
               {confirm === "DEBT" && (
                 debtors.length === 0 ? (
                   <p className="rounded-xl bg-[#fff3e4] p-2.5 text-center text-xs font-bold text-[#7a4212]">

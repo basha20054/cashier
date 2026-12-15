@@ -20,6 +20,7 @@ const lineSchema = z.object({
 const quickSaleSchema = z.object({
   clientUuid: z.string().uuid(),
   method: z.enum(["CASH", "DIGITAL", "DEBT"]),
+  provider: z.enum(["BANK_OF_PALESTINE", "PALPAY", "JAWWAL_PAY"]).optional(),
   debtorId: z.string().uuid().optional(),
   label: z.string().trim().max(40).optional(),
   items: z.array(lineSchema).min(1).max(80),
@@ -211,7 +212,13 @@ export async function createQuickSale(input: QuickSaleInput): Promise<{ invoiceI
                 unitCostCents: r.unitCostCents,
               })),
             },
-            payments: { create: { method: data.method, amountCents: subtotal } },
+            payments: {
+              create: {
+                method: data.method,
+                provider: data.method === "DIGITAL" ? (data.provider ?? null) : null,
+                amountCents: subtotal,
+              },
+            },
           },
         });
 

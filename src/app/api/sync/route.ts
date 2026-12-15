@@ -27,6 +27,7 @@ const tablePaySchema = z.object({
   clientUuid: z.string().uuid(),
   tableId: z.string().uuid(),
   method: z.enum(["CASH", "DIGITAL", "DEBT"]),
+  provider: z.enum(["BANK_OF_PALESTINE", "PALPAY", "JAWWAL_PAY"]).optional(),
   debtorId: z.string().uuid().optional(),
   items: z.array(tableItemSchema).min(1).max(100),
 });
@@ -278,7 +279,13 @@ export async function POST(req: Request) {
                   unitCostCents: r.unitCostCents,
                 })),
               },
-              payments: { create: { method: data.method, amountCents: subtotal } },
+              payments: {
+                create: {
+                  method: data.method,
+                  provider: data.method === "DIGITAL" ? (data.provider ?? null) : null,
+                  amountCents: subtotal,
+                },
+              },
             },
           });
 
