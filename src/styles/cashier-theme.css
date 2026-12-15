@@ -726,9 +726,29 @@
     --ck-cream: #2b211a;
     --ck-cream-border: #593c24;
     --ck-cream-text: #ffd5a8;
+    --ck-receivable-bg: #21274a;
+    --ck-receivable-border: #343d73;
+    --ck-receivable-text: #b4bcff;
+    --ck-payable-bg: #351f16;
+    --ck-payable-border: #5c3322;
+    --ck-payable-text: #fdba74;
+    --ck-available-bg: #21274a;
+    --ck-occupied-bg: #351f16;
+    --ck-awaiting-bg: #302315;
+    --ck-info-bg: #21274a;
+    --ck-danger-bg: #381820;
+    --ck-warning-bg: #302315;
+    --ck-success-bg: #133127;
     --ck-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
     --ck-shadow-md: 0 6px 18px rgba(0, 0, 0, 0.36);
   }
+  .ck-badge--available { --b-color: #b4bcff; }
+  .ck-badge--occupied  { --b-color: #fdba74; }
+  .ck-badge--awaiting  { --b-color: #fcd34d; }
+  .ck-badge--paid      { --b-color: #b4bcff; }
+  .ck-badge--unpaid    { --b-color: #fda4af; }
+  .ck-badge--partial   { --b-color: #fcd34d; }
+  .ck-badge--info      { --b-color: #b4bcff; }
   .ck-bottom-nav {
     background: #14182e;
     border-top: 1px solid #2a3159;

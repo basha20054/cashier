@@ -19,10 +19,51 @@
     color: #f5f6fb !important;
   }
 
-  .cashier-app .bg-white {
+  .cashier-app input::placeholder,
+  .cashier-app textarea::placeholder {
+    color: #8c94b8 !important;
+  }
+
+  .cashier-app .bg-white:not([class*="dark:bg-"]) {
     background-color: #171b33 !important;
     border-color: #2a3159;
   }
+
+  /* Ensure dark text utilities stay legible on dark surfaces */
+  .cashier-app .text-\[\#1b1f3b\]:not([class*="dark:text-"]) { color: #f5f6fb !important; }
+  .cashier-app .text-\[\#646b8c\]:not([class*="dark:text-"]) { color: #a6aed0 !important; }
+  .cashier-app .text-\[\#2e3575\]:not([class*="dark:text-"]),
+  .cashier-app .text-\[\#3d4592\]:not([class*="dark:text-"]),
+  .cashier-app .text-\[\#4d56a7\]:not([class*="dark:text-"]) { color: #a8b2ff !important; }
+  .cashier-app .text-\[\#1c8a5f\]:not([class*="dark:text-"]) { color: #34d399 !important; }
+  .cashier-app .text-\[\#7a4212\]:not([class*="dark:text-"]) { color: #fcd34d !important; }
+  .cashier-app .text-\[\#c95224\]:not([class*="dark:text-"]) { color: #fdba74 !important; }
+  .cashier-app .text-\[\#c0334d\]:not([class*="dark:text-"]),
+  .cashier-app .text-\[\#d64545\]:not([class*="dark:text-"]) { color: #fda4af !important; }
+
+  /* Darken light-mode tint backgrounds */
+  .cashier-app .bg-\[\#f5f6fb\]:not([class*="dark:bg-"]) { background-color: #111529 !important; }
+  .cashier-app .bg-\[\#f5f6fb\]\/60:not([class*="dark:bg-"]),
+  .cashier-app .bg-\[\#f5f6fb\]\/70:not([class*="dark:bg-"]) { background-color: rgba(17, 21, 41, 0.72) !important; }
+  .cashier-app .bg-\[\#eef0fa\]:not([class*="dark:bg-"]) { background-color: #21274a !important; }
+  .cashier-app .bg-\[\#e0f5ec\]:not([class*="dark:bg-"]) { background-color: #133127 !important; }
+  .cashier-app .bg-\[\#f2fcf5\]:not([class*="dark:bg-"]) { background-color: #171b33 !important; }
+  .cashier-app .bg-\[\#fff3e4\]:not([class*="dark:bg-"]) { background-color: #302315 !important; }
+  .cashier-app .bg-\[\#fff0ea\]:not([class*="dark:bg-"]) { background-color: #351f16 !important; }
+  .cashier-app .bg-\[\#fde8ec\]:not([class*="dark:bg-"]),
+  .cashier-app .bg-\[\#fdeaea\]:not([class*="dark:bg-"]) { background-color: #381820 !important; }
+
+  /* Darken light borders */
+  .cashier-app .border-\[\#e3e6f2\]:not([class*="dark:border-"]),
+  .cashier-app .border-\[\#e2e5f7\]:not([class*="dark:border-"]),
+  .cashier-app .border-\[\#ccd1ef\]:not([class*="dark:border-"]),
+  .cashier-app .border-\[\#f5f6fb\]:not([class*="dark:border-"]) { border-color: #2a3159 !important; }
+  .cashier-app .border-\[\#c4e2d0\]:not([class*="dark:border-"]),
+  .cashier-app .border-\[\#cdeed9\]:not([class*="dark:border-"]) { border-color: #234e3d !important; }
+  .cashier-app .border-\[\#ffd5a8\]:not([class*="dark:border-"]) { border-color: #5c4120 !important; }
+  .cashier-app .border-\[\#ffc7ad\]:not([class*="dark:border-"]) { border-color: #5c3322 !important; }
+  .cashier-app .border-\[\#f5c6cf\]:not([class*="dark:border-"]) { border-color: #5c2633 !important; }
+  .cashier-app .border-\[\#3d4592\]\/20:not([class*="dark:border-"]) { border-color: rgba(168, 178, 255, 0.25) !important; }
 }
 
 body {

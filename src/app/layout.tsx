@@ -11,13 +11,22 @@ export const metadata: Metadata = {
   title: "Cashier · دفتر الحسابات",
   description: "نظام كاشير ودفتر حسابات شامل للمحلات والكافيهات والمطاعم",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/logo.png", apple: "/logo.png" },
+  icons: {
+    icon: [
+      { url: "/logo.png", media: "(prefers-color-scheme: light)" },
+      { url: "/logo-dark.png", media: "(prefers-color-scheme: dark)" },
+    ],
+    apple: "/logo.png",
+  },
 };
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#4d56a7",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#4d56a7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1122" },
+  ],
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
