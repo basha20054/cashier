@@ -12,28 +12,22 @@ export default function LoginForm({ lang }: { lang: Lang }) {
     <>
       <div className="text-center">
         {/* New App Icon (adapts to Light & Dark mode) */}
-        <div className="mx-auto mb-2 size-24 overflow-hidden rounded-3xl shadow-[0_12px_28px_rgba(4,194,151,0.28)] dark:shadow-[0_12px_28px_rgba(0,0,0,0.5)]">
+        <div className="mx-auto mb-3 size-24 overflow-hidden rounded-3xl shadow-[0_12px_28px_rgba(4,194,151,0.28)] dark:shadow-[0_12px_28px_rgba(0,0,0,0.5)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/logo.png?v=4"
+            src="/logo.png?v=5"
             alt="كاشير"
             className="size-full object-cover dark:hidden"
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/logo-dark.png?v=4"
+            src="/logo-dark.png?v=5"
             alt="كاشير"
             className="hidden size-full object-cover dark:block"
           />
         </div>
-        {/* Old wordmark logo rendered as text underneath the new icon */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/brand-wordmark.png"
-          alt="كاشير"
-          className="mx-auto mb-1 h-9 w-auto object-contain dark:brightness-0 dark:invert"
-        />
-        <p className="mt-1 text-sm font-medium text-[#547276] dark:text-[#96b8bc]">{t.loginSubtitle}</p>
+        <h1 className="text-2xl font-extrabold text-[#0b2a2e] dark:text-[#eefaf7]">كاشير</h1>
+        <p className="mt-1 text-sm font-medium text-[#547276] dark:text-[#8cb6ba]">{t.loginSubtitle}</p>
       </div>
 
       <form action={action} className="ck-card ck-card--elevated flex flex-col gap-4 rounded-3xl p-5">

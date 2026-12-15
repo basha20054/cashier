@@ -1,5 +1,5 @@
-const STATIC_CACHE = "cashier-static-v4";
-const PAGES_CACHE = "cashier-pages-v4";
+const STATIC_CACHE = "cashier-static-v5";
+const PAGES_CACHE = "cashier-pages-v5";
 
 const PRECACHE_URLS = [
   "/",
@@ -13,7 +13,6 @@ const PRECACHE_URLS = [
   "/manifest.webmanifest",
   "/logo.png",
   "/logo-dark.png",
-  "/brand-wordmark.png",
   "/banks/bank-of-palestine.png",
   "/banks/palpay.png",
   "/banks/jawwal-pay.jpg",
@@ -65,7 +64,6 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/banks/") ||
     url.pathname === "/logo.png" ||
     url.pathname === "/logo-dark.png" ||
-    url.pathname === "/brand-wordmark.png" ||
     url.pathname === "/manifest.webmanifest"
   ) {
     event.respondWith(
