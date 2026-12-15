@@ -26,7 +26,7 @@ export default function LoginForm({ lang }: { lang: Lang }) {
             className="hidden size-full object-cover dark:block"
           />
         </div>
-        <h1 className="text-2xl font-extrabold text-[#0b2a2e] dark:text-[#eefaf7]">كاشير</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#0b2a2e] dark:text-[#eefaf7]">{t.appName}</h1>
         <p className="mt-1 text-sm font-medium text-[#547276] dark:text-[#8cb6ba]">{t.loginSubtitle}</p>
       </div>
 
