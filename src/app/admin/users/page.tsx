@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { BUSINESS_OPTIONS, getBusinessConfig } from "@/lib/business";
+import { fmtDateTime } from "@/lib/time";
 import { getLang } from "@/lib/i18n-server";
 import AppShell from "@/components/AppShell";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -15,9 +16,15 @@ export default async function UsersPage() {
   const lang = await getLang();
   const subscribers = await db.user.findMany({
     where: { role: { not: "SUPER_ADMIN" }, deleted: false },
-    include: { branch: { select: { name: true, businessType: true, currency: true } } },
+    include: {
+      branch: { select: { name: true, businessType: true, currency: true } },
+      _count: { select: { invoices: true, logs: true } },
+      logs: { orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true } },
+      sessions: { orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true } },
+    },
     orderBy: { createdAt: "desc" },
   });
+  const nowMs = subscribers.reduce((m) => m, 0) || new Date().getTime();
 
   const activeCount = subscribers.filter((u) => u.active).length;
 
@@ -57,6 +64,10 @@ export default async function UsersPage() {
         <div className="flex flex-col gap-3">
           {subscribers.map((u) => {
             const biz = getBusinessConfig(u.branch.businessType);
+            const daysJoined = Math.max(0, Math.floor((nowMs - u.createdAt.getTime()) / 86_400_000));
+            const lastLog = u.logs[0]?.createdAt ?? null;
+            const lastSess = u.sessions[0]?.createdAt ?? null;
+            const lastUsed = lastLog && lastSess ? (lastLog > lastSess ? lastLog : lastSess) : (lastLog ?? lastSess);
             return (
               <div key={u.id} className="ck-card flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-2">
@@ -70,6 +81,17 @@ export default async function UsersPage() {
                     </div>
                     <div className="mt-0.5 text-xs text-[#646b8c]">
                       {u.name} · <span dir="ltr">{u.username}</span>
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[#646b8c]">
+                      <span className="rounded-lg bg-[#f5f6fb] px-2 py-0.5">
+                        المدة: {daysJoined === 0 ? "اليوم" : `${daysJoined} يوم`}
+                      </span>
+                      <span className="rounded-lg bg-[#f5f6fb] px-2 py-0.5">
+                        الاستخدام: <b className="ck-num text-[#4d56a7]">{u._count.invoices}</b> فاتورة · <b className="ck-num text-[#4d56a7]">{u._count.logs}</b> نشاط
+                      </span>
+                      <span className="rounded-lg bg-[#f5f6fb] px-2 py-0.5">
+                        آخر دخول/نشاط: {lastUsed ? <span dir="ltr">{fmtDateTime(lastUsed)}</span> : "لم يستخدم بعد"}
+                      </span>
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
