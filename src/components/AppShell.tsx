@@ -94,7 +94,7 @@ export default async function AppShell({
     ...(canInvoices ? ["/invoices"] : []),
     ...(!isDebtBook && userCan(user, "purchases:manage") ? ["/purchases"] : []),
     "/more",
-    ...(isDebtBook ? [] : ["/offline-invoice"]),
+    "/offline-invoice",
   ];
 
   return (

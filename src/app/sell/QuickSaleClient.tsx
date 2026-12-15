@@ -233,6 +233,7 @@ export default function QuickSaleClient({
           cashierName,
           tableName: method === "DEBT" ? (chosenDebtor?.name ?? "دين") : (payload.label ?? (isPharmacy ? "صرف صيدلية" : "بيع مباشر")),
           method,
+          provider: method === "DIGITAL" ? provider : undefined,
           totalCents,
           createdAt: new Date().toISOString(),
           items: cart.map((l) => ({ name: l.name, qty: l.qty, unitPriceCents: l.unitPriceCents })),

@@ -1,16 +1,22 @@
-const STATIC_CACHE = "cashier-static-v2";
-const PAGES_CACHE = "cashier-pages-v2";
+const STATIC_CACHE = "cashier-static-v3";
+const PAGES_CACHE = "cashier-pages-v3";
 
 const PRECACHE_URLS = [
   "/",
   "/sell",
   "/menu",
   "/invoices",
+  "/invoices/debts",
   "/purchases",
   "/more",
   "/offline-invoice",
   "/manifest.webmanifest",
   "/logo.png",
+  "/logo-dark.png",
+  "/brand-wordmark.png",
+  "/banks/bank-of-palestine.png",
+  "/banks/palpay.png",
+  "/banks/jawwal-pay.jpg",
 ];
 
 self.addEventListener("install", (event) => {
@@ -53,10 +59,13 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
 
-  // Hashed static assets: cache-first
+  // Hashed static assets & brand/bank images: cache-first
   if (
     url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/banks/") ||
     url.pathname === "/logo.png" ||
+    url.pathname === "/logo-dark.png" ||
+    url.pathname === "/brand-wordmark.png" ||
     url.pathname === "/manifest.webmanifest"
   ) {
     event.respondWith(

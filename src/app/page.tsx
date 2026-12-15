@@ -46,6 +46,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             entriesCount: d._count.entries,
           }))}
           currency={cur}
+          branchName={user.branchName}
+          cashierName={user.name}
           errorMsg={e}
         />
       </AppShell>

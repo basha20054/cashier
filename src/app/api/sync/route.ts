@@ -6,6 +6,7 @@ import { getSessionUser } from "@/lib/session";
 import { userCan } from "@/lib/permissions";
 import { getBusinessConfig } from "@/lib/business";
 import { startOfDay, todayYmd } from "@/lib/time";
+import { getPaymentProvider } from "@/lib/payment-providers";
 import { createQuickSale, type QuickSaleInput } from "@/app/sell/actions";
 import { createPurchase, type PurchaseInput } from "@/app/purchases/actions";
 import { recordDebtCharge } from "@/lib/debt";
@@ -40,6 +41,29 @@ const expenseSchema = z.object({
   notes: z.string().trim().max(300).optional(),
 });
 
+const debtorCreateSchema = z.object({
+  name: z.string().trim().min(2).max(60),
+  phone: z.string().trim().max(30).nullable().optional(),
+});
+
+const debtAddSchema = z.object({
+  clientUuid: z.string().uuid(),
+  debtorId: z.string().optional(),
+  debtorName: z.string().trim().min(2).max(60),
+  amountCents: z.number().int().positive().max(2_000_000_000),
+  note: z.string().trim().max(120).optional(),
+});
+
+const debtPaySchema = z.object({
+  clientUuid: z.string().uuid(),
+  debtorId: z.string().optional(),
+  debtorName: z.string().trim().min(2).max(60),
+  amountCents: z.number().int().positive().max(2_000_000_000),
+  method: z.enum(["CASH", "DIGITAL"]),
+  provider: z.enum(["BANK_OF_PALESTINE", "PALPAY", "JAWWAL_PAY"]).optional(),
+  note: z.string().trim().max(120).optional(),
+});
+
 const dateToInstant = (ymd: string) =>
   ymd === todayYmd() ? new Date() : new Date(startOfDay(ymd).getTime() + 12 * 3600_000);
 
@@ -70,7 +94,7 @@ export async function POST(req: Request) {
     }
 
     if (kind === "EXPENSE") {
-      if (!userCan(user, "purchases:manage")) {
+      if (!userCan(user, "purchases:manage") && user.businessType !== "DEBT_BOOK") {
         return Response.json({ ok: false, error: "ليست لديك صلاحية للمصاريف" }, { status: 403 });
       }
       const parsed = expenseSchema.safeParse(payload);
@@ -101,8 +125,159 @@ export async function POST(req: Request) {
         if (!isUnique(err)) throw err;
       }
       revalidatePath("/purchases");
+      revalidatePath("/invoices");
       revalidatePath("/");
       return Response.json({ ok: true });
+    }
+
+    if (kind === "DEBTOR_CREATE") {
+      if (!userCan(user, "invoices:read_all")) {
+        return Response.json({ ok: false, error: "ليست لديك صلاحية لدفتر الديون" }, { status: 403 });
+      }
+      const parsed = debtorCreateSchema.safeParse(payload);
+      if (!parsed.success) return Response.json({ ok: false, error: "بيانات الزبون غير صالحة" }, { status: 400 });
+      const d = parsed.data;
+      try {
+        await db.debtor.create({
+          data: { branchId: user.branchId, name: d.name, phone: d.phone || null, balanceCents: 0 },
+        });
+      } catch (err) {
+        if (!isUnique(err)) throw err;
+      }
+      revalidatePath("/");
+      revalidatePath("/invoices/debts");
+      return Response.json({ ok: true });
+    }
+
+    if (kind === "DEBT_ADD") {
+      if (!userCan(user, "invoices:read_all")) {
+        return Response.json({ ok: false, error: "ليست لديك صلاحية لدفتر الديون" }, { status: 403 });
+      }
+      const parsed = debtAddSchema.safeParse(payload);
+      if (!parsed.success) return Response.json({ ok: false, error: "بيانات الدين غير صالحة" }, { status: 400 });
+      const d = parsed.data;
+      const existing = await db.invoice.findUnique({ where: { clientUuid: d.clientUuid } });
+      if (existing && existing.branchId === user.branchId) {
+        return Response.json({ ok: true, invoiceId: existing.id });
+      }
+
+      const invoiceId = await db.$transaction(async (tx) => {
+        let debtor = d.debtorId && !d.debtorId.startsWith("local-")
+          ? await tx.debtor.findFirst({ where: { id: d.debtorId, branchId: user.branchId } })
+          : null;
+        if (!debtor) {
+          debtor = await tx.debtor.findFirst({ where: { branchId: user.branchId, name: d.debtorName } });
+        }
+        if (!debtor) {
+          debtor = await tx.debtor.create({ data: { branchId: user.branchId, name: d.debtorName, balanceCents: 0 } });
+        }
+        const label = d.note || "تسجيل دين";
+        const agg = await tx.invoice.aggregate({ where: { branchId: user.branchId }, _max: { number: true } });
+        const number = (agg._max.number ?? 0) + 1;
+        const order = await tx.order.create({
+          data: {
+            branchId: user.branchId,
+            tableId: null,
+            waiterId: user.id,
+            status: "PAID",
+            items: { create: [{ productId: null, productName: label, qty: 1, unitPriceCents: d.amountCents }] },
+          },
+        });
+        const inv = await tx.invoice.create({
+          data: {
+            branchId: user.branchId,
+            number,
+            clientUuid: d.clientUuid,
+            orderId: order.id,
+            tableName: `دين - ${debtor.name}`,
+            subtotalCents: d.amountCents,
+            taxCents: 0,
+            totalCents: d.amountCents,
+            cogsCents: 0,
+            createdById: user.id,
+            items: { create: [{ productId: null, productName: label, qty: 1, unitPriceCents: d.amountCents, unitCostCents: 0 }] },
+            payments: { create: [{ method: "DEBT", amountCents: d.amountCents }] },
+          },
+        });
+        await tx.debtor.update({ where: { id: debtor.id }, data: { balanceCents: { decrement: d.amountCents } } });
+        await tx.debtEntry.create({
+          data: { branchId: user.branchId, debtorId: debtor.id, invoiceId: inv.id, amountCents: -d.amountCents, note: label },
+        });
+        return inv.id;
+      });
+      revalidatePath("/");
+      revalidatePath("/invoices");
+      revalidatePath("/invoices/debts");
+      return Response.json({ ok: true, invoiceId });
+    }
+
+    if (kind === "DEBT_PAY") {
+      if (!userCan(user, "invoices:read_all")) {
+        return Response.json({ ok: false, error: "ليست لديك صلاحية لدفتر الديون" }, { status: 403 });
+      }
+      const parsed = debtPaySchema.safeParse(payload);
+      if (!parsed.success) return Response.json({ ok: false, error: "بيانات السداد غير صالحة" }, { status: 400 });
+      const d = parsed.data;
+      const existing = await db.invoice.findUnique({ where: { clientUuid: d.clientUuid } });
+      if (existing && existing.branchId === user.branchId) {
+        return Response.json({ ok: true, invoiceId: existing.id });
+      }
+      const provObj = d.method === "DIGITAL" ? getPaymentProvider(d.provider) : null;
+      const invoiceId = await db.$transaction(async (tx) => {
+        let debtor = d.debtorId && !d.debtorId.startsWith("local-")
+          ? await tx.debtor.findFirst({ where: { id: d.debtorId, branchId: user.branchId } })
+          : null;
+        if (!debtor) {
+          debtor = await tx.debtor.findFirst({ where: { branchId: user.branchId, name: d.debtorName } });
+        }
+        if (!debtor) {
+          debtor = await tx.debtor.create({ data: { branchId: user.branchId, name: d.debtorName, balanceCents: 0 } });
+        }
+        const label = d.note || (provObj ? `سداد دين - ${provObj.label}` : "سداد دين نقدي");
+        const agg = await tx.invoice.aggregate({ where: { branchId: user.branchId }, _max: { number: true } });
+        const number = (agg._max.number ?? 0) + 1;
+        const order = await tx.order.create({
+          data: {
+            branchId: user.branchId,
+            tableId: null,
+            waiterId: user.id,
+            status: "PAID",
+            items: { create: [{ productId: null, productName: label, qty: 1, unitPriceCents: d.amountCents }] },
+          },
+        });
+        const inv = await tx.invoice.create({
+          data: {
+            branchId: user.branchId,
+            number,
+            clientUuid: d.clientUuid,
+            orderId: order.id,
+            tableName: `سداد - ${debtor.name}`,
+            subtotalCents: d.amountCents,
+            taxCents: 0,
+            totalCents: d.amountCents,
+            cogsCents: 0,
+            createdById: user.id,
+            items: { create: [{ productId: null, productName: label, qty: 1, unitPriceCents: d.amountCents, unitCostCents: 0 }] },
+            payments: { create: [{ method: d.method, provider: provObj?.id ?? null, amountCents: d.amountCents }] },
+          },
+        });
+        await tx.debtor.update({ where: { id: debtor.id }, data: { balanceCents: { increment: d.amountCents } } });
+        await tx.debtEntry.create({
+          data: {
+            branchId: user.branchId,
+            debtorId: debtor.id,
+            invoiceId: inv.id,
+            amountCents: d.amountCents,
+            provider: provObj?.id ?? null,
+            note: label,
+          },
+        });
+        return inv.id;
+      });
+      revalidatePath("/");
+      revalidatePath("/invoices");
+      revalidatePath("/invoices/debts");
+      return Response.json({ ok: true, invoiceId });
     }
 
     if (kind === "TABLE_ORDER_SAVE") {

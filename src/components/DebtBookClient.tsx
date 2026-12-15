@@ -1,7 +1,10 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { formatMoney } from "@/lib/money";
+import { useRouter } from "next/navigation";
+import { formatMoney, parseMoneyToCents } from "@/lib/money";
+import { newUuid } from "@/lib/uuid";
+import { enqueueSyncItem, getOfflineCache, saveOfflineInvoice, setOfflineCache } from "@/lib/offline-db";
 import { addDebtAction, createDebtor } from "@/app/invoices/debts/actions";
 import DebtPayForm from "./DebtPayForm";
 
@@ -13,19 +16,45 @@ export type DebtBookCustomer = {
   entriesCount: number;
 };
 
+const CACHE_KEY = "debt_book_customers_v1";
+
 export default function DebtBookClient({
-  customers,
+  customers: serverCustomers,
   currency,
+  branchName = "دفتر الديون",
+  cashierName = "المسؤول",
   errorMsg,
 }: {
   customers: DebtBookCustomer[];
   currency: string;
+  branchName?: string;
+  cashierName?: string;
   errorMsg?: string;
 }) {
+  const router = useRouter();
+  const [localCustomers, setLocalCustomers] = useState<DebtBookCustomer[] | null>(null);
+  const customers = localCustomers ?? serverCustomers;
+  const setCustomers = (next: DebtBookCustomer[]) => setLocalCustomers(next);
   const [query, setQuery] = useState("");
   const [addCustomerOpen, setAddCustomerOpen] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newPhone, setNewPhone] = useState("");
   const [debtTarget, setDebtTarget] = useState<DebtBookCustomer | null>(null);
+  const [debtAmount, setDebtAmount] = useState("");
+  const [debtNote, setDebtNote] = useState("");
   const [payTarget, setPayTarget] = useState<DebtBookCustomer | null>(null);
+  const [localError, setLocalError] = useState("");
+  const [pending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (serverCustomers.length > 0) {
+      setOfflineCache(CACHE_KEY, serverCustomers).catch(() => {});
+    } else {
+      getOfflineCache<DebtBookCustomer[]>(CACHE_KEY).then((cached) => {
+        if (cached && cached.length > 0) setLocalCustomers(cached);
+      });
+    }
+  }, [serverCustomers]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -41,6 +70,96 @@ export default function DebtBookClient({
     (sum, c) => sum + (c.balanceCents < 0 ? c.balanceCents : 0),
     0,
   );
+
+  const handleAddCustomer = (e: React.FormEvent<HTMLFormElement>) => {
+    if (navigator.onLine) return;
+    e.preventDefault();
+    setLocalError("");
+    const name = newName.trim().replace(/\s+/g, " ");
+    const phone = newPhone.trim().slice(0, 30) || null;
+    if (name.length < 2) {
+      setLocalError("اكتب اسم الزبون (حرفين فأكثر)");
+      return;
+    }
+    if (customers.some((c) => c.name === name)) {
+      setLocalError("هذا الاسم موجود مسبقاً في دفتر الديون");
+      return;
+    }
+    startTransition(async () => {
+      const uuid = newUuid();
+      await enqueueSyncItem({
+        id: uuid,
+        kind: "DEBTOR_CREATE",
+        label: `إضافة زبون: ${name}`,
+        payload: { name, phone },
+        createdAt: Date.now(),
+      });
+      const created: DebtBookCustomer = {
+        id: `local-${uuid}`,
+        name,
+        phone,
+        balanceCents: 0,
+        entriesCount: 0,
+      };
+      const next = [created, ...customers];
+      setCustomers(next);
+      await setOfflineCache(CACHE_KEY, next);
+      setNewName("");
+      setNewPhone("");
+      setAddCustomerOpen(false);
+    });
+  };
+
+  const handleAddDebt = (e: React.FormEvent<HTMLFormElement>) => {
+    if (!debtTarget) return;
+    if (navigator.onLine && !debtTarget.id.startsWith("local-")) return;
+    e.preventDefault();
+    setLocalError("");
+    const cents = parseMoneyToCents(debtAmount);
+    if (cents === null || cents <= 0) {
+      setLocalError("أدخل مبلغ دين صالحاً");
+      return;
+    }
+    const target = debtTarget;
+    const label = debtNote.trim().slice(0, 120) || "تسجيل دين";
+    startTransition(async () => {
+      const uuid = newUuid();
+      await saveOfflineInvoice({
+        uuid,
+        branchName,
+        cashierName,
+        tableName: `دين - ${target.name}`,
+        method: "DEBT",
+        totalCents: cents,
+        createdAt: new Date().toISOString(),
+        items: [{ name: label, qty: 1, unitPriceCents: cents }],
+      });
+      await enqueueSyncItem({
+        id: uuid,
+        kind: "DEBT_ADD",
+        label: `دين ${target.name} · ${formatMoney(cents, currency)}`,
+        payload: {
+          clientUuid: uuid,
+          debtorId: target.id,
+          debtorName: target.name,
+          amountCents: cents,
+          note: label,
+        },
+        createdAt: Date.now(),
+      });
+      const next = customers.map((c) =>
+        c.id === target.id
+          ? { ...c, balanceCents: c.balanceCents - cents, entriesCount: c.entriesCount + 1 }
+          : c,
+      );
+      setCustomers(next);
+      await setOfflineCache(CACHE_KEY, next);
+      setDebtAmount("");
+      setDebtNote("");
+      setDebtTarget(null);
+      router.push(`/offline-invoice?uuid=${uuid}`);
+    });
+  };
 
   return (
     <div className="flex flex-col gap-3 pb-6">
@@ -80,9 +199,9 @@ export default function DebtBookClient({
         </div>
       </div>
 
-      {errorMsg && (
+      {(errorMsg || localError) && (
         <p role="alert" className="rounded-xl bg-[#fdeaea] p-3 text-xs font-bold text-[#d64545]">
-          {errorMsg}
+          {localError || errorMsg}
         </p>
       )}
 
@@ -99,27 +218,38 @@ export default function DebtBookClient({
       {filtered.length === 0 ? (
         <div className="ck-card text-center text-sm text-[#646b8c]">
           {customers.length === 0
-            ? "لا يوجد زبائن بعد. اضغط على زر «إضافة زبون» الدائري في أعلى يسار الشاشة."
+            ? "لا يوجد زبائن بعد. اضغط على زر «إضافة زبون» الدائري في أسفل يسار الشاشة."
             : "لا توجد نتائج مطابقة للبحث."}
         </div>
       ) : (
         <div className="flex flex-col gap-2.5">
           {filtered.map((c) => {
             const hasDebt = c.balanceCents < 0;
+            const isLocal = c.id.startsWith("local-");
             return (
               <div key={c.id} className="ck-card flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-3">
-                  <Link href={`/invoices/debts/${c.id}`} className="min-w-0 flex-1">
-                    <b className="block truncate text-base text-[#1b1f3b]">{c.name}</b>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#646b8c]">
-                      {c.phone && (
-                        <span dir="ltr" className="font-semibold">
-                          {c.phone}
-                        </span>
-                      )}
-                      <span>· {c.entriesCount} فاتورة وحركة</span>
+                  {isLocal ? (
+                    <div className="min-w-0 flex-1">
+                      <b className="block truncate text-base text-[#1b1f3b]">{c.name}</b>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#646b8c]">
+                        {c.phone && <span dir="ltr" className="font-semibold">{c.phone}</span>}
+                        <span>· محفوظ محلياً (بانتظار المزامنة)</span>
+                      </div>
                     </div>
-                  </Link>
+                  ) : (
+                    <Link href={`/invoices/debts/${c.id}`} className="min-w-0 flex-1">
+                      <b className="block truncate text-base text-[#1b1f3b]">{c.name}</b>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#646b8c]">
+                        {c.phone && (
+                          <span dir="ltr" className="font-semibold">
+                            {c.phone}
+                          </span>
+                        )}
+                        <span>· {c.entriesCount} فاتورة وحركة</span>
+                      </div>
+                    </Link>
+                  )}
                   <div className="text-left">
                     <b
                       className={`ck-num text-lg ${
@@ -131,7 +261,7 @@ export default function DebtBookClient({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2">
+                <div className={`grid gap-2 ${isLocal ? "grid-cols-2" : "grid-cols-3"}`}>
                   <button
                     type="button"
                     onClick={() => setDebtTarget(c)}
@@ -146,12 +276,14 @@ export default function DebtBookClient({
                   >
                     سداد
                   </button>
-                  <Link
-                    href={`/invoices/debts/${c.id}`}
-                    className="grid min-h-10 place-items-center rounded-xl bg-[#eef0fa] px-2 text-xs font-extrabold text-[#3d4592] transition hover:opacity-90"
-                  >
-                    السجل والفواتير
-                  </Link>
+                  {!isLocal && (
+                    <Link
+                      href={`/invoices/debts/${c.id}`}
+                      className="grid min-h-10 place-items-center rounded-xl bg-[#eef0fa] px-2 text-xs font-extrabold text-[#3d4592] transition hover:opacity-90"
+                    >
+                      السجل والفواتير
+                    </Link>
+                  )}
                 </div>
               </div>
             );
@@ -173,7 +305,7 @@ export default function DebtBookClient({
                 إغلاق
               </button>
             </div>
-            <form action={createDebtor} className="flex flex-col gap-3">
+            <form action={createDebtor} onSubmit={handleAddCustomer} className="flex flex-col gap-3">
               <input type="hidden" name="redirectTo" value="/" />
               <label className="flex flex-col gap-1">
                 <span className="text-xs font-bold text-[#646b8c]">اسم الزبون</span>
@@ -182,6 +314,8 @@ export default function DebtBookClient({
                   required
                   minLength={2}
                   maxLength={60}
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
                   autoFocus
                   placeholder="مثال: أحمد محمد"
                   className="min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm text-[#1b1f3b]"
@@ -194,15 +328,18 @@ export default function DebtBookClient({
                   type="tel"
                   dir="ltr"
                   maxLength={30}
+                  value={newPhone}
+                  onChange={(e) => setNewPhone(e.target.value)}
                   placeholder="059xxxxxxx"
                   className="min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-left text-sm text-[#1b1f3b]"
                 />
               </label>
               <button
                 type="submit"
-                className="min-h-11 rounded-xl bg-[#4d56a7] text-sm font-extrabold text-white"
+                disabled={pending}
+                className="min-h-11 rounded-xl bg-[#4d56a7] text-sm font-extrabold text-white disabled:opacity-50"
               >
-                حفظ الزبون
+                {pending ? "جارٍ الحفظ..." : "حفظ الزبون"}
               </button>
             </form>
           </div>
@@ -230,7 +367,7 @@ export default function DebtBookClient({
                 إغلاق
               </button>
             </div>
-            <form action={addDebtAction} className="flex flex-col gap-3">
+            <form action={addDebtAction} onSubmit={handleAddDebt} className="flex flex-col gap-3">
               <input type="hidden" name="debtorId" value={debtTarget.id} />
               <input type="hidden" name="redirectTo" value="/" />
               <label className="flex flex-col gap-1">
@@ -239,6 +376,8 @@ export default function DebtBookClient({
                   name="amount"
                   required
                   autoFocus
+                  value={debtAmount}
+                  onChange={(e) => setDebtAmount(e.target.value)}
                   inputMode="decimal"
                   dir="ltr"
                   placeholder="0.00"
@@ -250,15 +389,18 @@ export default function DebtBookClient({
                 <input
                   name="note"
                   maxLength={120}
+                  value={debtNote}
+                  onChange={(e) => setDebtNote(e.target.value)}
                   placeholder="مثال: بضاعة / طلب بتاريخ اليوم"
                   className="min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm text-[#1b1f3b]"
                 />
               </label>
               <button
                 type="submit"
-                className="min-h-11 rounded-xl bg-[#c95224] text-sm font-extrabold text-white"
+                disabled={pending}
+                className="min-h-11 rounded-xl bg-[#c95224] text-sm font-extrabold text-white disabled:opacity-50"
               >
-                تسجيل الدين ورفع الفاتورة
+                {pending ? "جارٍ الحفظ..." : "تسجيل الدين ورفع الفاتورة"}
               </button>
             </form>
           </div>
@@ -291,12 +433,25 @@ export default function DebtBookClient({
             </div>
             <DebtPayForm
               debtorId={payTarget.id}
+              debtorName={payTarget.name}
+              branchName={branchName}
+              cashierName={cashierName}
               redirectTo="/"
               defaultAmount={
                 payTarget.balanceCents < 0
                   ? (Math.abs(payTarget.balanceCents) / 100).toString()
                   : undefined
               }
+              onOfflineSaved={async (cents) => {
+                const next = customers.map((c) =>
+                  c.id === payTarget.id
+                    ? { ...c, balanceCents: c.balanceCents + cents, entriesCount: c.entriesCount + 1 }
+                    : c,
+                );
+                setCustomers(next);
+                await setOfflineCache(CACHE_KEY, next);
+                setPayTarget(null);
+              }}
             />
           </div>
         </div>

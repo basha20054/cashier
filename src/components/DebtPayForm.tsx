@@ -1,32 +1,100 @@
 "use client";
-import { useState } from "react";
-import { PAYMENT_PROVIDERS, type PaymentProviderId } from "@/lib/payment-providers";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { formatMoney, parseMoneyToCents } from "@/lib/money";
+import { newUuid } from "@/lib/uuid";
+import { enqueueSyncItem, saveOfflineInvoice } from "@/lib/offline-db";
+import { getPaymentProvider, PAYMENT_PROVIDERS, type PaymentProviderId } from "@/lib/payment-providers";
 import { payDebtor } from "@/app/invoices/debts/actions";
 
 export default function DebtPayForm({
   debtorId,
+  debtorName = "زبون",
+  branchName = "دفتر الديون",
+  cashierName = "المسؤول",
   redirectTo,
   defaultAmount,
+  onOfflineSaved,
 }: {
   debtorId: string;
+  debtorName?: string;
+  branchName?: string;
+  cashierName?: string;
   redirectTo: string;
   defaultAmount?: string;
+  onOfflineSaved?: (amountCents: number) => void;
 }) {
+  const router = useRouter();
   const [method, setMethod] = useState<"CASH" | "DIGITAL">("CASH");
   const [provider, setProvider] = useState<PaymentProviderId>("BANK_OF_PALESTINE");
+  const [amount, setAmount] = useState(defaultAmount ?? "");
+  const [note, setNote] = useState("");
+  const [localError, setLocalError] = useState("");
+  const [pending, startTransition] = useTransition();
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    if (navigator.onLine && !debtorId.startsWith("local-")) return;
+    e.preventDefault();
+    setLocalError("");
+    const cents = parseMoneyToCents(amount);
+    if (cents === null || cents <= 0) {
+      setLocalError("أدخل مبلغاً صالحاً");
+      return;
+    }
+    startTransition(async () => {
+      const uuid = newUuid();
+      const provObj = method === "DIGITAL" ? getPaymentProvider(provider) : null;
+      const label = note.trim() || (provObj ? `سداد دين - ${provObj.label}` : "سداد دين نقدي");
+      await saveOfflineInvoice({
+        uuid,
+        branchName,
+        cashierName,
+        tableName: `سداد - ${debtorName}`,
+        method,
+        provider: provObj?.id,
+        totalCents: cents,
+        createdAt: new Date().toISOString(),
+        items: [{ name: label, qty: 1, unitPriceCents: cents }],
+      });
+      await enqueueSyncItem({
+        id: uuid,
+        kind: "DEBT_PAY",
+        label: `سداد ${debtorName} · ${formatMoney(cents)}`,
+        payload: {
+          clientUuid: uuid,
+          debtorId,
+          debtorName,
+          amountCents: cents,
+          method,
+          provider: provObj?.id,
+          note: label,
+        },
+        createdAt: Date.now(),
+      });
+      onOfflineSaved?.(cents);
+      router.push(`/offline-invoice?uuid=${uuid}`);
+    });
+  };
 
   return (
-    <form action={payDebtor} className="flex flex-col gap-3">
+    <form action={payDebtor} onSubmit={handleSubmit} className="flex flex-col gap-3">
       <input type="hidden" name="debtorId" value={debtorId} />
       <input type="hidden" name="redirectTo" value={redirectTo} />
       <input type="hidden" name="method" value={method} />
       <input type="hidden" name="provider" value={method === "DIGITAL" ? provider : ""} />
 
+      {localError && (
+        <p role="alert" className="rounded-xl bg-[#fdeaea] p-2.5 text-xs font-bold text-[#d64545]">
+          {localError}
+        </p>
+      )}
+
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <input
           name="amount"
           required
-          defaultValue={defaultAmount}
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
           inputMode="decimal"
           dir="ltr"
           placeholder="المبلغ المدفوع"
@@ -35,6 +103,8 @@ export default function DebtPayForm({
         <input
           name="note"
           maxLength={120}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
           placeholder="ملاحظة (اختياري)"
           className="min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm text-[#1b1f3b]"
         />
@@ -97,9 +167,10 @@ export default function DebtPayForm({
 
       <button
         type="submit"
-        className="min-h-12 rounded-xl bg-[#4d56a7] text-sm font-extrabold text-white shadow-sm transition hover:bg-[#3d4592]"
+        disabled={pending}
+        className="min-h-12 rounded-xl bg-[#4d56a7] text-sm font-extrabold text-white shadow-sm transition hover:bg-[#3d4592] disabled:opacity-50"
       >
-        حفظ الفاتورة والسداد
+        {pending ? "جارٍ الحفظ..." : "حفظ الفاتورة والسداد"}
       </button>
     </form>
   );

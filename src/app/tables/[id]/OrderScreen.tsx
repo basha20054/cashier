@@ -170,6 +170,7 @@ export default function OrderScreen(props: {
           cashierName,
           tableName: method === "DEBT" ? (chosenDebtor?.name ?? "دين") : table.name,
           method,
+          provider: method === "DIGITAL" ? provider : undefined,
           totalCents: total,
           createdAt: new Date().toISOString(),
           items: items.map((i) => ({ name: i.name, qty: i.qty, unitPriceCents: i.unitPriceCents })),

@@ -6,6 +6,7 @@ export type OfflineInvoiceRecord = {
   cashierName: string;
   tableName: string;
   method: "CASH" | "DIGITAL" | "DEBT";
+  provider?: string;
   totalCents: number;
   createdAt: string;
   items: { name: string; qty: number; unitPriceCents: number }[];
@@ -17,7 +18,10 @@ export type SyncKind =
   | "TABLE_ORDER_SAVE"
   | "TABLE_ORDER_PAY"
   | "PURCHASE"
-  | "EXPENSE";
+  | "EXPENSE"
+  | "DEBTOR_CREATE"
+  | "DEBT_ADD"
+  | "DEBT_PAY";
 
 export type SyncItem = {
   id: string;

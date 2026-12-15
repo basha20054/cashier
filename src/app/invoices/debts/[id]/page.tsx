@@ -83,7 +83,13 @@ export default async function DebtorDetailPage({
       {/* تسجيل دفعة / سداد (نقدي أو تطبيق) */}
       <div className="ck-card flex flex-col gap-2">
         <b className="text-sm text-[#1b1f3b]">تسجيل دفعة / سداد</b>
-        <DebtPayForm debtorId={debtor.id} redirectTo={`/invoices/debts/${debtor.id}`} />
+        <DebtPayForm
+          debtorId={debtor.id}
+          debtorName={debtor.name}
+          branchName={user.branchName}
+          cashierName={user.name}
+          redirectTo={`/invoices/debts/${debtor.id}`}
+        />
       </div>
 
       <h2 className="font-extrabold text-[#1b1f3b]">سجل الحركات والفواتير</h2>

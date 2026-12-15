@@ -1,6 +1,8 @@
 "use client";
-import { useState } from "react";
-import { formatMoney } from "@/lib/money";
+import { useState, useTransition } from "react";
+import { formatMoney, parseMoneyToCents } from "@/lib/money";
+import { newUuid } from "@/lib/uuid";
+import { enqueueSyncItem } from "@/lib/offline-db";
 import { addStoreCostAction } from "@/app/invoices/debts/actions";
 
 export type StoreCostItem = {
@@ -14,8 +16,8 @@ export type StoreCostItem = {
 const PRESETS = ["إيجار", "كهرباء", "عمال"] as const;
 
 export default function StoreCostsCard({
-  items,
-  totalCents,
+  items: serverItems,
+  totalCents: serverTotalCents,
   currency,
   errorMsg,
 }: {
@@ -25,6 +27,52 @@ export default function StoreCostsCard({
   errorMsg?: string;
 }) {
   const [title, setTitle] = useState<string>("إيجار");
+  const [amount, setAmount] = useState("");
+  const [localError, setLocalError] = useState("");
+  const [localItems, setLocalItems] = useState<StoreCostItem[]>([]);
+  const [pending, startTransition] = useTransition();
+
+  const items = [...localItems, ...serverItems];
+  const totalCents = serverTotalCents + localItems.reduce((s, i) => s + i.amountCents, 0);
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    if (navigator.onLine) return; // let normal server action run when online
+    e.preventDefault();
+    setLocalError("");
+    const cents = parseMoneyToCents(amount);
+    const trimmed = title.trim();
+    if (trimmed.length < 2 || cents === null || cents <= 0) {
+      setLocalError("أدخل بند التكلفة والمبلغ بشكل صحيح");
+      return;
+    }
+    startTransition(async () => {
+      const uuid = newUuid();
+      const today = new Date().toISOString().slice(0, 10);
+      await enqueueSyncItem({
+        id: uuid,
+        kind: "EXPENSE",
+        label: `تكلفة محل: ${trimmed} · ${formatMoney(cents, currency)}`,
+        payload: {
+          clientUuid: uuid,
+          title: trimmed,
+          amountCents: cents,
+          date: today,
+        },
+        createdAt: Date.now(),
+      });
+      setLocalItems((prev) => [
+        {
+          id: `local-${uuid}`,
+          title: trimmed,
+          amountCents: cents,
+          notes: null,
+          timeLabel: "محفوظ محلياً (بانتظار المزامنة)",
+        },
+        ...prev,
+      ]);
+      setAmount("");
+    });
+  };
 
   return (
     <section className="flex flex-col gap-3">
@@ -33,13 +81,13 @@ export default function StoreCostsCard({
         <b className="ck-num text-3xl">{formatMoney(totalCents, currency)}</b>
       </div>
 
-      {errorMsg && (
+      {(errorMsg || localError) && (
         <p role="alert" className="rounded-xl bg-[#fdeaea] p-3 text-xs font-bold text-[#d64545]">
-          {errorMsg}
+          {localError || errorMsg}
         </p>
       )}
 
-      <form action={addStoreCostAction} className="ck-card flex flex-col gap-2.5">
+      <form action={addStoreCostAction} onSubmit={handleSubmit} className="ck-card flex flex-col gap-2.5">
         <b className="text-sm text-[#1b1f3b]">إضافة تكلفة محل</b>
         <div className="flex flex-wrap gap-1.5">
           {PRESETS.map((p) => (
@@ -71,6 +119,8 @@ export default function StoreCostsCard({
           <input
             name="amount"
             required
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
             inputMode="decimal"
             dir="ltr"
             placeholder="المبلغ"
@@ -79,9 +129,10 @@ export default function StoreCostsCard({
         </div>
         <button
           type="submit"
-          className="min-h-11 rounded-xl bg-[#4d56a7] text-sm font-bold text-white"
+          disabled={pending}
+          className="min-h-11 rounded-xl bg-[#4d56a7] text-sm font-bold text-white disabled:opacity-50"
         >
-          حفظ التكلفة
+          {pending ? "جارٍ الحفظ..." : "حفظ التكلفة"}
         </button>
       </form>
 

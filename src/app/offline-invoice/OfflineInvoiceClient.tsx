@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { formatMoney } from "@/lib/money";
 import { formatQty } from "@/lib/business";
+import { getPaymentProvider } from "@/lib/payment-providers";
 import { getOfflineInvoice, OFFLINE_EVENT, type OfflineInvoiceRecord } from "@/lib/offline-db";
 
 const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني", DEBT: "دين" } as const;
@@ -109,7 +110,20 @@ export default function OfflineInvoiceClient() {
           <span>الإجمالي</span>
           <span className="ck-num text-[#4d56a7]">{formatMoney(inv.totalCents)}</span>
         </div>
-        <div className="text-xs text-[#646b8c]">طريقة الدفع: {METHOD[inv.method]}</div>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[#646b8c]">
+          <span>طريقة الدفع: {METHOD[inv.method]}</span>
+          {(() => {
+            const prov = getPaymentProvider(inv.provider);
+            if (!prov) return null;
+            return (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#eef0fa] px-2 py-0.5 text-[11px] font-bold text-[#3d4592]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={prov.logo} alt={prov.label} className="size-4 rounded object-cover" />
+                {prov.label}
+              </span>
+            );
+          })()}
+        </div>
       </article>
 
       <div className="flex flex-wrap gap-2 print:hidden">

@@ -61,7 +61,13 @@ export default function OfflineProvider({ warmRoutes, lang = "ar" }: { warmRoute
           const json = (await res.json()) as { ok?: boolean; invoiceId?: string; error?: string };
           if (res.ok && json.ok) {
             await removeSyncItem(item.id);
-            if ((item.kind === "QUICK_SALE" || item.kind === "TABLE_ORDER_PAY") && json.invoiceId) {
+            if (
+              (item.kind === "QUICK_SALE" ||
+                item.kind === "TABLE_ORDER_PAY" ||
+                item.kind === "DEBT_ADD" ||
+                item.kind === "DEBT_PAY") &&
+              json.invoiceId
+            ) {
               await markOfflineInvoiceSynced(item.id, json.invoiceId);
             }
             syncedCount++;
