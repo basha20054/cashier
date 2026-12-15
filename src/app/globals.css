@@ -5,6 +5,26 @@
   --foreground: #1b1f3b;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0e1122;
+    --foreground: #f5f6fb;
+  }
+
+  .cashier-app input,
+  .cashier-app select,
+  .cashier-app textarea {
+    background-color: #111529 !important;
+    border-color: #2a3159 !important;
+    color: #f5f6fb !important;
+  }
+
+  .cashier-app .bg-white {
+    background-color: #171b33 !important;
+    border-color: #2a3159;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -13,6 +33,7 @@ body {
 @media print {
   .cashier-app {
     background: #ffffff !important;
+    color: #1b1f3b !important;
     padding-block-end: 0 !important;
   }
 }

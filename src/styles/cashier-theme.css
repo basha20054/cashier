@@ -714,6 +714,31 @@
   border-radius: var(--ck-radius-sm);
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ck-bg: #0e1122;
+    --ck-surface: #171b33;
+    --ck-border: #2a3159;
+    --ck-text: #f5f6fb;
+    --ck-text-muted: #a6aed0;
+    --ck-emerald-50: rgba(102, 109, 191, 0.18);
+    --ck-emerald-100: rgba(102, 109, 191, 0.28);
+    --ck-cream: #2b211a;
+    --ck-cream-border: #593c24;
+    --ck-cream-text: #ffd5a8;
+    --ck-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
+    --ck-shadow-md: 0 6px 18px rgba(0, 0, 0, 0.36);
+  }
+  .ck-bottom-nav {
+    background: #14182e;
+    border-top: 1px solid #2a3159;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .ck-nav-fab {
+    border-color: #14182e;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cashier-app *,
   .cashier-app *::before,

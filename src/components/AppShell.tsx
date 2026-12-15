@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { userCan } from "@/lib/permissions";
 import { getBusinessConfig } from "@/lib/business";
@@ -34,8 +33,9 @@ export default async function AppShell({
           <div className="ck-container">
             <div className="ck-header__top">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-white p-1 shadow-sm">
-                  <Image src="/logo.png" alt="Cashier" width={32} height={32} className="size-8 object-contain" />
+                <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#38408b] p-1.5 shadow-sm dark:bg-white">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand-wordmark.png" alt="كاشير" className="h-auto w-full object-contain brightness-0 invert dark:invert-0" />
                 </div>
                 <div className="ck-header__shop">
                   <h1 className="ck-header__title truncate" style={{ fontSize: "1.2rem" }}>
@@ -107,8 +107,9 @@ export default async function AppShell({
                   <path d="M4 7h16M4 12h16M4 17h16" />
                 </svg>
               </Link>
-              <Link href="/" className="grid size-10 shrink-0 place-items-center rounded-xl bg-white p-1 shadow-sm">
-                <Image src="/logo.png" alt="Cashier" width={32} height={32} className="size-8 object-contain" />
+              <Link href="/" className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#38408b] p-1.5 shadow-sm dark:bg-white">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand-wordmark.png" alt="كاشير" className="h-auto w-full object-contain brightness-0 invert dark:invert-0" />
               </Link>
               <div className="ck-header__shop">
                 <h1 className="ck-header__title truncate" style={hero ? undefined : { fontSize: "1.2rem" }}>
