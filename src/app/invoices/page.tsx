@@ -12,6 +12,11 @@ const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني", DEBT: "دين" }
 const field = "min-h-11 rounded-xl border border-[#e3e6f2] bg-white px-3 text-sm";
 const ymd = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
 const dayKey = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d);
+const monthKey = (d: Date) => dayKey(d).slice(0, 7);
+const formatMonthAr = (ym: string) => {
+  const [y, m] = ym.split("-").map(Number);
+  return new Intl.DateTimeFormat("ar-EG", { year: "numeric", month: "short" }).format(new Date(Date.UTC(y, m - 1, 15)));
+};
 
 type SP = { from?: string; to?: string; q?: string; method?: string; e?: string };
 
@@ -58,7 +63,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
     db.payment.groupBy({ by: ["method"], where: { invoice: period }, _sum: { amountCents: true } }),
     db.expense.aggregate({ where: { branchId: user.branchId, spentAt: { gte, lt } }, _sum: { amountCents: true } }),
     db.purchase.aggregate({ where: { branchId: user.branchId, purchasedAt: { gte, lt } }, _sum: { totalCents: true, paidCents: true } }),
-    db.invoice.findMany({ where: period, select: { createdAt: true, totalCents: true }, take: 50000 }),
+    db.invoice.findMany({ where: period, select: { createdAt: true, totalCents: true, cogsCents: true }, take: 50000 }),
     isDebtBook
       ? db.expense.findMany({
           where: { branchId: user.branchId, spentAt: { gte, lt } },
@@ -102,7 +107,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
     { label: "صافي الدفق النقدي", value: formatMoney(cashflow, cur) },
   ];
 
-  // Sales per day for the chart (only when the range is 2-31 days).
+  // Sales per day for the chart (2-31 days) or per month for longer ranges (up to 1 year).
   const dayList: string[] = [];
   for (let d = from; d <= to && dayList.length < 32; d = addDays(d, 1)) dayList.push(d);
   const perDay = new Map<string, number>();
@@ -110,10 +115,42 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
   const showChart = dayList.length >= 2 && dayList.length <= 31;
   const max = Math.max(1, ...dayList.map((d) => perDay.get(d) ?? 0));
 
+  const showMonthly = dayList.length > 31;
+  const monthList: string[] = [];
+  if (showMonthly) {
+    let curYm = from.slice(0, 7);
+    const endYm = to.slice(0, 7);
+    while (curYm <= endYm && monthList.length < 13) {
+      monthList.push(curYm);
+      const [yy, mm] = curYm.split("-").map(Number);
+      const nextY = mm === 12 ? yy + 1 : yy;
+      const nextM = mm === 12 ? 1 : mm + 1;
+      curYm = `${nextY}-${String(nextM).padStart(2, "0")}`;
+    }
+  }
+  const monthStats = new Map<string, { count: number; totalCents: number; cogsCents: number; expCents: number }>();
+  for (const ym of monthList) monthStats.set(ym, { count: 0, totalCents: 0, cogsCents: 0, expCents: 0 });
+  if (showMonthly) {
+    for (const i of daily) {
+      const s = monthStats.get(monthKey(i.createdAt));
+      if (s) {
+        s.count += 1;
+        s.totalCents += i.totalCents;
+        s.cogsCents += i.cogsCents;
+      }
+    }
+    for (const ex of expenseList) {
+      const s = monthStats.get(monthKey(ex.spentAt));
+      if (s) s.expCents += ex.amountCents;
+    }
+  }
+  const monthMax = Math.max(1, ...monthList.map((m) => monthStats.get(m)?.totalCents ?? 0));
+
   const presets = [
     { label: "اليوم", from: today, to: today },
     { label: "آخر 7 أيام", from: addDays(today, -6), to: today },
     { label: "هذا الشهر", from: today.slice(0, 8) + "01", to: today },
+    { label: "سنة كاملة", from: addDays(today, -364), to: today },
   ];
 
   return (
@@ -134,18 +171,50 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
       </div>
 
       {isDebtBook ? (
-        <StoreCostsCard
-          items={expenseList.map((ex) => ({
-            id: ex.id,
-            title: ex.title,
-            amountCents: ex.amountCents,
-            notes: ex.notes,
-            timeLabel: fmtDateTime(ex.spentAt),
-          }))}
-          totalCents={exp}
-          currency={cur}
-          errorMsg={sp.e}
-        />
+        <>
+          <StoreCostsCard
+            items={expenseList.map((ex) => ({
+              id: ex.id,
+              title: ex.title,
+              amountCents: ex.amountCents,
+              notes: ex.notes,
+              timeLabel: fmtDateTime(ex.spentAt),
+            }))}
+            totalCents={exp}
+            currency={cur}
+            errorMsg={sp.e}
+          />
+          {showMonthly && monthList.length > 0 && (
+            <div className="ck-card flex flex-col gap-2">
+              <div className="text-sm font-bold text-[#1b1f3b]">جدول الإحصائيات الشهرية ({monthList.length} شهر)</div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-[#e3e6f2] text-right text-[#646b8c]">
+                      <th className="py-1.5">الشهر</th>
+                      <th className="py-1.5">عدد الحركات</th>
+                      <th className="py-1.5">السداد المحصّل</th>
+                      <th className="py-1.5">تكلفة المحل</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {monthList.map((ym) => {
+                      const s = monthStats.get(ym)!;
+                      return (
+                        <tr key={ym} className="border-b border-[#f5f6fb] last:border-0">
+                          <td className="py-1.5 font-bold text-[#1b1f3b]">{formatMonthAr(ym)}</td>
+                          <td className="ck-num py-1.5">{s.count}</td>
+                          <td className="ck-num py-1.5 font-bold text-[#1c8a5f]">{formatMoney(s.totalCents, cur)}</td>
+                          <td className="ck-num py-1.5 font-bold text-[#c95224]">{formatMoney(s.expCents, cur)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </>
       ) : (
         <>
           <div className={`rounded-2xl p-4 text-white ${profit >= 0 ? "bg-gradient-to-l from-[#4d56a7] to-[#666dbf]" : "bg-[#d64545]"}`}>
@@ -180,6 +249,51 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                     );
                   })}
                 </svg>
+              </div>
+            </div>
+          )}
+          {showMonthly && monthList.length > 0 && (
+            <div className="ck-card flex flex-col gap-3">
+              <div className="text-sm font-bold text-[#1b1f3b]">إحصائية الجداول السنوية ({monthList.length} شهر)</div>
+              <div className="overflow-x-auto">
+                <svg viewBox={`0 0 ${monthList.length * 36} 105`} style={{ minWidth: monthList.length * 32 }} className="h-32 w-full" role="img" aria-label="رسم بياني للمبيعات الشهرية لمدة سنة">
+                  {monthList.map((ym, i) => {
+                    const v = monthStats.get(ym)?.totalCents ?? 0;
+                    const h = Math.round((v / monthMax) * 72);
+                    return (
+                      <g key={ym}>
+                        <title>{`${formatMonthAr(ym)}: ${formatMoney(v, cur)}`}</title>
+                        <rect x={i * 36 + 5} y={82 - h} width="26" height={h} rx="4" fill="#4d56a7" />
+                        <text x={i * 36 + 18} y="97" fontSize="9" textAnchor="middle" fill="#646b8c">{ym.slice(5)}/{ym.slice(2, 4)}</text>
+                      </g>
+                    );
+                  })}
+                </svg>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-[#e3e6f2] text-right text-[#646b8c]">
+                      <th className="py-1.5">الشهر</th>
+                      <th className="py-1.5">الفواتير</th>
+                      <th className="py-1.5">المبيعات</th>
+                      <th className="py-1.5">التكلفة</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {monthList.map((ym) => {
+                      const s = monthStats.get(ym)!;
+                      return (
+                        <tr key={ym} className="border-b border-[#f5f6fb] last:border-0">
+                          <td className="py-1.5 font-bold text-[#1b1f3b]">{formatMonthAr(ym)}</td>
+                          <td className="ck-num py-1.5">{s.count}</td>
+                          <td className="ck-num py-1.5 font-bold text-[#4d56a7]">{formatMoney(s.totalCents, cur)}</td>
+                          <td className="ck-num py-1.5 text-[#646b8c]">{formatMoney(s.cogsCents, cur)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}

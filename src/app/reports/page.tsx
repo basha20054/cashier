@@ -13,6 +13,7 @@ export default async function ReportsPage() {
     { label: "فواتير اليوم", href: `/api/export?type=invoices&from=${today}&to=${today}` },
     { label: "مبيعات هذا الشهر", href: `/api/export?type=sales&from=${monthStart}&to=${today}` },
     { label: "تقرير شامل لهذا الشهر", href: `/api/export?type=full&from=${monthStart}&to=${today}` },
+    { label: "تقرير شامل لمدة سنة كاملة", href: `/api/export?type=full&from=${addDays(today, -364)}&to=${today}` },
   ];
   return (
     <AppShell user={user} title="تصدير التقارير (Excel)">
