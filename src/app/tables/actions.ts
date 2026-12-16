@@ -82,7 +82,7 @@ export async function requestBill(tableId: string): Promise<Result> {
     include: { _count: { select: { items: true } } },
   });
   if (!order || order._count.items === 0) return { error: "لا يوجد طلب على هذه الطاولة" };
-  await db.diningTable.update({ where: { id: tableId }, data: { status: "AWAITING_PAYMENT" } });
+  await db.diningTable.updateMany({ where: { id: tableId, branchId: user.branchId }, data: { status: "AWAITING_PAYMENT" } });
   refresh(tableId);
   return {};
 }
