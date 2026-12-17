@@ -14,6 +14,9 @@ export type PasswordState = { error?: string; ok?: boolean } | undefined;
 
 export async function changeOwnPassword(_prev: PasswordState, fd: FormData): Promise<PasswordState> {
   const sessionUser = await requireUser();
+  if (sessionUser.isTrial) {
+    return { error: "تغيير كلمة المرور غير متاح في الحساب التجريبي" };
+  }
   const parsed = schema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) {
     return { error: "كلمة المرور الجديدة يجب أن تكون 8 أحرف فأكثر" };

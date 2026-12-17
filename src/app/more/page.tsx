@@ -99,7 +99,7 @@ export default async function MorePage() {
         </section>
       )}
 
-      <ChangePasswordForm />
+      {!user.isTrial && <ChangePasswordForm />}
 
       <form action={logout}>
         <button className={`${row} w-full border-[#f5c6cf] bg-[#fde8ec] text-[#c0334d]`}>
