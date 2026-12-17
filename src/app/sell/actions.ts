@@ -21,7 +21,8 @@ const quickSaleSchema = z.object({
   clientUuid: z.string().uuid(),
   method: z.enum(["CASH", "DIGITAL", "DEBT"]),
   provider: z.enum(["BANK_OF_PALESTINE", "PALPAY", "JAWWAL_PAY"]).optional(),
-  debtorId: z.string().uuid().optional(),
+  debtorId: z.string().min(1).max(80).optional(),
+  debtorName: z.string().trim().min(2).max(60).optional(),
   label: z.string().trim().max(40).optional(),
   items: z.array(lineSchema).min(1).max(80),
 });
@@ -36,7 +37,7 @@ export async function createQuickSale(input: QuickSaleInput): Promise<{ invoiceI
   const parsed = quickSaleSchema.safeParse(input);
   if (!parsed.success) return { error: "تحقق من الأصناف والكميات قبل إتمام البيع" };
   const data = parsed.data;
-  if (data.method === "DEBT" && !data.debtorId) {
+  if (data.method === "DEBT" && !data.debtorId && !data.debtorName) {
     return { error: "اختر اسم الزبون من دفتر الديون" };
   }
 
@@ -223,9 +224,21 @@ export async function createQuickSale(input: QuickSaleInput): Promise<{ invoiceI
         });
 
         if (data.method === "DEBT") {
+          let resolvedDebtorId = data.debtorId && !data.debtorId.startsWith("local-") ? data.debtorId : undefined;
+          if (resolvedDebtorId) {
+            const found = await tx.debtor.findFirst({ where: { id: resolvedDebtorId, branchId: user.branchId }, select: { id: true } });
+            if (!found) resolvedDebtorId = undefined;
+          }
+          if (!resolvedDebtorId && data.debtorName) {
+            const byName =
+              (await tx.debtor.findFirst({ where: { branchId: user.branchId, name: data.debtorName } })) ??
+              (await tx.debtor.create({ data: { branchId: user.branchId, name: data.debtorName, balanceCents: 0 } }));
+            resolvedDebtorId = byName.id;
+          }
+          if (!resolvedDebtorId) throw new UserError("اختر اسم الزبون من دفتر الديون");
           await recordDebtCharge(tx, {
             branchId: user.branchId,
-            debtorId: data.debtorId!,
+            debtorId: resolvedDebtorId,
             invoiceId: inv.id,
             amountCents: subtotal,
             note: data.label?.trim() || `فاتورة #${number}`,

@@ -203,6 +203,7 @@ export default function DebtBookClient({
       method: saleMethod,
       provider: saleMethod === "DIGITAL" ? saleProvider : undefined,
       debtorId: saleMethod === "DEBT" ? saleDebtorId : undefined,
+      debtorName: saleMethod === "DEBT" ? chosenDebtor?.name : undefined,
       label: saleLabel,
       items: [{ productId: null, name, qty: 1, unitPriceCents: cents, saleMode: "BOX" as const }],
     };
@@ -227,6 +228,15 @@ export default function DebtBookClient({
           payload,
           createdAt: Date.now(),
         });
+        if (saleMethod === "DEBT" && saleDebtorId) {
+          const next = customers.map((c) =>
+            c.id === saleDebtorId
+              ? { ...c, balanceCents: c.balanceCents - cents, entriesCount: c.entriesCount + 1 }
+              : c,
+          );
+          setCustomers(next);
+          await setOfflineCache(CACHE_KEY, next);
+        }
         setSaleItemName("");
         setSalePrice("");
         setQuickSaleOpen(false);

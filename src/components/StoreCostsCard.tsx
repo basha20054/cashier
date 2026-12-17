@@ -1,8 +1,8 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { formatMoney, parseMoneyToCents } from "@/lib/money";
 import { newUuid } from "@/lib/uuid";
-import { enqueueSyncItem } from "@/lib/offline-db";
+import { enqueueSyncItem, getSyncQueue, OFFLINE_EVENT } from "@/lib/offline-db";
 import { addStoreCostAction } from "@/app/invoices/debts/actions";
 
 export type StoreCostItem = {
@@ -31,6 +31,34 @@ export default function StoreCostsCard({
   const [localError, setLocalError] = useState("");
   const [localItems, setLocalItems] = useState<StoreCostItem[]>([]);
   const [pending, startTransition] = useTransition();
+
+  useEffect(() => {
+    let active = true;
+    const loadPending = () => {
+      getSyncQueue().then((q) => {
+        if (!active) return;
+        const expenses: StoreCostItem[] = q
+          .filter((item) => item.kind === "EXPENSE")
+          .map((item) => {
+            const p = item.payload as { title?: string; amountCents?: number };
+            return {
+              id: `local-${item.id}`,
+              title: p.title ?? "تكلفة",
+              amountCents: p.amountCents ?? 0,
+              notes: null,
+              timeLabel: "محفوظ محلياً (بانتظار المزامنة)",
+            };
+          });
+        setLocalItems(expenses);
+      });
+    };
+    loadPending();
+    window.addEventListener(OFFLINE_EVENT, loadPending);
+    return () => {
+      active = false;
+      window.removeEventListener(OFFLINE_EVENT, loadPending);
+    };
+  }, []);
 
   const items = [...localItems, ...serverItems];
   const totalCents = serverTotalCents + localItems.reduce((s, i) => s + i.amountCents, 0);
