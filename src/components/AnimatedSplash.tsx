@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 
 const SPLASH_KEY = "ck_splash_shown";
-const FADE_AT_SEC = 3.9;
-const DONE_AT_MS = 4400;
+const FADE_AT_SEC = 3.1;
+const DONE_AT_MS = 3600;
 
 export default function AnimatedSplash() {
   const [phase, setPhase] = useState<"show" | "fading" | "done">("show");
@@ -58,7 +58,7 @@ export default function AnimatedSplash() {
 
     const P = (x: number, y: number): [number, number] => [
       540 + (x - 965) * 0.3,
-      760 + (y - 965) * 0.3,
+      960 + (y - 965) * 0.3,
     ];
 
     cons.innerHTML = "";
@@ -253,7 +253,7 @@ export default function AnimatedSplash() {
       const pop = 1 + 0.012 * Math.sin(Math.PI * seg(t, 1.8, 2.7));
       logoRef.current?.setAttribute(
         "transform",
-        `translate(540 760) scale(${0.3 * pop}) translate(-965 -965)`,
+        `translate(540 960) scale(${0.3 * pop}) translate(-965 -965)`,
       );
 
       const a = ease(seg(t, 2.6, 3.3));
@@ -339,7 +339,7 @@ export default function AnimatedSplash() {
         <g ref={gridRef} stroke="#8fa3c4" strokeWidth="1" />
         <g ref={consRef} stroke="#3fd0e8" strokeWidth="1.5" strokeDasharray="10 10" fill="none" />
 
-        <g ref={logoRef} transform="translate(540 760) scale(.3) translate(-965 -965)">
+        <g ref={logoRef} transform="translate(540 960) scale(.3) translate(-965 -965)">
           <rect ref={tileFillRef} x="96" y="96" width="1738" height="1738" rx="400" fill="url(#ckSplashTile)" opacity="0" />
           <g ref={glyphFillRef} opacity="0" fill="#fff">
             <path d="M660 646L803 590L812 828L793 828L774 740L644 1246L1076 1192L1099 1154L760 1019L891 736L1431 542L1305 841L1279 838L1285 760L872 891L1203 1045L1084 1369L544 1441Z" />
@@ -368,11 +368,9 @@ export default function AnimatedSplash() {
             letterSpacing="6"
             fill="#f4f6fa"
             filter="url(#ckSplashSoft)"
-          >
-            Cashier
-          </text>
+          />
         </g>
-        <g ref={lineGRef} opacity="0" transform="translate(540 1220)">
+        <g ref={lineGRef} display="none" opacity="0" transform="translate(540 1220)">
           <rect x="-190" y="-3" width="380" height="6" fill="url(#ckSplashLn)" filter="url(#ckSplashLglow)" opacity=".8" />
           <rect x="-190" y="-1" width="380" height="2" fill="url(#ckSplashLn)" />
         </g>
