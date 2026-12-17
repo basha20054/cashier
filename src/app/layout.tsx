@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cairo } from "next/font/google";
 import { getLang } from "@/lib/i18n-server";
 import { tDict } from "@/lib/i18n";
+import AnimatedSplash from "@/components/AnimatedSplash";
 import "./globals.css";
 import "../styles/cashier-theme.css";
 
@@ -34,7 +35,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const dir = tDict(lang).dir;
   return (
     <html lang={lang} dir={dir}>
-      <body className={`${cairo.className} cashier-app antialiased`}>{children}</body>
+      <body className={`${cairo.className} cashier-app antialiased`}>
+        <AnimatedSplash />
+        {children}
+      </body>
     </html>
   );
 }
