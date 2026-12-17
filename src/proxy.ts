@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const signedIn = req.cookies.has("cashier_session");
-  if (!signedIn && pathname !== "/login" && !pathname.startsWith("/api/")) {
+  if (!signedIn && pathname !== "/login" && pathname !== "/trial" && !pathname.startsWith("/api/")) {
     return NextResponse.redirect(new URL("/login", req.url));
   }
   return NextResponse.next();
