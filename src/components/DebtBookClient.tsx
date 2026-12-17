@@ -51,13 +51,14 @@ export default function DebtBookClient({
   const [debtNote, setDebtNote] = useState("");
   const [payTarget, setPayTarget] = useState<DebtBookCustomer | null>(null);
   const [quickSaleOpen, setQuickSaleOpen] = useState(false);
-  const [chargingDevice, setChargingDevice] = useState<string>(CHARGING_DEVICES[0]);
+  const [chargingCart, setChargingCart] = useState<{ device: string; qty: number; price: string }[]>([]);
   const [saleItemName, setSaleItemName] = useState("");
   const [salePrice, setSalePrice] = useState("");
   const [saleMethod, setSaleMethod] = useState<"CASH" | "DIGITAL" | "DEBT">("CASH");
   const [saleProvider, setSaleProvider] = useState<PaymentProviderId>("BANK_OF_PALESTINE");
   const [saleDebtorId, setSaleDebtorId] = useState(serverCustomers[0]?.id ?? "");
   const [localError, setLocalError] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
@@ -171,26 +172,74 @@ export default function DebtBookClient({
       setDebtAmount("");
       setDebtNote("");
       setDebtTarget(null);
-      router.push(`/offline-invoice?uuid=${uuid}`);
+      setSuccessMsg(`تم تسجيل الدين لـ «${target.name}» وحفظ الفاتورة في خانة الفواتير ✓`);
     });
   };
+
+  const addChargingDevice = (dev: string) => {
+    setLocalError("");
+    setChargingCart((prev) => {
+      const idx = prev.findIndex((x) => x.device === dev);
+      if (idx >= 0) {
+        return prev.map((x, i) => (i === idx ? { ...x, qty: x.qty + 1 } : x));
+      }
+      return [...prev, { device: dev, qty: 1, price: "" }];
+    });
+  };
+
+  const updateChargingQty = (dev: string, delta: number) => {
+    setChargingCart((prev) =>
+      prev
+        .map((x) => (x.device === dev ? { ...x, qty: x.qty + delta } : x))
+        .filter((x) => x.qty > 0),
+    );
+  };
+
+  const updateChargingPrice = (dev: string, price: string) => {
+    setChargingCart((prev) => prev.map((x) => (x.device === dev ? { ...x, price } : x)));
+  };
+
+  const chargingTotalCents = chargingCart.reduce((sum, item) => {
+    const p = parseMoneyToCents(item.price);
+    return sum + (p && p > 0 ? p * item.qty : 0);
+  }, 0);
 
   const handleQuickSale = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLocalError("");
     const noteExtra = saleItemName.trim();
-    const name = isCharging
-      ? (noteExtra ? `شحن ${chargingDevice} - ${noteExtra}` : `شحن ${chargingDevice}`)
-      : noteExtra;
-    const cents = parseMoneyToCents(salePrice);
-    if (!name) {
-      setLocalError("أدخل اسم الصنف");
-      return;
+    let saleItems: { productId: null; name: string; qty: number; unitPriceCents: number; saleMode: "BOX" }[] = [];
+    let totalCents = 0;
+
+    if (isCharging) {
+      if (chargingCart.length === 0) {
+        setLocalError("اضغط على نوع جهاز واحد على الأقل لإضافته");
+        return;
+      }
+      for (const c of chargingCart) {
+        const unitCents = parseMoneyToCents(c.price);
+        if (unitCents === null || unitCents <= 0) {
+          setLocalError(`أدخل سعر الشحن لجهاز «${c.device}»`);
+          return;
+        }
+        const itemName = noteExtra ? `شحن ${c.device} (${noteExtra})` : `شحن ${c.device}`;
+        saleItems.push({ productId: null, name: itemName, qty: c.qty, unitPriceCents: unitCents, saleMode: "BOX" });
+        totalCents += unitCents * c.qty;
+      }
+    } else {
+      const cents = parseMoneyToCents(salePrice);
+      if (!noteExtra) {
+        setLocalError("أدخل اسم الصنف");
+        return;
+      }
+      if (cents === null || cents <= 0) {
+        setLocalError("أدخل سعراً صالحاً");
+        return;
+      }
+      saleItems = [{ productId: null, name: noteExtra, qty: 1, unitPriceCents: cents, saleMode: "BOX" }];
+      totalCents = cents;
     }
-    if (cents === null || cents <= 0) {
-      setLocalError("أدخل سعراً صالحاً");
-      return;
-    }
+
     if (saleMethod === "DEBT" && !saleDebtorId) {
       setLocalError(isCharging ? "اختر اسم المدين" : "اختر اسم الزبون من دفتر الديون");
       return;
@@ -198,6 +247,7 @@ export default function DebtBookClient({
     const chosenDebtor = customers.find((c) => c.id === saleDebtorId);
     const uuid = newUuid();
     const saleLabel = isCharging ? "شحن جديد" : "بيع حر";
+    const summaryName = saleItems.map((i) => (i.qty > 1 ? `${i.name} ×${i.qty}` : i.name)).join("، ");
     const payload = {
       clientUuid: uuid,
       method: saleMethod,
@@ -205,7 +255,7 @@ export default function DebtBookClient({
       debtorId: saleMethod === "DEBT" ? saleDebtorId : undefined,
       debtorName: saleMethod === "DEBT" ? chosenDebtor?.name : undefined,
       label: saleLabel,
-      items: [{ productId: null, name, qty: 1, unitPriceCents: cents, saleMode: "BOX" as const }],
+      items: saleItems,
     };
 
     startTransition(async () => {
@@ -217,30 +267,31 @@ export default function DebtBookClient({
           tableName: saleMethod === "DEBT" ? (chosenDebtor?.name ?? "دين") : saleLabel,
           method: saleMethod,
           provider: saleMethod === "DIGITAL" ? saleProvider : undefined,
-          totalCents: cents,
+          totalCents,
           createdAt: new Date().toISOString(),
-          items: [{ name, qty: 1, unitPriceCents: cents }],
+          items: saleItems.map((i) => ({ name: i.name, qty: i.qty, unitPriceCents: i.unitPriceCents })),
         });
         await enqueueSyncItem({
           id: uuid,
           kind: "QUICK_SALE",
-          label: `${saleLabel}: ${name} · ${formatMoney(cents, currency)}`,
+          label: `${saleLabel}: ${summaryName} · ${formatMoney(totalCents, currency)}`,
           payload,
           createdAt: Date.now(),
         });
         if (saleMethod === "DEBT" && saleDebtorId) {
           const next = customers.map((c) =>
             c.id === saleDebtorId
-              ? { ...c, balanceCents: c.balanceCents - cents, entriesCount: c.entriesCount + 1 }
+              ? { ...c, balanceCents: c.balanceCents - totalCents, entriesCount: c.entriesCount + 1 }
               : c,
           );
           setCustomers(next);
           await setOfflineCache(CACHE_KEY, next);
         }
+        setChargingCart([]);
         setSaleItemName("");
         setSalePrice("");
         setQuickSaleOpen(false);
-        router.push(`/offline-invoice?uuid=${uuid}`);
+        setSuccessMsg("تم الحفظ وإضافة الفاتورة في خانة الفواتير ✓");
       };
 
       if (!navigator.onLine || (saleMethod === "DEBT" && saleDebtorId.startsWith("local-"))) {
@@ -251,10 +302,12 @@ export default function DebtBookClient({
       try {
         const r = await createQuickSale(payload);
         if (r.invoiceId) {
+          setChargingCart([]);
           setSaleItemName("");
           setSalePrice("");
           setQuickSaleOpen(false);
-          router.push(`/invoices/${r.invoiceId}`);
+          setSuccessMsg("تم الدفع وحفظ الفاتورة في خانة الفواتير ✓");
+          router.refresh();
         } else {
           setLocalError(r.error ?? "تعذّر إتمام البيع");
         }
@@ -323,6 +376,11 @@ export default function DebtBookClient({
       {(errorMsg || localError) && (
         <p role="alert" className="rounded-xl bg-[#fdeaea] p-3 text-xs font-bold text-[#d64545]">
           {localError || errorMsg}
+        </p>
+      )}
+      {successMsg && (
+        <p role="status" className="rounded-xl border border-[#c4e2d0] bg-[#e0f5ec] p-3 text-center text-xs font-bold text-[#1c8a5f]">
+          {successMsg}
         </p>
       )}
 
@@ -569,6 +627,7 @@ export default function DebtBookClient({
                 setCustomers(next);
                 await setOfflineCache(CACHE_KEY, next);
                 setPayTarget(null);
+                setSuccessMsg(`تم حفظ السداد لـ «${payTarget.name}» وإضافته للفواتير ✓`);
               }}
             />
           </div>
@@ -607,24 +666,79 @@ export default function DebtBookClient({
               {isCharging ? (
                 <>
                   <div className="flex flex-col gap-1.5">
-                    <span className="text-xs font-bold text-[#547276]">نوع الجهاز</span>
+                    <span className="text-xs font-bold text-[#547276]">
+                      اضغط على الأجهزة لإضافتها (الضغط مرتين يضيف 2 وهكذا)
+                    </span>
                     <div className="flex flex-wrap gap-1.5">
-                      {CHARGING_DEVICES.map((dev) => (
-                        <button
-                          key={dev}
-                          type="button"
-                          onClick={() => setChargingDevice(dev)}
-                          className={`min-h-10 rounded-xl border px-3 text-xs font-extrabold transition ${
-                            chargingDevice === dev
-                              ? "border-[#0b888f] bg-[#0b888f] text-white shadow-xs"
-                              : "border-[#d7ece7] bg-white text-[#0b2a2e]"
-                          }`}
-                        >
-                          {dev}
-                        </button>
-                      ))}
+                      {CHARGING_DEVICES.map((dev) => {
+                        const inCart = chargingCart.find((x) => x.device === dev);
+                        return (
+                          <button
+                            key={dev}
+                            type="button"
+                            onClick={() => addChargingDevice(dev)}
+                            className={`flex min-h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-extrabold transition ${
+                              inCart
+                                ? "border-[#0b888f] bg-[#0b888f] text-white shadow-xs"
+                                : "border-[#d7ece7] bg-white text-[#0b2a2e]"
+                            }`}
+                          >
+                            <span>+ {dev}</span>
+                            {inCart && (
+                              <span className="rounded-full bg-white/25 px-1.5 py-0.5 text-[10px]">
+                                {inCart.qty}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
+
+                  {chargingCart.length > 0 && (
+                    <div className="flex flex-col gap-2 rounded-2xl border border-[#d7ece7] bg-[#f2fbf8]/70 p-2.5">
+                      {chargingCart.map((c) => (
+                        <div key={c.device} className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => updateChargingQty(c.device, -1)}
+                              aria-label={`إنقاص ${c.device}`}
+                              className="grid size-7 place-items-center rounded-lg border border-[#d7ece7] bg-white text-xs font-bold text-[#0b2a2e]"
+                            >
+                              -
+                            </button>
+                            <b className="ck-num min-w-5 text-center text-xs">{c.qty}</b>
+                            <button
+                              type="button"
+                              onClick={() => updateChargingQty(c.device, 1)}
+                              aria-label={`زيادة ${c.device}`}
+                              className="grid size-7 place-items-center rounded-lg border border-[#d7ece7] bg-white text-xs font-bold text-[#0b2a2e]"
+                            >
+                              +
+                            </button>
+                            <span className="text-xs font-extrabold text-[#0b2a2e]">{c.device}</span>
+                          </div>
+                          <input
+                            required
+                            inputMode="decimal"
+                            dir="ltr"
+                            value={c.price}
+                            onChange={(e) => updateChargingPrice(c.device, e.target.value)}
+                            placeholder="سعر القطعة"
+                            className="min-h-9 w-24 rounded-lg border border-[#d7ece7] bg-white px-2 text-left text-xs font-bold text-[#0b2a2e]"
+                          />
+                        </div>
+                      ))}
+                      <div className="flex items-center justify-between border-t border-[#d7ece7] pt-1.5 text-xs font-extrabold">
+                        <span className="text-[#547276]">الإجمالي</span>
+                        <span className="ck-num text-sm text-[#0b888f]">
+                          {formatMoney(chargingTotalCents, currency)}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
                   <label className="flex flex-col gap-1">
                     <span className="text-xs font-bold text-[#547276]">اسم الزبون / ملاحظة (اختياري)</span>
                     <input
@@ -637,32 +751,33 @@ export default function DebtBookClient({
                   </label>
                 </>
               ) : (
-                <label className="flex flex-col gap-1">
-                  <span className="text-xs font-bold text-[#547276]">اسم الصنف</span>
-                  <input
-                    required
-                    autoFocus
-                    maxLength={80}
-                    value={saleItemName}
-                    onChange={(e) => setSaleItemName(e.target.value)}
-                    placeholder="مثال: بضاعة / قطعة / خدمة"
-                    className="min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm text-[#0b2a2e]"
-                  />
-                </label>
+                <>
+                  <label className="flex flex-col gap-1">
+                    <span className="text-xs font-bold text-[#547276]">اسم الصنف</span>
+                    <input
+                      required
+                      autoFocus
+                      maxLength={80}
+                      value={saleItemName}
+                      onChange={(e) => setSaleItemName(e.target.value)}
+                      placeholder="مثال: بضاعة / قطعة / خدمة"
+                      className="min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm text-[#0b2a2e]"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1">
+                    <span className="text-xs font-bold text-[#547276]">السعر</span>
+                    <input
+                      required
+                      inputMode="decimal"
+                      dir="ltr"
+                      value={salePrice}
+                      onChange={(e) => setSalePrice(e.target.value)}
+                      placeholder="0.00"
+                      className="min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-left text-base font-bold text-[#0b2a2e]"
+                    />
+                  </label>
+                </>
               )}
-
-              <label className="flex flex-col gap-1">
-                <span className="text-xs font-bold text-[#547276]">السعر</span>
-                <input
-                  required
-                  inputMode="decimal"
-                  dir="ltr"
-                  value={salePrice}
-                  onChange={(e) => setSalePrice(e.target.value)}
-                  placeholder="0.00"
-                  className="min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-left text-base font-bold text-[#0b2a2e]"
-                />
-              </label>
 
               <div className="flex flex-col gap-1.5">
                 <span className="text-xs font-bold text-[#547276]">طريقة الدفع</span>

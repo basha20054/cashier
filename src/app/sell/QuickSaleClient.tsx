@@ -96,6 +96,7 @@ export default function QuickSaleClient({
   const [provider, setProvider] = useState<PaymentProviderId>("BANK_OF_PALESTINE");
   const [debtorId, setDebtorId] = useState(debtors[0]?.id ?? "");
   const [error, setError] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
   const payId = useRef<string | null>(null);
 
   const allProducts = categories.flatMap((c) => c.products);
@@ -204,6 +205,7 @@ export default function QuickSaleClient({
   const checkout = (method: "CASH" | "DIGITAL" | "DEBT") =>
     startTransition(async () => {
       setError("");
+      setSuccessMsg("");
       if (method === "DEBT" && !debtorId) {
         setError("اختر اسم الزبون من دفتر الديون");
         return;
@@ -245,7 +247,11 @@ export default function QuickSaleClient({
           payload,
           createdAt: Date.now(),
         });
-        router.push(`/offline-invoice?uuid=${uuid}`);
+        setCart([]);
+        setConfirm(null);
+        setLabel("");
+        payId.current = null;
+        setSuccessMsg("تم حفظ الفاتورة محلياً وإضافتها لقائمة الفواتير ✓");
       };
 
       if (!navigator.onLine) {
@@ -255,8 +261,16 @@ export default function QuickSaleClient({
 
       try {
         const res = await createQuickSale(payload);
-        if (res.invoiceId) router.push(`/invoices/${res.invoiceId}`);
-        else setError(res.error ?? "تعذّر إتمام البيع");
+        if (res.invoiceId) {
+          setCart([]);
+          setConfirm(null);
+          setLabel("");
+          payId.current = null;
+          setSuccessMsg("تم الدفع وحفظ الفاتورة في خانة الفواتير ✓");
+          router.refresh();
+        } else {
+          setError(res.error ?? "تعذّر إتمام البيع");
+        }
       } catch {
         await saveOfflineAndOpen();
       }
@@ -264,6 +278,11 @@ export default function QuickSaleClient({
 
   return (
     <div className="ck-stack">
+      {successMsg && (
+        <p role="status" className="rounded-xl border border-[#c4e2d0] bg-[#e0f5ec] p-3 text-center text-sm font-bold text-[#1c8a5f]">
+          {successMsg}
+        </p>
+      )}
       {/* Search + Barcode + Custom item toggle */}
       <div className="flex gap-2">
         <input

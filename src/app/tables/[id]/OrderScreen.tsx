@@ -191,7 +191,8 @@ export default function OrderScreen(props: {
           },
           createdAt: Date.now(),
         });
-        router.push(`/offline-invoice?uuid=${uuid}`);
+        router.push("/");
+        router.refresh();
       };
 
       if (!navigator.onLine || offlineMode || !orderId) {
@@ -207,8 +208,12 @@ export default function OrderScreen(props: {
           method === "DEBT" ? debtorId : undefined,
           method === "DIGITAL" ? provider : undefined,
         );
-        if (r.invoiceId) router.push(`/invoices/${r.invoiceId}`);
-        else setError(r.error ?? "تعذّر إتمام الدفع");
+        if (r.invoiceId) {
+          router.push("/");
+          router.refresh();
+        } else {
+          setError(r.error ?? "تعذّر إتمام الدفع");
+        }
       } catch {
         await payOfflineAndOpen();
       }

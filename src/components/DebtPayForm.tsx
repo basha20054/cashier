@@ -1,6 +1,5 @@
 "use client";
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { formatMoney, parseMoneyToCents } from "@/lib/money";
 import { newUuid } from "@/lib/uuid";
 import { enqueueSyncItem, saveOfflineInvoice } from "@/lib/offline-db";
@@ -24,18 +23,19 @@ export default function DebtPayForm({
   defaultAmount?: string;
   onOfflineSaved?: (amountCents: number) => void;
 }) {
-  const router = useRouter();
   const [method, setMethod] = useState<"CASH" | "DIGITAL">("CASH");
   const [provider, setProvider] = useState<PaymentProviderId>("BANK_OF_PALESTINE");
   const [amount, setAmount] = useState(defaultAmount ?? "");
   const [note, setNote] = useState("");
   const [localError, setLocalError] = useState("");
+  const [localSuccess, setLocalSuccess] = useState("");
   const [pending, startTransition] = useTransition();
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     if (navigator.onLine && !debtorId.startsWith("local-")) return;
     e.preventDefault();
     setLocalError("");
+    setLocalSuccess("");
     const cents = parseMoneyToCents(amount);
     if (cents === null || cents <= 0) {
       setLocalError("أدخل مبلغاً صالحاً");
@@ -71,8 +71,10 @@ export default function DebtPayForm({
         },
         createdAt: Date.now(),
       });
+      setAmount("");
+      setNote("");
+      setLocalSuccess("تم حفظ السداد والفاتورة محلياً ✓");
       onOfflineSaved?.(cents);
-      router.push(`/offline-invoice?uuid=${uuid}`);
     });
   };
 
@@ -86,6 +88,11 @@ export default function DebtPayForm({
       {localError && (
         <p role="alert" className="rounded-xl bg-[#fdeaea] p-2.5 text-xs font-bold text-[#d64545]">
           {localError}
+        </p>
+      )}
+      {localSuccess && (
+        <p role="status" className="rounded-xl border border-[#c4e2d0] bg-[#e0f5ec] p-2.5 text-xs font-bold text-[#1c8a5f]">
+          {localSuccess}
         </p>
       )}
 
