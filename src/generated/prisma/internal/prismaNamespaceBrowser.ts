@@ -70,7 +70,8 @@ export const ModelName = {
   Setting: 'Setting',
   ActivityLog: 'ActivityLog',
   Debtor: 'Debtor',
-  DebtEntry: 'DebtEntry'
+  DebtEntry: 'DebtEntry',
+  TrialClaim: 'TrialClaim'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -93,7 +94,9 @@ export const BranchScalarFieldEnum = {
   id: 'id',
   name: 'name',
   currency: 'currency',
-  businessType: 'businessType'
+  businessType: 'businessType',
+  isTrial: 'isTrial',
+  trialExpiresAt: 'trialExpiresAt'
 } as const
 
 export type BranchScalarFieldEnum = (typeof BranchScalarFieldEnum)[keyof typeof BranchScalarFieldEnum]
@@ -359,6 +362,17 @@ export const DebtEntryScalarFieldEnum = {
 } as const
 
 export type DebtEntryScalarFieldEnum = (typeof DebtEntryScalarFieldEnum)[keyof typeof DebtEntryScalarFieldEnum]
+
+
+export const TrialClaimScalarFieldEnum = {
+  id: 'id',
+  ipHash: 'ipHash',
+  branchId: 'branchId',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type TrialClaimScalarFieldEnum = (typeof TrialClaimScalarFieldEnum)[keyof typeof TrialClaimScalarFieldEnum]
 
 
 export const SortOrder = {

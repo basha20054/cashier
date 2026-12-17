@@ -99,8 +99,18 @@ export default async function AppShell({
     "/offline-invoice",
   ];
 
+  const nowMs = new Date().getTime();
+  const trialDaysLeft = user.isTrial && user.trialExpiresAt
+    ? Math.max(1, Math.ceil((new Date(user.trialExpiresAt).getTime() - nowMs) / 86_400_000))
+    : null;
+
   return (
     <div className="flex min-h-dvh flex-col print:block">
+      {user.isTrial && (
+        <div className="bg-gradient-to-l from-[#d98236] to-[#e87744] px-3 py-1.5 text-center text-xs font-extrabold text-white shadow-xs print:hidden">
+          حساب تجريبي · متبقي {trialDaysLeft ?? 7} {trialDaysLeft === 1 ? "يوم" : "أيام"} من الأسبوع المجاني
+        </div>
+      )}
       <header
         className="ck-header print:hidden"
         style={hero ? undefined : { paddingBlock: "14px 18px", borderEndStartRadius: "18px", borderEndEndRadius: "18px" }}

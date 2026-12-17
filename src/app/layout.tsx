@@ -3,6 +3,7 @@ import { Cairo } from "next/font/google";
 import { getLang } from "@/lib/i18n-server";
 import { tDict } from "@/lib/i18n";
 import AnimatedSplash from "@/components/AnimatedSplash";
+import HourlyMotivation from "@/components/HourlyMotivation";
 import "./globals.css";
 import "../styles/cashier-theme.css";
 
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={lang} dir={dir}>
       <body className={`${cairo.className} cashier-app antialiased`}>
         <AnimatedSplash />
+        <HourlyMotivation />
         {children}
       </body>
     </html>

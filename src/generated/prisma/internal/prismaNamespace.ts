@@ -416,7 +416,8 @@ export const ModelName = {
   Setting: 'Setting',
   ActivityLog: 'ActivityLog',
   Debtor: 'Debtor',
-  DebtEntry: 'DebtEntry'
+  DebtEntry: 'DebtEntry',
+  TrialClaim: 'TrialClaim'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -432,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "branch" | "user" | "session" | "diningTable" | "category" | "product" | "order" | "orderItem" | "invoice" | "invoiceItem" | "payment" | "supplier" | "purchase" | "purchaseItem" | "inventoryMovement" | "expense" | "setting" | "activityLog" | "debtor" | "debtEntry"
+    modelProps: "branch" | "user" | "session" | "diningTable" | "category" | "product" | "order" | "orderItem" | "invoice" | "invoiceItem" | "payment" | "supplier" | "purchase" | "purchaseItem" | "inventoryMovement" | "expense" | "setting" | "activityLog" | "debtor" | "debtEntry" | "trialClaim"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1916,6 +1917,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TrialClaim: {
+      payload: Prisma.$TrialClaimPayload<ExtArgs>
+      fields: Prisma.TrialClaimFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TrialClaimFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialClaimPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TrialClaimFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialClaimPayload>
+        }
+        findFirst: {
+          args: Prisma.TrialClaimFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialClaimPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TrialClaimFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialClaimPayload>
+        }
+        findMany: {
+          args: Prisma.TrialClaimFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialClaimPayload>[]
+        }
+        create: {
+          args: Prisma.TrialClaimCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialClaimPayload>
+        }
+        createMany: {
+          args: Prisma.TrialClaimCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TrialClaimCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialClaimPayload>[]
+        }
+        delete: {
+          args: Prisma.TrialClaimDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialClaimPayload>
+        }
+        update: {
+          args: Prisma.TrialClaimUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialClaimPayload>
+        }
+        deleteMany: {
+          args: Prisma.TrialClaimDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TrialClaimUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TrialClaimUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialClaimPayload>[]
+        }
+        upsert: {
+          args: Prisma.TrialClaimUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialClaimPayload>
+        }
+        aggregate: {
+          args: Prisma.TrialClaimAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTrialClaim>
+        }
+        groupBy: {
+          args: Prisma.TrialClaimGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TrialClaimGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TrialClaimCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TrialClaimCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1959,7 +2034,9 @@ export const BranchScalarFieldEnum = {
   id: 'id',
   name: 'name',
   currency: 'currency',
-  businessType: 'businessType'
+  businessType: 'businessType',
+  isTrial: 'isTrial',
+  trialExpiresAt: 'trialExpiresAt'
 } as const
 
 export type BranchScalarFieldEnum = (typeof BranchScalarFieldEnum)[keyof typeof BranchScalarFieldEnum]
@@ -2227,6 +2304,17 @@ export const DebtEntryScalarFieldEnum = {
 export type DebtEntryScalarFieldEnum = (typeof DebtEntryScalarFieldEnum)[keyof typeof DebtEntryScalarFieldEnum]
 
 
+export const TrialClaimScalarFieldEnum = {
+  id: 'id',
+  ipHash: 'ipHash',
+  branchId: 'branchId',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type TrialClaimScalarFieldEnum = (typeof TrialClaimScalarFieldEnum)[keyof typeof TrialClaimScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2303,37 +2391,9 @@ export type ListEnumBusinessTypeFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
- * Reference to a field of type 'Role'
- */
-export type EnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role'>
-    
-
-
-/**
- * Reference to a field of type 'Role[]'
- */
-export type ListEnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role[]'>
-    
-
-
-/**
  * Reference to a field of type 'Boolean'
  */
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
-    
-
-
-/**
- * Reference to a field of type 'Int'
- */
-export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-    
-
-
-/**
- * Reference to a field of type 'Int[]'
- */
-export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
     
 
 
@@ -2348,6 +2408,34 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  * Reference to a field of type 'DateTime[]'
  */
 export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Role'
+ */
+export type EnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role'>
+    
+
+
+/**
+ * Reference to a field of type 'Role[]'
+ */
+export type ListEnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Int'
+ */
+export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+/**
+ * Reference to a field of type 'Int[]'
+ */
+export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
     
 
 
@@ -2633,6 +2721,7 @@ export type GlobalOmitConfig = {
   activityLog?: Prisma.ActivityLogOmit
   debtor?: Prisma.DebtorOmit
   debtEntry?: Prisma.DebtEntryOmit
+  trialClaim?: Prisma.TrialClaimOmit
 }
 
 /* Types for Logging */

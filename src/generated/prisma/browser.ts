@@ -117,3 +117,8 @@ export type Debtor = Prisma.DebtorModel
  * 
  */
 export type DebtEntry = Prisma.DebtEntryModel
+/**
+ * Model TrialClaim
+ * 
+ */
+export type TrialClaim = Prisma.TrialClaimModel

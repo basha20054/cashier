@@ -59,6 +59,8 @@ export type SessionUser = {
   businessType: BusinessType;
   currency: string;
   grants: string[];
+  isTrial: boolean;
+  trialExpiresAt: string | null;
 };
 
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
@@ -66,9 +68,19 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   if (!token) return null;
   const s = await db.session.findUnique({
     where: { tokenHash: hashToken(token) },
-    include: { user: { include: { branch: { select: { name: true, businessType: true, currency: true } } } } },
+    include: {
+      user: {
+        include: {
+          branch: { select: { name: true, businessType: true, currency: true, isTrial: true, trialExpiresAt: true } },
+        },
+      },
+    },
   });
-  if (!s || s.expiresAt < new Date() || !s.user.active || s.user.deleted) return null;
+  const now = new Date();
+  if (!s || s.expiresAt < now || !s.user.active || s.user.deleted) return null;
+  if (s.user.branch.isTrial && (!s.user.branch.trialExpiresAt || s.user.branch.trialExpiresAt <= now)) {
+    return null;
+  }
   const { id, name, username, role, branchId, grants, branch } = s.user;
   return {
     id,
@@ -80,6 +92,8 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     businessType: branch.businessType,
     currency: branch.currency,
     grants,
+    isTrial: branch.isTrial,
+    trialExpiresAt: branch.trialExpiresAt ? branch.trialExpiresAt.toISOString() : null,
   };
 });
 

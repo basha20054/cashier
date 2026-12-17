@@ -29,6 +29,8 @@ export type BranchMinAggregateOutputType = {
   name: string | null
   currency: string | null
   businessType: $Enums.BusinessType | null
+  isTrial: boolean | null
+  trialExpiresAt: Date | null
 }
 
 export type BranchMaxAggregateOutputType = {
@@ -36,6 +38,8 @@ export type BranchMaxAggregateOutputType = {
   name: string | null
   currency: string | null
   businessType: $Enums.BusinessType | null
+  isTrial: boolean | null
+  trialExpiresAt: Date | null
 }
 
 export type BranchCountAggregateOutputType = {
@@ -43,6 +47,8 @@ export type BranchCountAggregateOutputType = {
   name: number
   currency: number
   businessType: number
+  isTrial: number
+  trialExpiresAt: number
   _all: number
 }
 
@@ -52,6 +58,8 @@ export type BranchMinAggregateInputType = {
   name?: true
   currency?: true
   businessType?: true
+  isTrial?: true
+  trialExpiresAt?: true
 }
 
 export type BranchMaxAggregateInputType = {
@@ -59,6 +67,8 @@ export type BranchMaxAggregateInputType = {
   name?: true
   currency?: true
   businessType?: true
+  isTrial?: true
+  trialExpiresAt?: true
 }
 
 export type BranchCountAggregateInputType = {
@@ -66,6 +76,8 @@ export type BranchCountAggregateInputType = {
   name?: true
   currency?: true
   businessType?: true
+  isTrial?: true
+  trialExpiresAt?: true
   _all?: true
 }
 
@@ -146,6 +158,8 @@ export type BranchGroupByOutputType = {
   name: string
   currency: string
   businessType: $Enums.BusinessType
+  isTrial: boolean
+  trialExpiresAt: Date | null
   _count: BranchCountAggregateOutputType | null
   _min: BranchMinAggregateOutputType | null
   _max: BranchMaxAggregateOutputType | null
@@ -174,6 +188,8 @@ export type BranchWhereInput = {
   name?: Prisma.StringFilter<"Branch"> | string
   currency?: Prisma.StringFilter<"Branch"> | string
   businessType?: Prisma.EnumBusinessTypeFilter<"Branch"> | $Enums.BusinessType
+  isTrial?: Prisma.BoolFilter<"Branch"> | boolean
+  trialExpiresAt?: Prisma.DateTimeNullableFilter<"Branch"> | Date | string | null
   users?: Prisma.UserListRelationFilter
   tables?: Prisma.DiningTableListRelationFilter
   products?: Prisma.ProductListRelationFilter
@@ -195,6 +211,8 @@ export type BranchOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   businessType?: Prisma.SortOrder
+  isTrial?: Prisma.SortOrder
+  trialExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   users?: Prisma.UserOrderByRelationAggregateInput
   tables?: Prisma.DiningTableOrderByRelationAggregateInput
   products?: Prisma.ProductOrderByRelationAggregateInput
@@ -219,6 +237,8 @@ export type BranchWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Branch"> | string
   currency?: Prisma.StringFilter<"Branch"> | string
   businessType?: Prisma.EnumBusinessTypeFilter<"Branch"> | $Enums.BusinessType
+  isTrial?: Prisma.BoolFilter<"Branch"> | boolean
+  trialExpiresAt?: Prisma.DateTimeNullableFilter<"Branch"> | Date | string | null
   users?: Prisma.UserListRelationFilter
   tables?: Prisma.DiningTableListRelationFilter
   products?: Prisma.ProductListRelationFilter
@@ -240,6 +260,8 @@ export type BranchOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   businessType?: Prisma.SortOrder
+  isTrial?: Prisma.SortOrder
+  trialExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.BranchCountOrderByAggregateInput
   _max?: Prisma.BranchMaxOrderByAggregateInput
   _min?: Prisma.BranchMinOrderByAggregateInput
@@ -253,6 +275,8 @@ export type BranchScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Branch"> | string
   currency?: Prisma.StringWithAggregatesFilter<"Branch"> | string
   businessType?: Prisma.EnumBusinessTypeWithAggregatesFilter<"Branch"> | $Enums.BusinessType
+  isTrial?: Prisma.BoolWithAggregatesFilter<"Branch"> | boolean
+  trialExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Branch"> | Date | string | null
 }
 
 export type BranchCreateInput = {
@@ -260,6 +284,8 @@ export type BranchCreateInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -281,6 +307,8 @@ export type BranchUncheckedCreateInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -302,6 +330,8 @@ export type BranchUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -323,6 +353,8 @@ export type BranchUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -344,6 +376,8 @@ export type BranchCreateManyInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
 }
 
 export type BranchUpdateManyMutationInput = {
@@ -351,6 +385,8 @@ export type BranchUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type BranchUncheckedUpdateManyInput = {
@@ -358,6 +394,8 @@ export type BranchUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type BranchCountOrderByAggregateInput = {
@@ -365,6 +403,8 @@ export type BranchCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   businessType?: Prisma.SortOrder
+  isTrial?: Prisma.SortOrder
+  trialExpiresAt?: Prisma.SortOrder
 }
 
 export type BranchMaxOrderByAggregateInput = {
@@ -372,6 +412,8 @@ export type BranchMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   businessType?: Prisma.SortOrder
+  isTrial?: Prisma.SortOrder
+  trialExpiresAt?: Prisma.SortOrder
 }
 
 export type BranchMinOrderByAggregateInput = {
@@ -379,6 +421,8 @@ export type BranchMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   businessType?: Prisma.SortOrder
+  isTrial?: Prisma.SortOrder
+  trialExpiresAt?: Prisma.SortOrder
 }
 
 export type BranchScalarRelationFilter = {
@@ -397,6 +441,14 @@ export type StringFieldUpdateOperationsInput = {
 
 export type EnumBusinessTypeFieldUpdateOperationsInput = {
   set?: $Enums.BusinessType
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type BranchCreateNestedOneWithoutUsersInput = {
@@ -602,6 +654,8 @@ export type BranchCreateWithoutUsersInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
   settings?: Prisma.SettingCreateNestedManyWithoutBranchInput
@@ -622,6 +676,8 @@ export type BranchUncheckedCreateWithoutUsersInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
   settings?: Prisma.SettingUncheckedCreateNestedManyWithoutBranchInput
@@ -658,6 +714,8 @@ export type BranchUpdateWithoutUsersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
   settings?: Prisma.SettingUpdateManyWithoutBranchNestedInput
@@ -678,6 +736,8 @@ export type BranchUncheckedUpdateWithoutUsersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
   settings?: Prisma.SettingUncheckedUpdateManyWithoutBranchNestedInput
@@ -698,6 +758,8 @@ export type BranchCreateWithoutTablesInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
   settings?: Prisma.SettingCreateNestedManyWithoutBranchInput
@@ -718,6 +780,8 @@ export type BranchUncheckedCreateWithoutTablesInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
   settings?: Prisma.SettingUncheckedCreateNestedManyWithoutBranchInput
@@ -754,6 +818,8 @@ export type BranchUpdateWithoutTablesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
   settings?: Prisma.SettingUpdateManyWithoutBranchNestedInput
@@ -774,6 +840,8 @@ export type BranchUncheckedUpdateWithoutTablesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
   settings?: Prisma.SettingUncheckedUpdateManyWithoutBranchNestedInput
@@ -794,6 +862,8 @@ export type BranchCreateWithoutCategoriesInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -814,6 +884,8 @@ export type BranchUncheckedCreateWithoutCategoriesInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -850,6 +922,8 @@ export type BranchUpdateWithoutCategoriesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -870,6 +944,8 @@ export type BranchUncheckedUpdateWithoutCategoriesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -890,6 +966,8 @@ export type BranchCreateWithoutProductsInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   settings?: Prisma.SettingCreateNestedManyWithoutBranchInput
@@ -910,6 +988,8 @@ export type BranchUncheckedCreateWithoutProductsInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   settings?: Prisma.SettingUncheckedCreateNestedManyWithoutBranchInput
@@ -946,6 +1026,8 @@ export type BranchUpdateWithoutProductsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   settings?: Prisma.SettingUpdateManyWithoutBranchNestedInput
@@ -966,6 +1048,8 @@ export type BranchUncheckedUpdateWithoutProductsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   settings?: Prisma.SettingUncheckedUpdateManyWithoutBranchNestedInput
@@ -986,6 +1070,8 @@ export type BranchCreateWithoutOrdersInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1006,6 +1092,8 @@ export type BranchUncheckedCreateWithoutOrdersInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -1042,6 +1130,8 @@ export type BranchUpdateWithoutOrdersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -1062,6 +1152,8 @@ export type BranchUncheckedUpdateWithoutOrdersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -1082,6 +1174,8 @@ export type BranchCreateWithoutInvoicesInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1102,6 +1196,8 @@ export type BranchUncheckedCreateWithoutInvoicesInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -1138,6 +1234,8 @@ export type BranchUpdateWithoutInvoicesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -1158,6 +1256,8 @@ export type BranchUncheckedUpdateWithoutInvoicesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -1178,6 +1278,8 @@ export type BranchCreateWithoutSuppliersInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1198,6 +1300,8 @@ export type BranchUncheckedCreateWithoutSuppliersInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -1234,6 +1338,8 @@ export type BranchUpdateWithoutSuppliersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -1254,6 +1360,8 @@ export type BranchUncheckedUpdateWithoutSuppliersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -1274,6 +1382,8 @@ export type BranchCreateWithoutPurchasesInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1294,6 +1404,8 @@ export type BranchUncheckedCreateWithoutPurchasesInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -1330,6 +1442,8 @@ export type BranchUpdateWithoutPurchasesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -1350,6 +1464,8 @@ export type BranchUncheckedUpdateWithoutPurchasesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -1370,6 +1486,8 @@ export type BranchCreateWithoutMovementsInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1390,6 +1508,8 @@ export type BranchUncheckedCreateWithoutMovementsInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -1426,6 +1546,8 @@ export type BranchUpdateWithoutMovementsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -1446,6 +1568,8 @@ export type BranchUncheckedUpdateWithoutMovementsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -1466,6 +1590,8 @@ export type BranchCreateWithoutExpensesInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1486,6 +1612,8 @@ export type BranchUncheckedCreateWithoutExpensesInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -1522,6 +1650,8 @@ export type BranchUpdateWithoutExpensesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -1542,6 +1672,8 @@ export type BranchUncheckedUpdateWithoutExpensesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -1562,6 +1694,8 @@ export type BranchCreateWithoutSettingsInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1582,6 +1716,8 @@ export type BranchUncheckedCreateWithoutSettingsInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -1618,6 +1754,8 @@ export type BranchUpdateWithoutSettingsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -1638,6 +1776,8 @@ export type BranchUncheckedUpdateWithoutSettingsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -1658,6 +1798,8 @@ export type BranchCreateWithoutLogsInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1678,6 +1820,8 @@ export type BranchUncheckedCreateWithoutLogsInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -1714,6 +1858,8 @@ export type BranchUpdateWithoutLogsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -1734,6 +1880,8 @@ export type BranchUncheckedUpdateWithoutLogsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -1754,6 +1902,8 @@ export type BranchCreateWithoutDebtorsInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1774,6 +1924,8 @@ export type BranchUncheckedCreateWithoutDebtorsInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -1810,6 +1962,8 @@ export type BranchUpdateWithoutDebtorsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -1830,6 +1984,8 @@ export type BranchUncheckedUpdateWithoutDebtorsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -1850,6 +2006,8 @@ export type BranchCreateWithoutDebtEntriesInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1870,6 +2028,8 @@ export type BranchUncheckedCreateWithoutDebtEntriesInput = {
   name: string
   currency?: string
   businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -1906,6 +2066,8 @@ export type BranchUpdateWithoutDebtEntriesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -1926,6 +2088,8 @@ export type BranchUncheckedUpdateWithoutDebtEntriesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -2094,6 +2258,8 @@ export type BranchSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name?: boolean
   currency?: boolean
   businessType?: boolean
+  isTrial?: boolean
+  trialExpiresAt?: boolean
   users?: boolean | Prisma.Branch$usersArgs<ExtArgs>
   tables?: boolean | Prisma.Branch$tablesArgs<ExtArgs>
   products?: boolean | Prisma.Branch$productsArgs<ExtArgs>
@@ -2116,6 +2282,8 @@ export type BranchSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   name?: boolean
   currency?: boolean
   businessType?: boolean
+  isTrial?: boolean
+  trialExpiresAt?: boolean
 }, ExtArgs["result"]["branch"]>
 
 export type BranchSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2123,6 +2291,8 @@ export type BranchSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   name?: boolean
   currency?: boolean
   businessType?: boolean
+  isTrial?: boolean
+  trialExpiresAt?: boolean
 }, ExtArgs["result"]["branch"]>
 
 export type BranchSelectScalar = {
@@ -2130,9 +2300,11 @@ export type BranchSelectScalar = {
   name?: boolean
   currency?: boolean
   businessType?: boolean
+  isTrial?: boolean
+  trialExpiresAt?: boolean
 }
 
-export type BranchOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "currency" | "businessType", ExtArgs["result"]["branch"]>
+export type BranchOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "currency" | "businessType" | "isTrial" | "trialExpiresAt", ExtArgs["result"]["branch"]>
 export type BranchInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   users?: boolean | Prisma.Branch$usersArgs<ExtArgs>
   tables?: boolean | Prisma.Branch$tablesArgs<ExtArgs>
@@ -2176,6 +2348,8 @@ export type $BranchPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     name: string
     currency: string
     businessType: $Enums.BusinessType
+    isTrial: boolean
+    trialExpiresAt: Date | null
   }, ExtArgs["result"]["branch"]>
   composites: {}
 }
@@ -2617,6 +2791,8 @@ export interface BranchFieldRefs {
   readonly name: Prisma.FieldRef<"Branch", 'String'>
   readonly currency: Prisma.FieldRef<"Branch", 'String'>
   readonly businessType: Prisma.FieldRef<"Branch", 'BusinessType'>
+  readonly isTrial: Prisma.FieldRef<"Branch", 'Boolean'>
+  readonly trialExpiresAt: Prisma.FieldRef<"Branch", 'DateTime'>
 }
     
 

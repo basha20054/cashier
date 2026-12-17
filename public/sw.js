@@ -1,8 +1,10 @@
-const STATIC_CACHE = "cashier-static-v5";
-const PAGES_CACHE = "cashier-pages-v5";
+const STATIC_CACHE = "cashier-static-v6";
+const PAGES_CACHE = "cashier-pages-v6";
 
 const PRECACHE_URLS = [
   "/",
+  "/login",
+  "/trial",
   "/sell",
   "/menu",
   "/invoices",
@@ -105,5 +107,33 @@ self.addEventListener("fetch", (event) => {
           headers: { "Content-Type": "text/plain; charset=utf-8" },
         });
       }),
+  );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SHOW_MOTIVATION") {
+    const title = event.data.title || "كاشير · جرّب الآن!";
+    const body = event.data.body || "لا تتردد! افتح التطبيق وابدأ تجربة نظام كاشير بسهولة وبدون إنترنت.";
+    event.waitUntil(
+      self.registration.showNotification(title, {
+        body,
+        icon: "/logo.png?v=4",
+        badge: "/logo.png?v=4",
+        tag: "cashier-hourly-motivation",
+        renotify: true,
+      }),
+    );
+  }
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ("focus" in client) return client.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow("/trial");
+    }),
   );
 });

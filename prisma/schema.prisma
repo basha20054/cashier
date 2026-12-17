@@ -46,11 +46,13 @@ enum MovementType {
 }
 
 model Branch {
-  id           String       @id @default(uuid())
-  name         String
-  currency     String       @default("ILS")
-  businessType BusinessType @default(SHOP)
-  users        User[]
+  id             String       @id @default(uuid())
+  name           String
+  currency       String       @default("ILS")
+  businessType   BusinessType @default(SHOP)
+  isTrial        Boolean      @default(false)
+  trialExpiresAt DateTime?
+  users          User[]
   tables   DiningTable[]
   products Product[]
   settings Setting[]
@@ -342,4 +344,12 @@ model DebtEntry {
   branch      Branch   @relation(fields: [branchId], references: [id])
   debtor      Debtor   @relation(fields: [debtorId], references: [id], onDelete: Cascade)
   @@index([debtorId, createdAt])
+}
+
+model TrialClaim {
+  id        String   @id @default(uuid())
+  ipHash    String   @unique
+  branchId  String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 }

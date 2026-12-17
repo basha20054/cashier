@@ -1,5 +1,6 @@
 "use client";
 import { useActionState } from "react";
+import Link from "next/link";
 import { tDict, type Lang } from "@/lib/i18n";
 import WhatsAppSupportCard from "@/components/WhatsAppSupportCard";
 import { login, type LoginState } from "./actions";
@@ -60,6 +61,14 @@ export default function LoginForm({ lang }: { lang: Lang }) {
           {pending ? t.signingIn : t.signIn}
         </button>
       </form>
+
+      <Link
+        href="/trial"
+        className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-[#04c297] bg-[#e8faf5] px-4 text-sm font-extrabold text-[#074f59] shadow-sm transition hover:bg-[#d2f5ec] dark:border-[#04c297]/60 dark:bg-[#0c282f] dark:text-[#5eead4]"
+      >
+        <span>✨</span>
+        <span>أسبوع مجاني · جرّب النظام الآن</span>
+      </Link>
 
       <WhatsAppSupportCard lang={lang} variant="guest" />
     </>

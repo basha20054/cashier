@@ -1,0 +1,61 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { db } from "@/lib/db";
+import { getSessionUser } from "@/lib/session";
+import { getClientIpHash } from "@/lib/trial";
+import { getLang } from "@/lib/i18n-server";
+import WhatsAppSupportCard from "@/components/WhatsAppSupportCard";
+import TrialForm from "./TrialForm";
+
+export default async function TrialPage() {
+  const user = await getSessionUser();
+  if (user) redirect("/");
+
+  const lang = await getLang();
+  const ipHash = await getClientIpHash();
+  const claim = await db.trialClaim.findUnique({ where: { ipHash } });
+
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-5 p-5">
+      <div className="text-center">
+        <div className="mx-auto mb-2 size-20 overflow-hidden rounded-3xl shadow-md">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png?v=5" alt="كاشير" className="size-full object-cover dark:hidden" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-dark.png?v=5" alt="كاشير" className="hidden size-full object-cover dark:block" />
+        </div>
+        <h1 className="text-xl font-extrabold text-[#0b2a2e] dark:text-[#eefaf7]">أسبوع مجاني · كاشير</h1>
+      </div>
+
+      {claim ? (
+        <div className="ck-card ck-card--elevated flex flex-col gap-4 rounded-3xl p-5 text-center">
+          <div className="mx-auto grid size-14 place-items-center rounded-full bg-[#fdeaea] text-2xl text-[#d64545]">
+            ⏳
+          </div>
+          <h2 className="text-base font-extrabold text-[#0b2a2e] dark:text-[#eefaf7]">
+            {claim.expiresAt <= new Date()
+              ? "انتهت مدة الأسبوع المجاني"
+              : "تم استخدام التجربة المجانية على هذا الجهاز"}
+          </h2>
+          <p className="text-xs leading-relaxed text-[#547276] dark:text-[#8cb6ba]">
+            {claim.expiresAt <= new Date()
+              ? "لقد انتهت فترة التجربة المجانية (7 أيام) المرتبطة بجهازك وشبكتك، وتم إغلاق الحساب التجريبي نهائياً. للاشتراك وتفعيل حساب دائم تواصل مع المدير العام."
+              : "تم تفعيل أسبوع مجاني مسبقاً من نفس عنوان الشبكة (IP)، ولا يمكن فتح أكثر من حساب تجريبي واحد."}
+          </p>
+          <WhatsAppSupportCard lang={lang} variant="guest" />
+          <Link
+            href="/login"
+            className="flex min-h-11 items-center justify-center rounded-xl bg-[#0b888f] text-sm font-bold text-white"
+          >
+            العودة لصفحة تسجيل الدخول
+          </Link>
+        </div>
+      ) : (
+        <>
+          <TrialForm />
+          <WhatsAppSupportCard lang={lang} variant="guest" />
+        </>
+      )}
+    </main>
+  );
+}
