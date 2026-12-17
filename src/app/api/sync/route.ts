@@ -94,7 +94,7 @@ export async function POST(req: Request) {
     }
 
     if (kind === "EXPENSE") {
-      if (!userCan(user, "purchases:manage") && user.businessType !== "DEBT_BOOK") {
+      if (!userCan(user, "purchases:manage") && user.businessType !== "DEBT_BOOK" && user.businessType !== "CHARGING_POINT") {
         return Response.json({ ok: false, error: "ليست لديك صلاحية للمصاريف" }, { status: 403 });
       }
       const parsed = expenseSchema.safeParse(payload);

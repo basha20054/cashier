@@ -20,8 +20,8 @@ export default async function MorePage() {
   const t = tDict(lang);
   const biz = getBusinessConfig(user.businessType);
 
-  const isDebtBook = user.businessType === "DEBT_BOOK";
-  const links = isDebtBook
+  const isLedgerOnly = user.businessType === "DEBT_BOOK" || user.businessType === "CHARGING_POINT";
+  const links = isLedgerOnly
     ? []
     : [
         ...(biz.hasTables

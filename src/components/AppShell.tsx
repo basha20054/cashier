@@ -67,14 +67,16 @@ export default async function AppShell({
 
   const biz = getBusinessConfig(user.businessType);
   const isDebtBook = user.businessType === "DEBT_BOOK";
-  const canMenu = !isDebtBook && (userCan(user, "menu:manage") || userCan(user, "menu:edit"));
+  const isChargingPoint = user.businessType === "CHARGING_POINT";
+  const isLedgerOnly = isDebtBook || isChargingPoint;
+  const canMenu = !isLedgerOnly && (userCan(user, "menu:manage") || userCan(user, "menu:edit"));
   const canInvoices = userCan(user, "invoices:read_all");
 
   // RTL order: rightItems appear on the right, fab in center, leftItems on the left.
   // For RESTAURANT mode, the first tab is "الطاولات" (/) instead of "الرئيسية".
-  // For DEBT_BOOK mode, the interface is standalone Debt Book + Invoices + More (no sell FAB, no menu).
-  const rightItems: NavItem[] = isDebtBook
-    ? [{ href: "/", label: "دفتر الديون", icon: "invoices", match: ["/", "/invoices/debts"] }]
+  // For DEBT_BOOK / CHARGING_POINT mode, the interface is standalone Ledger + Invoices + More (no sell FAB, no menu).
+  const rightItems: NavItem[] = isLedgerOnly
+    ? [{ href: "/", label: isChargingPoint ? "نقطة الشحن" : "دفتر الديون", icon: "invoices", match: ["/", "/invoices/debts"] }]
     : [
         biz.hasTables
           ? { href: "/", label: t.navTables, icon: "tables", match: ["/", "/tables"] }
@@ -85,16 +87,16 @@ export default async function AppShell({
       ];
 
   const leftItems: NavItem[] = [
-    ...(canInvoices ? [{ href: "/invoices", label: t.navInvoices, icon: "invoices" as const, match: isDebtBook ? ["/invoices"] : ["/invoices"] }] : []),
+    ...(canInvoices ? [{ href: "/invoices", label: t.navInvoices, icon: "invoices" as const, match: ["/invoices"] }] : []),
     { href: "/more", label: t.navMore, icon: "more", match: ["/more", "/purchases", "/reports", "/tables"] },
   ];
 
   const warmRoutes = [
     "/",
-    ...(biz.hasTables || isDebtBook ? [] : ["/sell"]),
+    ...(biz.hasTables || isLedgerOnly ? [] : ["/sell"]),
     ...(canMenu ? ["/menu"] : []),
     ...(canInvoices ? ["/invoices"] : []),
-    ...(!isDebtBook && userCan(user, "purchases:manage") ? ["/purchases"] : []),
+    ...(!isLedgerOnly && userCan(user, "purchases:manage") ? ["/purchases"] : []),
     "/more",
     "/offline-invoice",
   ];
@@ -155,7 +157,7 @@ export default async function AppShell({
         {children}
       </main>
 
-      <BottomNav rightItems={rightItems} leftItems={leftItems} fab={biz.hasTables || isDebtBook ? undefined : { href: "/sell", label: t.navSell }} />
+      <BottomNav rightItems={rightItems} leftItems={leftItems} fab={biz.hasTables || isLedgerOnly ? undefined : { href: "/sell", label: t.navSell }} />
     </div>
   );
 }

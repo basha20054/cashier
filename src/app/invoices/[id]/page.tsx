@@ -29,7 +29,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   });
 
   const when = fmtDayDateTime(inv.createdAt);
-  const isDebtBook = user.businessType === "DEBT_BOOK";
+  const isDebtBook = user.businessType === "DEBT_BOOK" || user.businessType === "CHARGING_POINT";
   return (
     <AppShell user={user} title={`فاتورة #${String(inv.number).padStart(4, "0")}`}>
       <article className="ck-card flex flex-col gap-3 print:border-0 print:shadow-none">

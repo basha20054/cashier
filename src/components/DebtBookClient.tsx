@@ -20,20 +20,24 @@ export type DebtBookCustomer = {
 };
 
 const CACHE_KEY = "debt_book_customers_v1";
+const CHARGING_DEVICES = ["جوال", "لابتوب", "كشاف", "باور بانك", "ماكينة"] as const;
 
 export default function DebtBookClient({
   customers: serverCustomers,
   currency,
+  mode = "DEBT_BOOK",
   branchName = "دفتر الديون",
   cashierName = "المسؤول",
   errorMsg,
 }: {
   customers: DebtBookCustomer[];
   currency: string;
+  mode?: "DEBT_BOOK" | "CHARGING_POINT";
   branchName?: string;
   cashierName?: string;
   errorMsg?: string;
 }) {
+  const isCharging = mode === "CHARGING_POINT";
   const router = useRouter();
   const [localCustomers, setLocalCustomers] = useState<DebtBookCustomer[] | null>(null);
   const customers = localCustomers ?? serverCustomers;
@@ -47,6 +51,7 @@ export default function DebtBookClient({
   const [debtNote, setDebtNote] = useState("");
   const [payTarget, setPayTarget] = useState<DebtBookCustomer | null>(null);
   const [quickSaleOpen, setQuickSaleOpen] = useState(false);
+  const [chargingDevice, setChargingDevice] = useState<string>(CHARGING_DEVICES[0]);
   const [saleItemName, setSaleItemName] = useState("");
   const [salePrice, setSalePrice] = useState("");
   const [saleMethod, setSaleMethod] = useState<"CASH" | "DIGITAL" | "DEBT">("CASH");
@@ -173,7 +178,10 @@ export default function DebtBookClient({
   const handleQuickSale = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLocalError("");
-    const name = saleItemName.trim();
+    const noteExtra = saleItemName.trim();
+    const name = isCharging
+      ? (noteExtra ? `شحن ${chargingDevice} - ${noteExtra}` : `شحن ${chargingDevice}`)
+      : noteExtra;
     const cents = parseMoneyToCents(salePrice);
     if (!name) {
       setLocalError("أدخل اسم الصنف");
@@ -184,17 +192,18 @@ export default function DebtBookClient({
       return;
     }
     if (saleMethod === "DEBT" && !saleDebtorId) {
-      setLocalError("اختر اسم الزبون من دفتر الديون");
+      setLocalError(isCharging ? "اختر اسم المدين" : "اختر اسم الزبون من دفتر الديون");
       return;
     }
     const chosenDebtor = customers.find((c) => c.id === saleDebtorId);
     const uuid = newUuid();
+    const saleLabel = isCharging ? "شحن جديد" : "بيع حر";
     const payload = {
       clientUuid: uuid,
       method: saleMethod,
       provider: saleMethod === "DIGITAL" ? saleProvider : undefined,
       debtorId: saleMethod === "DEBT" ? saleDebtorId : undefined,
-      label: "بيع حر",
+      label: saleLabel,
       items: [{ productId: null, name, qty: 1, unitPriceCents: cents, saleMode: "BOX" as const }],
     };
 
@@ -204,7 +213,7 @@ export default function DebtBookClient({
           uuid,
           branchName,
           cashierName,
-          tableName: saleMethod === "DEBT" ? (chosenDebtor?.name ?? "دين") : "بيع حر",
+          tableName: saleMethod === "DEBT" ? (chosenDebtor?.name ?? "دين") : saleLabel,
           method: saleMethod,
           provider: saleMethod === "DIGITAL" ? saleProvider : undefined,
           totalCents: cents,
@@ -214,7 +223,7 @@ export default function DebtBookClient({
         await enqueueSyncItem({
           id: uuid,
           kind: "QUICK_SALE",
-          label: `بيع حر: ${name} · ${formatMoney(cents, currency)}`,
+          label: `${saleLabel}: ${name} · ${formatMoney(cents, currency)}`,
           payload,
           createdAt: Date.now(),
         });
@@ -247,11 +256,11 @@ export default function DebtBookClient({
 
   return (
     <div className="flex flex-col gap-3 pb-6">
-      {/* زر عائم دائري في أسفل يسار الشاشة لإضافة زبون */}
+      {/* زر عائم دائري في أسفل يسار الشاشة لإضافة زبون / مدين */}
       <button
         type="button"
         onClick={() => setAddCustomerOpen(true)}
-        aria-label="إضافة زبون"
+        aria-label={isCharging ? "إضافة مدين" : "إضافة زبون"}
         className="fixed left-4 bottom-24 z-30 flex size-16 flex-col items-center justify-center gap-0.5 rounded-full bg-gradient-to-br from-[#0b888f] to-[#074f59] text-white shadow-lg ring-4 ring-white/50 transition active:scale-95 dark:ring-[#061c21]/80"
       >
         <svg
@@ -266,7 +275,9 @@ export default function DebtBookClient({
         >
           <path d="M12 5v14M5 12h14" />
         </svg>
-        <span className="text-[10px] font-extrabold leading-none">إضافة زبون</span>
+        <span className="text-[10px] font-extrabold leading-none">
+          {isCharging ? "إضافة مدين" : "إضافة زبون"}
+        </span>
       </button>
 
       {/* بطاقة إجمالي الديون */}
@@ -277,13 +288,13 @@ export default function DebtBookClient({
             <b className="ck-num text-3xl">{formatMoney(totalDebt, currency)}</b>
           </div>
           <div className="rounded-xl bg-white/15 px-3 py-1.5 text-center">
-            <div className="text-[10px] opacity-90">الزبائن</div>
+            <div className="text-[10px] opacity-90">{isCharging ? "المدينين" : "الزبائن"}</div>
             <b className="ck-num text-base">{customers.length}</b>
           </div>
         </div>
       </div>
 
-      {/* زر البيع الحر / السريع */}
+      {/* زر البيع الحر / شحن جديد */}
       <button
         type="button"
         onClick={() => {
@@ -296,7 +307,7 @@ export default function DebtBookClient({
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
           <path d="M12 5v14M5 12h14" />
         </svg>
-        بيع حر / بيع سريع
+        {isCharging ? "شحن جديد" : "بيع حر / بيع سريع"}
       </button>
 
       {(errorMsg || localError) && (
@@ -396,7 +407,9 @@ export default function DebtBookClient({
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/55 p-4">
           <div className="ck-card w-full max-w-md rounded-3xl p-5 shadow-xl">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-base font-extrabold text-[#0b2a2e]">إضافة زبون جديد</h2>
+              <h2 className="text-base font-extrabold text-[#0b2a2e]">
+                {isCharging ? "إضافة مدين جديد" : "إضافة زبون جديد"}
+              </h2>
               <button
                 type="button"
                 onClick={() => setAddCustomerOpen(false)}
@@ -439,7 +452,7 @@ export default function DebtBookClient({
                 disabled={pending}
                 className="min-h-11 rounded-xl bg-[#0b888f] text-sm font-extrabold text-white disabled:opacity-50"
               >
-                {pending ? "جارٍ الحفظ..." : "حفظ الزبون"}
+                {pending ? "جارٍ الحفظ..." : isCharging ? "حفظ المدين" : "حفظ الزبون"}
               </button>
             </form>
           </div>
@@ -558,8 +571,12 @@ export default function DebtBookClient({
           <div className="ck-card w-full max-w-md rounded-3xl p-5 shadow-xl">
             <div className="mb-3 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-extrabold text-[#0b2a2e]">بيع حر / بيع سريع</h2>
-                <p className="text-[11px] text-[#547276]">يُضاف إلى إجمالي البيع اليومي في الفواتير</p>
+                <h2 className="text-base font-extrabold text-[#0b2a2e]">
+                  {isCharging ? "شحن جديد" : "بيع حر / بيع سريع"}
+                </h2>
+                <p className="text-[11px] text-[#547276]">
+                  {isCharging ? "اختر الجهاز والمبلغ ويُرفع مباشرة إلى الفواتير" : "يُضاف إلى إجمالي البيع اليومي في الفواتير"}
+                </p>
               </div>
               <button
                 type="button"
@@ -577,18 +594,52 @@ export default function DebtBookClient({
             )}
 
             <form onSubmit={handleQuickSale} className="flex flex-col gap-3">
-              <label className="flex flex-col gap-1">
-                <span className="text-xs font-bold text-[#547276]">اسم الصنف</span>
-                <input
-                  required
-                  autoFocus
-                  maxLength={80}
-                  value={saleItemName}
-                  onChange={(e) => setSaleItemName(e.target.value)}
-                  placeholder="مثال: بضاعة / قطعة / خدمة"
-                  className="min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm text-[#0b2a2e]"
-                />
-              </label>
+              {isCharging ? (
+                <>
+                  <div className="flex flex-col gap-1.5">
+                    <span className="text-xs font-bold text-[#547276]">نوع الجهاز</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {CHARGING_DEVICES.map((dev) => (
+                        <button
+                          key={dev}
+                          type="button"
+                          onClick={() => setChargingDevice(dev)}
+                          className={`min-h-10 rounded-xl border px-3 text-xs font-extrabold transition ${
+                            chargingDevice === dev
+                              ? "border-[#0b888f] bg-[#0b888f] text-white shadow-xs"
+                              : "border-[#d7ece7] bg-white text-[#0b2a2e]"
+                          }`}
+                        >
+                          {dev}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <label className="flex flex-col gap-1">
+                    <span className="text-xs font-bold text-[#547276]">اسم الزبون / ملاحظة (اختياري)</span>
+                    <input
+                      maxLength={80}
+                      value={saleItemName}
+                      onChange={(e) => setSaleItemName(e.target.value)}
+                      placeholder="مثال: أبو محمد / شحن سريع"
+                      className="min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm text-[#0b2a2e]"
+                    />
+                  </label>
+                </>
+              ) : (
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs font-bold text-[#547276]">اسم الصنف</span>
+                  <input
+                    required
+                    autoFocus
+                    maxLength={80}
+                    value={saleItemName}
+                    onChange={(e) => setSaleItemName(e.target.value)}
+                    placeholder="مثال: بضاعة / قطعة / خدمة"
+                    className="min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm text-[#0b2a2e]"
+                  />
+                </label>
+              )}
 
               <label className="flex flex-col gap-1">
                 <span className="text-xs font-bold text-[#547276]">السعر</span>

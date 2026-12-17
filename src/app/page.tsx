@@ -28,15 +28,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const t = tDict(lang);
   const cur = user.currency;
 
-  // Standalone Debt Book accounts land directly on the Debt Book interface ONLY.
-  if (user.businessType === "DEBT_BOOK") {
+  // Standalone Debt Book or Charging Point accounts land directly on the DebtBookClient ONLY.
+  if (user.businessType === "DEBT_BOOK" || user.businessType === "CHARGING_POINT") {
+    const mode = user.businessType;
     const debtors = await db.debtor.findMany({
       where: { branchId: user.branchId },
       orderBy: [{ balanceCents: "asc" }, { updatedAt: "desc" }],
       include: { _count: { select: { entries: true } } },
     });
     return (
-      <AppShell user={user} title="دفتر الديون">
+      <AppShell user={user} title={mode === "CHARGING_POINT" ? "دفتر نقطة شحن" : "دفتر الديون"}>
         <DebtBookClient
           customers={debtors.map((d) => ({
             id: d.id,
@@ -46,6 +47,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             entriesCount: d._count.entries,
           }))}
           currency={cur}
+          mode={mode}
           branchName={user.branchName}
           cashierName={user.name}
           errorMsg={e}

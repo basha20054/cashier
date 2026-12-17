@@ -22,7 +22,8 @@ type SP = { from?: string; to?: string; q?: string; method?: string; e?: string 
 
 export default async function InvoicesPage({ searchParams }: { searchParams: Promise<SP> }) {
   const user = await requirePermission("invoices:read_all"); // admin only, enforced on the server
-  const isDebtBook = user.businessType === "DEBT_BOOK";
+  const isChargingPoint = user.businessType === "CHARGING_POINT";
+  const isDebtBook = user.businessType === "DEBT_BOOK" || isChargingPoint;
   const sp = await searchParams;
   const today = todayYmd();
   const from = ymd(sp.from) ?? today;
@@ -61,7 +62,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
     branchId: user.branchId,
     createdAt: { gte, lt },
     status: "PAID",
-    tableName: "بيع حر",
+    tableName: isChargingPoint ? "شحن جديد" : "بيع حر",
     payments: { none: { method: "DEBT" } },
   };
 
@@ -172,7 +173,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
 
   return (
     <AppShell user={user} title="الفواتير والحسابات">
-      {user.businessType !== "DEBT_BOOK" && (
+      {!isDebtBook && (
         <Link href="/invoices/debts" className="ck-card ck-card--interactive flex min-h-14 items-center justify-between border-[#ffd5a8] bg-[#fff3e4] text-[#7a4212]">
           <div>
             <b className="text-sm">دفتر الديون</b>
@@ -192,7 +193,9 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
           <div className="rounded-2xl bg-gradient-to-l from-[#0b888f] to-[#04c297] p-4 text-white shadow-sm">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <div className="text-xs opacity-90">إجمالي البيع اليومي (البيع الحر)</div>
+                <div className="text-xs opacity-90">
+                  {isChargingPoint ? "إجمالي الشحن اليومي (شحن جديد)" : "إجمالي البيع اليومي (البيع الحر)"}
+                </div>
                 <b className="ck-num text-3xl">{formatMoney(quickTotal, cur)}</b>
               </div>
               <div className="rounded-xl bg-white/15 px-3 py-1.5 text-center">

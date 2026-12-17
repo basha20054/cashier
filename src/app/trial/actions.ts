@@ -10,7 +10,7 @@ import { createSession, getOrCreateDeviceId } from "@/lib/session";
 import { getClientIpHash, TRIAL_DURATION_MS } from "@/lib/trial";
 
 const schema = z.object({
-  businessType: z.enum(["RESTAURANT", "SHOP", "PRODUCE", "PHARMACY", "DEBT_BOOK"]),
+  businessType: z.enum(["RESTAURANT", "SHOP", "PRODUCE", "PHARMACY", "DEBT_BOOK", "CHARGING_POINT"]),
   shopName: z.string().trim().max(60).optional(),
 });
 

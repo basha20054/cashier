@@ -1,4 +1,4 @@
-export type BusinessType = "RESTAURANT" | "SHOP" | "PRODUCE" | "PHARMACY" | "DEBT_BOOK";
+export type BusinessType = "RESTAURANT" | "SHOP" | "PRODUCE" | "PHARMACY" | "DEBT_BOOK" | "CHARGING_POINT";
 
 export type BusinessOption = {
   value: BusinessType;
@@ -61,6 +61,16 @@ export const BUSINESS_OPTIONS: readonly BusinessOption[] = [
     defaultUnit: "حركة",
     itemsLabel: "الزبائن",
     staffLabel: "مسؤول الديون",
+  },
+  {
+    value: "CHARGING_POINT",
+    label: "دفتر نقطة شحن",
+    shortLabel: "نقطة شحن",
+    description: "شحن سريع (جوال، لابتوب، كشاف، باور بانك، ماكينة) + دفتر المدينين والتكاليف بدون تعقيد",
+    hasTables: false,
+    defaultUnit: "شحنة",
+    itemsLabel: "المدينين",
+    staffLabel: "مسؤول نقطة الشحن",
   },
 ] as const;
 

@@ -21,7 +21,7 @@ export default async function DebtorDetailPage({
   const user = await requirePermission("invoices:read_all");
   const { id } = await params;
   const { e } = await searchParams;
-  const isDebtBook = user.businessType === "DEBT_BOOK";
+  const isDebtBook = user.businessType === "DEBT_BOOK" || user.businessType === "CHARGING_POINT";
 
   const debtor = await db.debtor.findFirst({
     where: { id, branchId: user.branchId },

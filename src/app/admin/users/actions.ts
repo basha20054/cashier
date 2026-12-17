@@ -10,7 +10,7 @@ const createSchema = z.object({
   shopName: z.string().trim().max(60).optional(),
   username: z.string().trim().toLowerCase().regex(/^[a-z0-9._-]{3,30}$/),
   password: z.string().min(8).max(200),
-  businessType: z.enum(["RESTAURANT", "SHOP", "PRODUCE", "PHARMACY", "DEBT_BOOK"]),
+  businessType: z.enum(["RESTAURANT", "SHOP", "PRODUCE", "PHARMACY", "DEBT_BOOK", "CHARGING_POINT"]),
   currency: z.enum(["ILS", "EUR"]).default("ILS"),
   maxDevices: z.coerce.number().int().min(1).max(20).default(1),
 });
@@ -66,7 +66,7 @@ export async function createUser(_prev: UserFormState, fd: FormData): Promise<Us
 const updateSchema = z.object({
   id: z.string().uuid(),
   shopName: z.string().trim().min(2).max(60),
-  businessType: z.enum(["RESTAURANT", "SHOP", "PRODUCE", "PHARMACY", "DEBT_BOOK"]),
+  businessType: z.enum(["RESTAURANT", "SHOP", "PRODUCE", "PHARMACY", "DEBT_BOOK", "CHARGING_POINT"]),
   currency: z.enum(["ILS", "EUR"]).default("ILS"),
   maxDevices: z.coerce.number().int().min(1).max(20).optional(),
 });
