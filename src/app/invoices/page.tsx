@@ -72,7 +72,9 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
     db.payment.groupBy({ by: ["method"], where: { invoice: period }, _sum: { amountCents: true } }),
     db.expense.aggregate({ where: { branchId: user.branchId, spentAt: { gte, lt } }, _sum: { amountCents: true } }),
     db.purchase.aggregate({ where: { branchId: user.branchId, purchasedAt: { gte, lt } }, _sum: { totalCents: true, paidCents: true } }),
-    db.invoice.findMany({ where: period, select: { createdAt: true, totalCents: true, cogsCents: true }, take: 50000 }),
+    from === to
+      ? Promise.resolve([] as { createdAt: Date; totalCents: number; cogsCents: number }[])
+      : db.invoice.findMany({ where: period, select: { createdAt: true, totalCents: true, cogsCents: true }, take: 50000 }),
     isDebtBook
       ? db.expense.findMany({
           where: { branchId: user.branchId, spentAt: { gte, lt } },

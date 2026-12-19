@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { formatMoney } from "@/lib/money";
 import { formatQty } from "@/lib/business";
 import { newUuid } from "@/lib/uuid";
+import { withNetworkTimeout } from "@/lib/net";
 import {
   enqueueSyncItem,
   getOfflineCache,
@@ -201,12 +202,14 @@ export default function OrderScreen(props: {
       }
 
       try {
-        const r = await payOrder(
-          orderId,
-          method,
-          uuid,
-          method === "DEBT" ? debtorId : undefined,
-          method === "DIGITAL" ? provider : undefined,
+        const r = await withNetworkTimeout(
+          payOrder(
+            orderId,
+            method,
+            uuid,
+            method === "DEBT" ? debtorId : undefined,
+            method === "DIGITAL" ? provider : undefined,
+          ),
         );
         if (r.invoiceId) {
           router.push("/");

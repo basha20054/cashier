@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatMoney, parseMoneyToCents } from "@/lib/money";
 import { newUuid } from "@/lib/uuid";
+import { withNetworkTimeout } from "@/lib/net";
 import { enqueueSyncItem, getOfflineCache, saveOfflineInvoice, setOfflineCache } from "@/lib/offline-db";
 import { addDebtAction, createDebtor } from "@/app/invoices/debts/actions";
 import { createQuickSale } from "@/app/sell/actions";
@@ -300,7 +301,7 @@ export default function DebtBookClient({
       }
 
       try {
-        const r = await createQuickSale(payload);
+        const r = await withNetworkTimeout(createQuickSale(payload));
         if (r.invoiceId) {
           setChargingCart([]);
           setSaleItemName("");

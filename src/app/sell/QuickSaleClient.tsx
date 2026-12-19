@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { formatMoney, parseMoneyToCents } from "@/lib/money";
 import { formatPharmacyStock, formatQty, type BusinessType } from "@/lib/business";
 import { newUuid } from "@/lib/uuid";
+import { withNetworkTimeout } from "@/lib/net";
 import { enqueueSyncItem, saveOfflineInvoice, setOfflineCache } from "@/lib/offline-db";
 import BarcodeScanButton from "@/components/BarcodeScanButton";
 import BankProviderPicker from "@/components/BankProviderPicker";
@@ -260,7 +261,7 @@ export default function QuickSaleClient({
       }
 
       try {
-        const res = await createQuickSale(payload);
+        const res = await withNetworkTimeout(createQuickSale(payload));
         if (res.invoiceId) {
           setCart([]);
           setConfirm(null);

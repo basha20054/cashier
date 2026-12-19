@@ -52,11 +52,15 @@ export default function OfflineProvider({ warmRoutes, lang = "ar" }: { warmRoute
       for (const item of items) {
         if (!navigator.onLine) break;
         try {
+          const controller = new AbortController();
+          const abortTimer = setTimeout(() => controller.abort(), 7000);
           const res = await fetch("/api/sync", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ id: item.id, kind: item.kind, payload: item.payload }),
+            signal: controller.signal,
           });
+          clearTimeout(abortTimer);
           if (res.status === 401) break;
           const json = (await res.json()) as { ok?: boolean; invoiceId?: string; error?: string };
           if (res.ok && json.ok) {
@@ -100,11 +104,16 @@ export default function OfflineProvider({ warmRoutes, lang = "ar" }: { warmRoute
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
 
+    let warmTimer: ReturnType<typeof setTimeout> | undefined;
     if (navigator.onLine && !sessionStorage.getItem("ck_sw_warmed")) {
       sessionStorage.setItem("ck_sw_warmed", "1");
-      warmRoutes.forEach((r) => {
-        fetch(r, { credentials: "same-origin" }).catch(() => {});
-      });
+      // Defer and stagger route warming so it never competes with active user requests
+      warmTimer = setTimeout(async () => {
+        for (const r of warmRoutes) {
+          if (!active || !navigator.onLine) break;
+          await fetch(r, { credentials: "same-origin" }).catch(() => {});
+        }
+      }, 2500);
     }
 
     const onOnline = () => {
@@ -129,6 +138,7 @@ export default function OfflineProvider({ warmRoutes, lang = "ar" }: { warmRoute
 
     return () => {
       active = false;
+      if (warmTimer) clearTimeout(warmTimer);
       window.removeEventListener("online", onOnline);
       window.removeEventListener(OFFLINE_EVENT, onQueueChange);
       clearInterval(timer);

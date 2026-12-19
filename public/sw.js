@@ -1,5 +1,6 @@
-const STATIC_CACHE = "cashier-static-v6";
-const PAGES_CACHE = "cashier-pages-v6";
+const STATIC_CACHE = "cashier-static-v7";
+const PAGES_CACHE = "cashier-pages-v7";
+const NETWORK_TIMEOUT_MS = 2500;
 
 const PRECACHE_URLS = [
   "/",
@@ -83,21 +84,31 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Pages & RSC navigations: network-first, fallback to cache (ignoring ?_rsc=... query params)
+  // Pages & RSC navigations: fast network-with-timeout (2.5s), fallback to cache if network is slow or offline
   event.respondWith(
-    fetch(req)
-      .then((res) => {
+    (async () => {
+      const cache = await caches.open(PAGES_CACHE);
+      const cachedExact = await caches.match(req, { ignoreSearch: true });
+      const cachedPath = cachedExact ?? (await caches.match(url.pathname, { ignoreSearch: true }));
+
+      const networkPromise = fetch(req).then((res) => {
         if (res.ok && res.type === "basic" && !res.redirected) {
-          const copy = res.clone();
-          caches.open(PAGES_CACHE).then((c) => c.put(url.pathname, copy));
+          cache.put(url.pathname, res.clone());
         }
         return res;
-      })
-      .catch(async () => {
-        const cachedExact = await caches.match(req, { ignoreSearch: true });
-        if (cachedExact) return cachedExact;
-        const cachedPath = await caches.match(url.pathname, { ignoreSearch: true });
-        if (cachedPath) return cachedPath;
+      });
+
+      if (cachedPath) {
+        // Race network against a short timeout so slow mobile connections never freeze navigation
+        const timeoutPromise = new Promise<Response>((resolve) => {
+          setTimeout(() => resolve(cachedPath), NETWORK_TIMEOUT_MS);
+        });
+        return Promise.race([networkPromise.catch(() => cachedPath), timeoutPromise]);
+      }
+
+      try {
+        return await networkPromise;
+      } catch {
         if (req.mode === "navigate") {
           const home = await caches.match("/", { ignoreSearch: true });
           if (home) return home;
@@ -106,7 +117,8 @@ self.addEventListener("fetch", (event) => {
           status: 503,
           headers: { "Content-Type": "text/plain; charset=utf-8" },
         });
-      }),
+      }
+    })(),
   );
 });
 
