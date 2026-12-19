@@ -88,7 +88,7 @@ export async function startFreeTrial(_prev: TrialState, fd: FormData): Promise<T
   } catch (e) {
     if ((e instanceof Error && e.message === "TRIAL_ALREADY_USED") || isUnique(e)) {
       return {
-        error: "تم استخدام الأسبوع المجاني مسبقاً من هذا الجهاز أو الشبكة، ولا يمكن فتح حساب تجريبي جديد.",
+        error: "تم استخدام الشهر المجاني مسبقاً من هذا الجهاز أو الشبكة، ولا يمكن فتح حساب تجريبي جديد.",
       };
     }
     throw e;

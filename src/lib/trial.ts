@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 
-export const TRIAL_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+export const TRIAL_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
 
 function normalizeIp(raw: string): string {
   let ip = raw.trim();

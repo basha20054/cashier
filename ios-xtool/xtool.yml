@@ -1,0 +1,4 @@
+version: 1
+bundleID: com.cashier.app
+infoPath: Support/Info.plist
+iconPath: Support/AppIcon.png
