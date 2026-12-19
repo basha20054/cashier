@@ -1,5 +1,5 @@
-const STATIC_CACHE = "cashier-static-v7";
-const PAGES_CACHE = "cashier-pages-v7";
+const STATIC_CACHE = "cashier-static-v8";
+const PAGES_CACHE = "cashier-pages-v8";
 const NETWORK_TIMEOUT_MS = 2500;
 
 const PRECACHE_URLS = [
@@ -100,7 +100,7 @@ self.addEventListener("fetch", (event) => {
 
       if (cachedPath) {
         // Race network against a short timeout so slow mobile connections never freeze navigation
-        const timeoutPromise = new Promise<Response>((resolve) => {
+        const timeoutPromise = new Promise((resolve) => {
           setTimeout(() => resolve(cachedPath), NETWORK_TIMEOUT_MS);
         });
         return Promise.race([networkPromise.catch(() => cachedPath), timeoutPromise]);
