@@ -31,11 +31,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   // Standalone Debt Book or Charging Point accounts land directly on the DebtBookClient ONLY.
   if (user.businessType === "DEBT_BOOK" || user.businessType === "CHARGING_POINT") {
     const mode = user.businessType;
-    const debtors = await db.debtor.findMany({
-      where: { branchId: user.branchId },
-      orderBy: [{ balanceCents: "asc" }, { updatedAt: "desc" }],
-      include: { _count: { select: { entries: true } } },
-    });
+    const [debtors, chargingTickets] = await Promise.all([
+      db.debtor.findMany({
+        where: { branchId: user.branchId },
+        orderBy: [{ balanceCents: "asc" }, { updatedAt: "desc" }],
+        include: { _count: { select: { entries: true } } },
+      }),
+      mode === "CHARGING_POINT"
+        ? db.chargingTicket.findMany({
+            where: { branchId: user.branchId, status: "CHARGING" },
+            orderBy: { createdAt: "desc" },
+          })
+        : Promise.resolve([]),
+    ]);
     return (
       <AppShell user={user} title={mode === "CHARGING_POINT" ? "دفتر نقطة شحن" : "دفتر الديون"}>
         <DebtBookClient
@@ -45,6 +53,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             phone: d.phone,
             balanceCents: d.balanceCents,
             entriesCount: d._count.entries,
+          }))}
+          initialChargingTickets={chargingTickets.map((ct) => ({
+            id: ct.id,
+            customerNote: ct.customerNote,
+            items: Array.isArray(ct.items)
+              ? (ct.items as { name: string; qty: number; unitPriceCents: number }[])
+              : [],
+            totalCents: ct.totalCents,
+            createdAt: ct.createdAt.toISOString(),
           }))}
           currency={cur}
           mode={mode}

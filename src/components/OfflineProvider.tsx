@@ -69,7 +69,8 @@ export default function OfflineProvider({ warmRoutes, lang = "ar" }: { warmRoute
               (item.kind === "QUICK_SALE" ||
                 item.kind === "TABLE_ORDER_PAY" ||
                 item.kind === "DEBT_ADD" ||
-                item.kind === "DEBT_PAY") &&
+                item.kind === "DEBT_PAY" ||
+                item.kind === "CHARGING_COMPLETE") &&
               json.invoiceId
             ) {
               await markOfflineInvoiceSynced(item.id, json.invoiceId);

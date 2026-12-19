@@ -9,6 +9,12 @@ import { startOfDay, todayYmd } from "@/lib/time";
 import { getPaymentProvider } from "@/lib/payment-providers";
 import { createQuickSale, type QuickSaleInput } from "@/app/sell/actions";
 import { createPurchase, type PurchaseInput } from "@/app/purchases/actions";
+import {
+  completeChargingTicket,
+  createChargingTicket,
+  type ChargingTicketInput,
+  type CompleteChargingInput,
+} from "@/app/charging/actions";
 import { recordDebtCharge } from "@/lib/debt";
 
 const isUnique = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
@@ -83,6 +89,18 @@ export async function POST(req: Request) {
   try {
     if (kind === "QUICK_SALE") {
       const r = await createQuickSale(payload as QuickSaleInput);
+      if (r.error) return Response.json({ ok: false, error: r.error }, { status: 400 });
+      return Response.json({ ok: true, invoiceId: r.invoiceId });
+    }
+
+    if (kind === "CHARGING_CREATE") {
+      const r = await createChargingTicket(payload as ChargingTicketInput);
+      if (r.error) return Response.json({ ok: false, error: r.error }, { status: 400 });
+      return Response.json({ ok: true });
+    }
+
+    if (kind === "CHARGING_COMPLETE") {
+      const r = await completeChargingTicket(payload as CompleteChargingInput);
       if (r.error) return Response.json({ ok: false, error: r.error }, { status: 400 });
       return Response.json({ ok: true, invoiceId: r.invoiceId });
     }

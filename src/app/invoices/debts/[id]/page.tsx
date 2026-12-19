@@ -54,31 +54,33 @@ export default async function DebtorDetailPage({
 
       {e && <p role="alert" className="rounded-xl bg-[#fdeaea] p-3 text-xs font-bold text-[#d64545]">{e}</p>}
 
-      {/* تسجيل دين جديد بفاتورة */}
-      <form action={addDebtAction} className="ck-card flex flex-col gap-2">
-        <b className="text-sm text-[#0b2a2e]">+ تسجيل دين جديد (يرفع بفاتورة)</b>
-        <input type="hidden" name="debtorId" value={debtor.id} />
-        <input type="hidden" name="redirectTo" value={`/invoices/debts/${debtor.id}`} />
-        <div className="flex gap-2">
-          <input
-            name="amount"
-            required
-            inputMode="decimal"
-            dir="ltr"
-            placeholder="قيمة الدين"
-            className={`${field} min-w-0 flex-1 text-left`}
-          />
-          <input
-            name="note"
-            maxLength={120}
-            placeholder="بيان / تفاصيل (اختياري)"
-            className={`${field} min-w-0 flex-1`}
-          />
-        </div>
-        <button className="min-h-11 rounded-xl bg-[#c95224] text-sm font-bold text-white">
-          تسجيل الدين ورفع الفاتورة
-        </button>
-      </form>
+      {/* تسجيل دين جديد بفاتورة (غير ظاهر في نقطة الشحن) */}
+      {user.businessType !== "CHARGING_POINT" && (
+        <form action={addDebtAction} className="ck-card flex flex-col gap-2">
+          <b className="text-sm text-[#0b2a2e]">+ تسجيل دين جديد (يرفع بفاتورة)</b>
+          <input type="hidden" name="debtorId" value={debtor.id} />
+          <input type="hidden" name="redirectTo" value={`/invoices/debts/${debtor.id}`} />
+          <div className="flex gap-2">
+            <input
+              name="amount"
+              required
+              inputMode="decimal"
+              dir="ltr"
+              placeholder="قيمة الدين"
+              className={`${field} min-w-0 flex-1 text-left`}
+            />
+            <input
+              name="note"
+              maxLength={120}
+              placeholder="بيان / تفاصيل (اختياري)"
+              className={`${field} min-w-0 flex-1`}
+            />
+          </div>
+          <button className="min-h-11 rounded-xl bg-[#c95224] text-sm font-bold text-white">
+            تسجيل الدين ورفع الفاتورة
+          </button>
+        </form>
+      )}
 
       {/* تسجيل دفعة / سداد (نقدي أو تطبيق) */}
       <div className="ck-card flex flex-col gap-2">

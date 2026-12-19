@@ -417,7 +417,8 @@ export const ModelName = {
   ActivityLog: 'ActivityLog',
   Debtor: 'Debtor',
   DebtEntry: 'DebtEntry',
-  TrialClaim: 'TrialClaim'
+  TrialClaim: 'TrialClaim',
+  ChargingTicket: 'ChargingTicket'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -433,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "branch" | "user" | "session" | "diningTable" | "category" | "product" | "order" | "orderItem" | "invoice" | "invoiceItem" | "payment" | "supplier" | "purchase" | "purchaseItem" | "inventoryMovement" | "expense" | "setting" | "activityLog" | "debtor" | "debtEntry" | "trialClaim"
+    modelProps: "branch" | "user" | "session" | "diningTable" | "category" | "product" | "order" | "orderItem" | "invoice" | "invoiceItem" | "payment" | "supplier" | "purchase" | "purchaseItem" | "inventoryMovement" | "expense" | "setting" | "activityLog" | "debtor" | "debtEntry" | "trialClaim" | "chargingTicket"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1991,6 +1992,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ChargingTicket: {
+      payload: Prisma.$ChargingTicketPayload<ExtArgs>
+      fields: Prisma.ChargingTicketFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ChargingTicketFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChargingTicketPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ChargingTicketFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChargingTicketPayload>
+        }
+        findFirst: {
+          args: Prisma.ChargingTicketFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChargingTicketPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ChargingTicketFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChargingTicketPayload>
+        }
+        findMany: {
+          args: Prisma.ChargingTicketFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChargingTicketPayload>[]
+        }
+        create: {
+          args: Prisma.ChargingTicketCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChargingTicketPayload>
+        }
+        createMany: {
+          args: Prisma.ChargingTicketCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ChargingTicketCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChargingTicketPayload>[]
+        }
+        delete: {
+          args: Prisma.ChargingTicketDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChargingTicketPayload>
+        }
+        update: {
+          args: Prisma.ChargingTicketUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChargingTicketPayload>
+        }
+        deleteMany: {
+          args: Prisma.ChargingTicketDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ChargingTicketUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ChargingTicketUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChargingTicketPayload>[]
+        }
+        upsert: {
+          args: Prisma.ChargingTicketUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChargingTicketPayload>
+        }
+        aggregate: {
+          args: Prisma.ChargingTicketAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateChargingTicket>
+        }
+        groupBy: {
+          args: Prisma.ChargingTicketGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ChargingTicketGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ChargingTicketCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ChargingTicketCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2315,6 +2390,21 @@ export const TrialClaimScalarFieldEnum = {
 export type TrialClaimScalarFieldEnum = (typeof TrialClaimScalarFieldEnum)[keyof typeof TrialClaimScalarFieldEnum]
 
 
+export const ChargingTicketScalarFieldEnum = {
+  id: 'id',
+  branchId: 'branchId',
+  clientUuid: 'clientUuid',
+  customerNote: 'customerNote',
+  items: 'items',
+  totalCents: 'totalCents',
+  status: 'status',
+  createdAt: 'createdAt',
+  completedAt: 'completedAt'
+} as const
+
+export type ChargingTicketScalarFieldEnum = (typeof ChargingTicketScalarFieldEnum)[keyof typeof ChargingTicketScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2329,6 +2419,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -2722,6 +2819,7 @@ export type GlobalOmitConfig = {
   debtor?: Prisma.DebtorOmit
   debtEntry?: Prisma.DebtEntryOmit
   trialClaim?: Prisma.TrialClaimOmit
+  chargingTicket?: Prisma.ChargingTicketOmit
 }
 
 /* Types for Logging */

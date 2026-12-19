@@ -71,7 +71,8 @@ export const ModelName = {
   ActivityLog: 'ActivityLog',
   Debtor: 'Debtor',
   DebtEntry: 'DebtEntry',
-  TrialClaim: 'TrialClaim'
+  TrialClaim: 'TrialClaim',
+  ChargingTicket: 'ChargingTicket'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -375,6 +376,21 @@ export const TrialClaimScalarFieldEnum = {
 export type TrialClaimScalarFieldEnum = (typeof TrialClaimScalarFieldEnum)[keyof typeof TrialClaimScalarFieldEnum]
 
 
+export const ChargingTicketScalarFieldEnum = {
+  id: 'id',
+  branchId: 'branchId',
+  clientUuid: 'clientUuid',
+  customerNote: 'customerNote',
+  items: 'items',
+  totalCents: 'totalCents',
+  status: 'status',
+  createdAt: 'createdAt',
+  completedAt: 'completedAt'
+} as const
+
+export type ChargingTicketScalarFieldEnum = (typeof ChargingTicketScalarFieldEnum)[keyof typeof ChargingTicketScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -389,6 +405,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

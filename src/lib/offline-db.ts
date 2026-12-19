@@ -21,7 +21,9 @@ export type SyncKind =
   | "EXPENSE"
   | "DEBTOR_CREATE"
   | "DEBT_ADD"
-  | "DEBT_PAY";
+  | "DEBT_PAY"
+  | "CHARGING_CREATE"
+  | "CHARGING_COMPLETE";
 
 export type SyncItem = {
   id: string;

@@ -122,3 +122,8 @@ export type DebtEntry = Prisma.DebtEntryModel
  * 
  */
 export type TrialClaim = Prisma.TrialClaimModel
+/**
+ * Model ChargingTicket
+ * 
+ */
+export type ChargingTicket = Prisma.ChargingTicketModel

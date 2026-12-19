@@ -67,6 +67,7 @@ model Branch {
   movements  InventoryMovement[]
   debtors    Debtor[]
   debtEntries DebtEntry[]
+  chargingTickets ChargingTicket[]
 }
 
 model User {
@@ -353,4 +354,18 @@ model TrialClaim {
   branchId  String
   expiresAt DateTime
   createdAt DateTime @default(now())
+}
+
+model ChargingTicket {
+  id           String    @id @default(uuid())
+  branchId     String
+  clientUuid   String    @unique
+  customerNote String?
+  items        Json
+  totalCents   Int
+  status       String    @default("CHARGING") // CHARGING | COMPLETED | CANCELLED
+  createdAt    DateTime  @default(now())
+  completedAt  DateTime?
+  branch       Branch    @relation(fields: [branchId], references: [id])
+  @@index([branchId, status, createdAt])
 }

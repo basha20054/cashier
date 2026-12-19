@@ -204,6 +204,7 @@ export type BranchWhereInput = {
   movements?: Prisma.InventoryMovementListRelationFilter
   debtors?: Prisma.DebtorListRelationFilter
   debtEntries?: Prisma.DebtEntryListRelationFilter
+  chargingTickets?: Prisma.ChargingTicketListRelationFilter
 }
 
 export type BranchOrderByWithRelationInput = {
@@ -227,6 +228,7 @@ export type BranchOrderByWithRelationInput = {
   movements?: Prisma.InventoryMovementOrderByRelationAggregateInput
   debtors?: Prisma.DebtorOrderByRelationAggregateInput
   debtEntries?: Prisma.DebtEntryOrderByRelationAggregateInput
+  chargingTickets?: Prisma.ChargingTicketOrderByRelationAggregateInput
 }
 
 export type BranchWhereUniqueInput = Prisma.AtLeast<{
@@ -253,6 +255,7 @@ export type BranchWhereUniqueInput = Prisma.AtLeast<{
   movements?: Prisma.InventoryMovementListRelationFilter
   debtors?: Prisma.DebtorListRelationFilter
   debtEntries?: Prisma.DebtEntryListRelationFilter
+  chargingTickets?: Prisma.ChargingTicketListRelationFilter
 }, "id">
 
 export type BranchOrderByWithAggregationInput = {
@@ -300,6 +303,7 @@ export type BranchCreateInput = {
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateInput = {
@@ -323,6 +327,7 @@ export type BranchUncheckedCreateInput = {
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUpdateInput = {
@@ -346,6 +351,7 @@ export type BranchUpdateInput = {
   movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateInput = {
@@ -369,6 +375,7 @@ export type BranchUncheckedUpdateInput = {
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateManyInput = {
@@ -649,6 +656,20 @@ export type BranchUpdateOneRequiredWithoutDebtEntriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BranchUpdateToOneWithWhereWithoutDebtEntriesInput, Prisma.BranchUpdateWithoutDebtEntriesInput>, Prisma.BranchUncheckedUpdateWithoutDebtEntriesInput>
 }
 
+export type BranchCreateNestedOneWithoutChargingTicketsInput = {
+  create?: Prisma.XOR<Prisma.BranchCreateWithoutChargingTicketsInput, Prisma.BranchUncheckedCreateWithoutChargingTicketsInput>
+  connectOrCreate?: Prisma.BranchCreateOrConnectWithoutChargingTicketsInput
+  connect?: Prisma.BranchWhereUniqueInput
+}
+
+export type BranchUpdateOneRequiredWithoutChargingTicketsNestedInput = {
+  create?: Prisma.XOR<Prisma.BranchCreateWithoutChargingTicketsInput, Prisma.BranchUncheckedCreateWithoutChargingTicketsInput>
+  connectOrCreate?: Prisma.BranchCreateOrConnectWithoutChargingTicketsInput
+  upsert?: Prisma.BranchUpsertWithoutChargingTicketsInput
+  connect?: Prisma.BranchWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BranchUpdateToOneWithWhereWithoutChargingTicketsInput, Prisma.BranchUpdateWithoutChargingTicketsInput>, Prisma.BranchUncheckedUpdateWithoutChargingTicketsInput>
+}
+
 export type BranchCreateWithoutUsersInput = {
   id?: string
   name: string
@@ -669,6 +690,7 @@ export type BranchCreateWithoutUsersInput = {
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutUsersInput = {
@@ -691,6 +713,7 @@ export type BranchUncheckedCreateWithoutUsersInput = {
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutUsersInput = {
@@ -729,6 +752,7 @@ export type BranchUpdateWithoutUsersInput = {
   movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutUsersInput = {
@@ -751,6 +775,7 @@ export type BranchUncheckedUpdateWithoutUsersInput = {
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutTablesInput = {
@@ -773,6 +798,7 @@ export type BranchCreateWithoutTablesInput = {
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutTablesInput = {
@@ -795,6 +821,7 @@ export type BranchUncheckedCreateWithoutTablesInput = {
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutTablesInput = {
@@ -833,6 +860,7 @@ export type BranchUpdateWithoutTablesInput = {
   movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutTablesInput = {
@@ -855,6 +883,7 @@ export type BranchUncheckedUpdateWithoutTablesInput = {
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutCategoriesInput = {
@@ -877,6 +906,7 @@ export type BranchCreateWithoutCategoriesInput = {
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutCategoriesInput = {
@@ -899,6 +929,7 @@ export type BranchUncheckedCreateWithoutCategoriesInput = {
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutCategoriesInput = {
@@ -937,6 +968,7 @@ export type BranchUpdateWithoutCategoriesInput = {
   movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutCategoriesInput = {
@@ -959,6 +991,7 @@ export type BranchUncheckedUpdateWithoutCategoriesInput = {
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutProductsInput = {
@@ -981,6 +1014,7 @@ export type BranchCreateWithoutProductsInput = {
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutProductsInput = {
@@ -1003,6 +1037,7 @@ export type BranchUncheckedCreateWithoutProductsInput = {
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutProductsInput = {
@@ -1041,6 +1076,7 @@ export type BranchUpdateWithoutProductsInput = {
   movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutProductsInput = {
@@ -1063,6 +1099,7 @@ export type BranchUncheckedUpdateWithoutProductsInput = {
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutOrdersInput = {
@@ -1085,6 +1122,7 @@ export type BranchCreateWithoutOrdersInput = {
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutOrdersInput = {
@@ -1107,6 +1145,7 @@ export type BranchUncheckedCreateWithoutOrdersInput = {
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutOrdersInput = {
@@ -1145,6 +1184,7 @@ export type BranchUpdateWithoutOrdersInput = {
   movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutOrdersInput = {
@@ -1167,6 +1207,7 @@ export type BranchUncheckedUpdateWithoutOrdersInput = {
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutInvoicesInput = {
@@ -1189,6 +1230,7 @@ export type BranchCreateWithoutInvoicesInput = {
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutInvoicesInput = {
@@ -1211,6 +1253,7 @@ export type BranchUncheckedCreateWithoutInvoicesInput = {
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutInvoicesInput = {
@@ -1249,6 +1292,7 @@ export type BranchUpdateWithoutInvoicesInput = {
   movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutInvoicesInput = {
@@ -1271,6 +1315,7 @@ export type BranchUncheckedUpdateWithoutInvoicesInput = {
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutSuppliersInput = {
@@ -1293,6 +1338,7 @@ export type BranchCreateWithoutSuppliersInput = {
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutSuppliersInput = {
@@ -1315,6 +1361,7 @@ export type BranchUncheckedCreateWithoutSuppliersInput = {
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutSuppliersInput = {
@@ -1353,6 +1400,7 @@ export type BranchUpdateWithoutSuppliersInput = {
   movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutSuppliersInput = {
@@ -1375,6 +1423,7 @@ export type BranchUncheckedUpdateWithoutSuppliersInput = {
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutPurchasesInput = {
@@ -1397,6 +1446,7 @@ export type BranchCreateWithoutPurchasesInput = {
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutPurchasesInput = {
@@ -1419,6 +1469,7 @@ export type BranchUncheckedCreateWithoutPurchasesInput = {
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutPurchasesInput = {
@@ -1457,6 +1508,7 @@ export type BranchUpdateWithoutPurchasesInput = {
   movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutPurchasesInput = {
@@ -1479,6 +1531,7 @@ export type BranchUncheckedUpdateWithoutPurchasesInput = {
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutMovementsInput = {
@@ -1501,6 +1554,7 @@ export type BranchCreateWithoutMovementsInput = {
   logs?: Prisma.ActivityLogCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutMovementsInput = {
@@ -1523,6 +1577,7 @@ export type BranchUncheckedCreateWithoutMovementsInput = {
   logs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutMovementsInput = {
@@ -1561,6 +1616,7 @@ export type BranchUpdateWithoutMovementsInput = {
   logs?: Prisma.ActivityLogUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutMovementsInput = {
@@ -1583,6 +1639,7 @@ export type BranchUncheckedUpdateWithoutMovementsInput = {
   logs?: Prisma.ActivityLogUncheckedUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutExpensesInput = {
@@ -1605,6 +1662,7 @@ export type BranchCreateWithoutExpensesInput = {
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutExpensesInput = {
@@ -1627,6 +1685,7 @@ export type BranchUncheckedCreateWithoutExpensesInput = {
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutExpensesInput = {
@@ -1665,6 +1724,7 @@ export type BranchUpdateWithoutExpensesInput = {
   movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutExpensesInput = {
@@ -1687,6 +1747,7 @@ export type BranchUncheckedUpdateWithoutExpensesInput = {
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutSettingsInput = {
@@ -1709,6 +1770,7 @@ export type BranchCreateWithoutSettingsInput = {
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutSettingsInput = {
@@ -1731,6 +1793,7 @@ export type BranchUncheckedCreateWithoutSettingsInput = {
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutSettingsInput = {
@@ -1769,6 +1832,7 @@ export type BranchUpdateWithoutSettingsInput = {
   movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutSettingsInput = {
@@ -1791,6 +1855,7 @@ export type BranchUncheckedUpdateWithoutSettingsInput = {
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutLogsInput = {
@@ -1813,6 +1878,7 @@ export type BranchCreateWithoutLogsInput = {
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutLogsInput = {
@@ -1835,6 +1901,7 @@ export type BranchUncheckedCreateWithoutLogsInput = {
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutLogsInput = {
@@ -1873,6 +1940,7 @@ export type BranchUpdateWithoutLogsInput = {
   movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutLogsInput = {
@@ -1895,6 +1963,7 @@ export type BranchUncheckedUpdateWithoutLogsInput = {
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutDebtorsInput = {
@@ -1917,6 +1986,7 @@ export type BranchCreateWithoutDebtorsInput = {
   logs?: Prisma.ActivityLogCreateNestedManyWithoutBranchInput
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutDebtorsInput = {
@@ -1939,6 +2009,7 @@ export type BranchUncheckedCreateWithoutDebtorsInput = {
   logs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutBranchInput
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutDebtorsInput = {
@@ -1977,6 +2048,7 @@ export type BranchUpdateWithoutDebtorsInput = {
   logs?: Prisma.ActivityLogUpdateManyWithoutBranchNestedInput
   movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutDebtorsInput = {
@@ -1999,6 +2071,7 @@ export type BranchUncheckedUpdateWithoutDebtorsInput = {
   logs?: Prisma.ActivityLogUncheckedUpdateManyWithoutBranchNestedInput
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutDebtEntriesInput = {
@@ -2021,6 +2094,7 @@ export type BranchCreateWithoutDebtEntriesInput = {
   logs?: Prisma.ActivityLogCreateNestedManyWithoutBranchInput
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutDebtEntriesInput = {
@@ -2043,6 +2117,7 @@ export type BranchUncheckedCreateWithoutDebtEntriesInput = {
   logs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutBranchInput
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutDebtEntriesInput = {
@@ -2081,6 +2156,7 @@ export type BranchUpdateWithoutDebtEntriesInput = {
   logs?: Prisma.ActivityLogUpdateManyWithoutBranchNestedInput
   movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutDebtEntriesInput = {
@@ -2103,6 +2179,115 @@ export type BranchUncheckedUpdateWithoutDebtEntriesInput = {
   logs?: Prisma.ActivityLogUncheckedUpdateManyWithoutBranchNestedInput
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
+}
+
+export type BranchCreateWithoutChargingTicketsInput = {
+  id?: string
+  name: string
+  currency?: string
+  businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
+  users?: Prisma.UserCreateNestedManyWithoutBranchInput
+  tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
+  products?: Prisma.ProductCreateNestedManyWithoutBranchInput
+  settings?: Prisma.SettingCreateNestedManyWithoutBranchInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutBranchInput
+  orders?: Prisma.OrderCreateNestedManyWithoutBranchInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutBranchInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutBranchInput
+  purchases?: Prisma.PurchaseCreateNestedManyWithoutBranchInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
+  logs?: Prisma.ActivityLogCreateNestedManyWithoutBranchInput
+  movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
+  debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
+  debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
+}
+
+export type BranchUncheckedCreateWithoutChargingTicketsInput = {
+  id?: string
+  name: string
+  currency?: string
+  businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
+  tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
+  settings?: Prisma.SettingUncheckedCreateNestedManyWithoutBranchInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutBranchInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutBranchInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBranchInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutBranchInput
+  purchases?: Prisma.PurchaseUncheckedCreateNestedManyWithoutBranchInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
+  logs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutBranchInput
+  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
+  debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
+  debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
+}
+
+export type BranchCreateOrConnectWithoutChargingTicketsInput = {
+  where: Prisma.BranchWhereUniqueInput
+  create: Prisma.XOR<Prisma.BranchCreateWithoutChargingTicketsInput, Prisma.BranchUncheckedCreateWithoutChargingTicketsInput>
+}
+
+export type BranchUpsertWithoutChargingTicketsInput = {
+  update: Prisma.XOR<Prisma.BranchUpdateWithoutChargingTicketsInput, Prisma.BranchUncheckedUpdateWithoutChargingTicketsInput>
+  create: Prisma.XOR<Prisma.BranchCreateWithoutChargingTicketsInput, Prisma.BranchUncheckedCreateWithoutChargingTicketsInput>
+  where?: Prisma.BranchWhereInput
+}
+
+export type BranchUpdateToOneWithWhereWithoutChargingTicketsInput = {
+  where?: Prisma.BranchWhereInput
+  data: Prisma.XOR<Prisma.BranchUpdateWithoutChargingTicketsInput, Prisma.BranchUncheckedUpdateWithoutChargingTicketsInput>
+}
+
+export type BranchUpdateWithoutChargingTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  users?: Prisma.UserUpdateManyWithoutBranchNestedInput
+  tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
+  products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
+  settings?: Prisma.SettingUpdateManyWithoutBranchNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutBranchNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutBranchNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutBranchNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutBranchNestedInput
+  purchases?: Prisma.PurchaseUpdateManyWithoutBranchNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
+  logs?: Prisma.ActivityLogUpdateManyWithoutBranchNestedInput
+  movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
+  debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
+  debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
+}
+
+export type BranchUncheckedUpdateWithoutChargingTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
+  tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
+  settings?: Prisma.SettingUncheckedUpdateManyWithoutBranchNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutBranchNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutBranchNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBranchNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutBranchNestedInput
+  purchases?: Prisma.PurchaseUncheckedUpdateManyWithoutBranchNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutBranchNestedInput
+  logs?: Prisma.ActivityLogUncheckedUpdateManyWithoutBranchNestedInput
+  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
+  debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
+  debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 
@@ -2125,6 +2310,7 @@ export type BranchCountOutputType = {
   movements: number
   debtors: number
   debtEntries: number
+  chargingTickets: number
 }
 
 export type BranchCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2142,6 +2328,7 @@ export type BranchCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   movements?: boolean | BranchCountOutputTypeCountMovementsArgs
   debtors?: boolean | BranchCountOutputTypeCountDebtorsArgs
   debtEntries?: boolean | BranchCountOutputTypeCountDebtEntriesArgs
+  chargingTickets?: boolean | BranchCountOutputTypeCountChargingTicketsArgs
 }
 
 /**
@@ -2252,6 +2439,13 @@ export type BranchCountOutputTypeCountDebtEntriesArgs<ExtArgs extends runtime.Ty
   where?: Prisma.DebtEntryWhereInput
 }
 
+/**
+ * BranchCountOutputType without action
+ */
+export type BranchCountOutputTypeCountChargingTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ChargingTicketWhereInput
+}
+
 
 export type BranchSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2274,6 +2468,7 @@ export type BranchSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   movements?: boolean | Prisma.Branch$movementsArgs<ExtArgs>
   debtors?: boolean | Prisma.Branch$debtorsArgs<ExtArgs>
   debtEntries?: boolean | Prisma.Branch$debtEntriesArgs<ExtArgs>
+  chargingTickets?: boolean | Prisma.Branch$chargingTicketsArgs<ExtArgs>
   _count?: boolean | Prisma.BranchCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["branch"]>
 
@@ -2320,6 +2515,7 @@ export type BranchInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   movements?: boolean | Prisma.Branch$movementsArgs<ExtArgs>
   debtors?: boolean | Prisma.Branch$debtorsArgs<ExtArgs>
   debtEntries?: boolean | Prisma.Branch$debtEntriesArgs<ExtArgs>
+  chargingTickets?: boolean | Prisma.Branch$chargingTicketsArgs<ExtArgs>
   _count?: boolean | Prisma.BranchCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BranchIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2342,6 +2538,7 @@ export type $BranchPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     movements: Prisma.$InventoryMovementPayload<ExtArgs>[]
     debtors: Prisma.$DebtorPayload<ExtArgs>[]
     debtEntries: Prisma.$DebtEntryPayload<ExtArgs>[]
+    chargingTickets: Prisma.$ChargingTicketPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2758,6 +2955,7 @@ export interface Prisma__BranchClient<T, Null = never, ExtArgs extends runtime.T
   movements<T extends Prisma.Branch$movementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Branch$movementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   debtors<T extends Prisma.Branch$debtorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Branch$debtorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebtorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   debtEntries<T extends Prisma.Branch$debtEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Branch$debtEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebtEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  chargingTickets<T extends Prisma.Branch$chargingTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Branch$chargingTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChargingTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3519,6 +3717,30 @@ export type Branch$debtEntriesArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.DebtEntryScalarFieldEnum | Prisma.DebtEntryScalarFieldEnum[]
+}
+
+/**
+ * Branch.chargingTickets
+ */
+export type Branch$chargingTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChargingTicket
+   */
+  select?: Prisma.ChargingTicketSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ChargingTicket
+   */
+  omit?: Prisma.ChargingTicketOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChargingTicketInclude<ExtArgs> | null
+  where?: Prisma.ChargingTicketWhereInput
+  orderBy?: Prisma.ChargingTicketOrderByWithRelationInput | Prisma.ChargingTicketOrderByWithRelationInput[]
+  cursor?: Prisma.ChargingTicketWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ChargingTicketScalarFieldEnum | Prisma.ChargingTicketScalarFieldEnum[]
 }
 
 /**
