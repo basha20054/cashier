@@ -2,8 +2,8 @@ import SwiftUI
 import WebKit
 import UserNotifications
 
-final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
-    static let shared = NotificationManager()
+@MainActor final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
+    @MainActor static let shared = NotificationManager()
 
     func configure() {
         let center = UNUserNotificationCenter.current()
@@ -50,7 +50,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         center.add(request)
     }
 
-    func userNotificationCenter(
+    nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
@@ -191,6 +191,45 @@ struct CashierWebView: UIViewRepresentable {
             decisionHandler: @escaping @MainActor (WKPermissionDecision) -> Void
         ) {
             decisionHandler(.grant)
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            runJavaScriptAlertPanelWithMessage message: String,
+            initiatedByFrame frame: WKFrameInfo,
+            completionHandler: @escaping @MainActor () -> Void
+        ) {
+            let alert = UIAlertController(title: "كاشير", message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "حسناً", style: .default) { _ in
+                completionHandler()
+            })
+            presentAlert(alert)
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            runJavaScriptConfirmPanelWithMessage message: String,
+            initiatedByFrame frame: WKFrameInfo,
+            completionHandler: @escaping @MainActor (Bool) -> Void
+        ) {
+            let alert = UIAlertController(title: "كاشير", message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "إلغاء", style: .cancel) { _ in
+                completionHandler(false)
+            })
+            alert.addAction(UIAlertAction(title: "تأكيد", style: .default) { _ in
+                completionHandler(true)
+            })
+            presentAlert(alert)
+        }
+
+        private func presentAlert(_ alert: UIAlertController) {
+            DispatchQueue.main.async {
+                guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                      let rootVC = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController else {
+                    return
+                }
+                rootVC.present(alert, animated: true)
+            }
         }
     }
 }

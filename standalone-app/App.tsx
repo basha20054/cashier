@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   BUSINESS_OPTIONS,
+  type AccountBackupPayload,
   type CurrencyCode,
   type LocalAccount,
   type LocalDB,
@@ -27,13 +28,14 @@ import DebtChargingView from "./views/DebtChargingView";
 import InvoicesView from "./views/InvoicesView";
 import { MenuView, MoreView, PurchasesView } from "./views/MenuPurchasesMoreView";
 
-type Tab = "home" | "menu" | "sell" | "invoices" | "purchases" | "more";
+type Tab = "home" | "menu" | "sell" | "debts" | "invoices" | "purchases" | "more";
 
 export default function App() {
   const [splashDone, setSplashDone] = useState(false);
   const [db, setDb] = useState<LocalDB>(() => loadDB());
   const [tab, setTab] = useState<Tab>("home");
   const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [moreNotice, setMoreNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const syncingRef = useRef(false);
 
@@ -112,7 +114,9 @@ export default function App() {
       syncingRef.current = true;
       try {
         const current = loadDB();
-        const queue = current.pendingSync ?? [];
+        const allQueue = current.pendingSync ?? [];
+        const queue = allQueue.filter((q) => !q.accountId || q.accountId === activeId);
+        const otherQueues = allQueue.filter((q) => q.accountId && q.accountId !== activeId);
         const remaining: PendingSyncItem[] = [];
         let blockedMsg: string | null = null;
 
@@ -150,7 +154,7 @@ export default function App() {
         }
 
         if (remaining.length !== queue.length) {
-          updateDb((prev) => ({ ...prev, pendingSync: remaining }));
+          updateDb((prev) => ({ ...prev, pendingSync: [...otherQueues, ...remaining] }));
         }
 
         if (remaining.length === 0) {
@@ -172,7 +176,8 @@ export default function App() {
             };
             if (!cancelled && data.account && data.snapshot) {
               updateDb((prev) => {
-                if ((prev.pendingSync ?? []).length > 0) return prev;
+                const stillMine = (prev.pendingSync ?? []).some((q) => !q.accountId || q.accountId === activeId);
+                if (stillMine) return prev;
                 return mergeSnapshotIntoDB(prev, data.account!, data.snapshot!);
               });
             }
@@ -301,6 +306,7 @@ export default function App() {
           ...(prev.pendingSync ?? []),
           {
             id: newId(),
+            accountId: accId,
             kind: "SALE",
             payload: {
               clientUuid: invId,
@@ -327,13 +333,14 @@ export default function App() {
   const pageTitle =
     tab === "menu" ? (isRestaurant ? "المنيو" : "الأصناف")
       : tab === "sell" ? "بيع سريع"
-        : tab === "invoices" ? "الفواتير"
-          : tab === "purchases" ? "المشتريات والمصاريف"
-            : tab === "more" ? "المزيد"
-              : isRestaurant ? "الطاولات"
-                : isCharging ? "دفتر نقطة شحن"
-                  : isDebtBook ? "دفتر الديون"
-                    : account.shopName;
+        : tab === "debts" ? "دفتر الديون"
+          : tab === "invoices" ? "الفواتير"
+            : tab === "purchases" ? "المشتريات والمصاريف"
+              : tab === "more" ? "المزيد"
+                : isRestaurant ? "الطاولات"
+                  : isCharging ? "دفتر نقطة شحن"
+                    : isDebtBook ? "دفتر الديون"
+                      : account.shopName;
 
   const navItems: { id: Tab; label: string; icon: string }[] = isLedgerOnly
     ? [
@@ -436,7 +443,7 @@ export default function App() {
                   tables: [...prev.tables, { id: newId(), accountId: accId, name, status: "AVAILABLE", items: [] }],
                   pendingSync: [
                     ...(prev.pendingSync ?? []),
-                    { id: newId(), kind: "TABLE_CREATE", payload: { name } },
+                    { id: newId(), accountId: accId, kind: "TABLE_CREATE", payload: { name } },
                   ],
                 }))
               }
@@ -447,7 +454,7 @@ export default function App() {
                     ...prev,
                     tables: prev.tables.filter((t) => t.id !== tid),
                     pendingSync: target
-                      ? [...(prev.pendingSync ?? []), { id: newId(), kind: "TABLE_DELETE", payload: { name: target.name } }]
+                      ? [...(prev.pendingSync ?? []), { id: newId(), accountId: accId, kind: "TABLE_DELETE", payload: { name: target.name } }]
                       : prev.pendingSync,
                   };
                 })
@@ -514,7 +521,7 @@ export default function App() {
                   ],
                   pendingSync: [
                     ...(prev.pendingSync ?? []),
-                    { id: newId(), kind: "DEBTOR_CREATE", payload: { name: clean, phone: phone?.trim() || undefined } },
+                    { id: newId(), accountId: accId, kind: "DEBTOR_CREATE", payload: { name: clean, phone: phone?.trim() || undefined } },
                   ],
                 }));
                 return null;
@@ -574,6 +581,7 @@ export default function App() {
                       ...(prev.pendingSync ?? []),
                       {
                         id: newId(),
+                        accountId: accId,
                         kind: "DEBT_PAY",
                         payload: {
                           clientUuid: invId,
@@ -599,7 +607,7 @@ export default function App() {
                   ],
                   pendingSync: [
                     ...(prev.pendingSync ?? []),
-                    { id: newId(), kind: "CHARGING_START", payload: { customerNote: note, totalCents, items } },
+                    { id: newId(), accountId: accId, kind: "CHARGING_START", payload: { customerNote: note, totalCents, items } },
                   ],
                 }));
               }}
@@ -660,16 +668,119 @@ export default function App() {
                   <h3 className="ck-tile__title">المشتريات</h3>
                   <p className="ck-tile__hint">موردين ومصاريف</p>
                 </button>
-                <button type="button" onClick={() => setTab("menu")} className="ck-tile ck-tile--menu" style={{ border: 0 }}>
-                  <h3 className="ck-tile__title">الأصناف</h3>
-                  <p className="ck-tile__hint">{accProducts.length} صنف</p>
+                <button type="button" onClick={() => setTab("debts")} className="ck-tile ck-tile--menu" style={{ border: 0 }}>
+                  <h3 className="ck-tile__title">دفتر الديون</h3>
+                  <p className="ck-tile__hint">ديون: {formatMoney(totalDebtDue, account.currency)}</p>
                 </button>
                 <button type="button" onClick={() => setTab("invoices")} className="ck-tile ck-tile--debts" style={{ border: 0 }}>
                   <h3 className="ck-tile__title">الفواتير</h3>
-                  <p className="ck-tile__hint">ديون: {formatMoney(totalDebtDue, account.currency)}</p>
+                  <p className="ck-tile__hint">{accInvoices.length} فاتورة</p>
                 </button>
               </div>
             </div>
+          )}
+
+          {tab === "debts" && !isLedgerOnly && (
+            <DebtChargingView
+              mode="DEBT_BOOK"
+              debtors={accDebtors}
+              entries={accEntries}
+              tickets={accTickets}
+              invoices={accInvoices}
+              currency={account.currency}
+              onAddDebtor={(name, phone) => {
+                const clean = name.trim().replace(/\s+/g, " ");
+                if (clean.length < 2) return "اكتب الاسم (حرفين فأكثر)";
+                if (accDebtors.some((d) => d.name === clean)) return "هذا الاسم موجود مسبقاً";
+                const now = new Date().toISOString();
+                updateDb((prev) => ({
+                  ...prev,
+                  debtors: [
+                    { id: newId(), accountId: accId, name: clean, phone: phone?.trim() || undefined, balanceCents: 0, createdAt: now, updatedAt: now },
+                    ...prev.debtors,
+                  ],
+                  pendingSync: [
+                    ...(prev.pendingSync ?? []),
+                    { id: newId(), accountId: accId, kind: "DEBTOR_CREATE", payload: { name: clean, phone: phone?.trim() || undefined } },
+                  ],
+                }));
+                return null;
+              }}
+              onAddDebt={(debtorId, amountCents, note) =>
+                recordSale({
+                  items: [{ productId: null, name: note || "تسجيل دين", qty: 1, unitPriceCents: amountCents, unitCostCents: 0 }],
+                  method: "DEBT",
+                  debtorId,
+                })
+              }
+              onPayDebtor={(debtorId, amountCents, method, provider, note) => {
+                updateDb((prev) => {
+                  const d = prev.debtors.find((x) => x.id === debtorId);
+                  if (!d) return prev;
+                  const now = new Date().toISOString();
+                  const invId = newId();
+                  const num = getNextInvoiceNumber(prev, accId);
+                  const lbl = note || (method === "DIGITAL" ? "سداد إلكتروني" : "سداد نقدي");
+                  return {
+                    ...prev,
+                    debtors: prev.debtors.map((x) =>
+                      x.id === debtorId ? { ...x, balanceCents: x.balanceCents + amountCents, updatedAt: now } : x,
+                    ),
+                    invoices: [
+                      {
+                        id: invId,
+                        accountId: accId,
+                        number: num,
+                        tableName: `سداد - ${d.name}`,
+                        totalCents: amountCents,
+                        cogsCents: 0,
+                        method,
+                        provider,
+                        customerPhone: d.phone,
+                        status: "PAID",
+                        items: [{ name: lbl, qty: 1, unitPriceCents: amountCents, unitCostCents: 0 }],
+                        createdAt: now,
+                      },
+                      ...prev.invoices,
+                    ],
+                    debtEntries: [
+                      {
+                        id: newId(),
+                        accountId: accId,
+                        debtorId,
+                        invoiceId: invId,
+                        amountCents,
+                        method,
+                        provider,
+                        note: lbl,
+                        createdAt: now,
+                      },
+                      ...prev.debtEntries,
+                    ],
+                    pendingSync: [
+                      ...(prev.pendingSync ?? []),
+                      {
+                        id: newId(),
+                        accountId: accId,
+                        kind: "DEBT_PAY",
+                        payload: {
+                          clientUuid: invId,
+                          debtorName: d.name,
+                          amountCents,
+                          method,
+                          provider,
+                          note: lbl,
+                        },
+                      },
+                    ],
+                  };
+                });
+              }}
+              onQuickSale={(input) => recordSale(input)}
+              onStartCharging={() => {}}
+              onCompleteCharging={() => {}}
+              onCancelCharging={() => {}}
+            />
           )}
 
           {tab === "sell" && (
@@ -696,7 +807,7 @@ export default function App() {
                   categories: [...prev.categories, { id, accountId: accId, name }],
                   pendingSync: [
                     ...(prev.pendingSync ?? []),
-                    { id: newId(), kind: "CATEGORY_CREATE", payload: { id, name } },
+                    { id: newId(), accountId: accId, kind: "CATEGORY_CREATE", payload: { id, name } },
                   ],
                 }));
                 return id;
@@ -711,6 +822,7 @@ export default function App() {
                       ...(prev.pendingSync ?? []),
                       {
                         id: newId(),
+                        accountId: accId,
                         kind: "PRODUCT_CREATE",
                         payload: { ...input, categoryName: cat?.name },
                       },
@@ -725,7 +837,7 @@ export default function App() {
                     ...prev,
                     products: prev.products.filter((p) => p.id !== id),
                     pendingSync: target
-                      ? [...(prev.pendingSync ?? []), { id: newId(), kind: "PRODUCT_DELETE", payload: { name: target.name } }]
+                      ? [...(prev.pendingSync ?? []), { id: newId(), accountId: accId, kind: "PRODUCT_DELETE", payload: { name: target.name } }]
                       : prev.pendingSync,
                   };
                 })
@@ -747,7 +859,7 @@ export default function App() {
                   expenses: [{ id: newId(), accountId: accId, title, amountCents, spentAt: new Date().toISOString() }, ...prev.expenses],
                   pendingSync: [
                     ...(prev.pendingSync ?? []),
-                    { id: newId(), kind: "EXPENSE", payload: { title, amountCents } },
+                    { id: newId(), accountId: accId, kind: "EXPENSE", payload: { title, amountCents } },
                   ],
                 }))
               }
@@ -765,7 +877,7 @@ export default function App() {
                   purchases: [{ id: newId(), accountId: accId, ...input, purchasedAt: new Date().toISOString() }, ...prev.purchases],
                   pendingSync: [
                     ...(prev.pendingSync ?? []),
-                    { id: newId(), kind: "PURCHASE", payload: input },
+                    { id: newId(), accountId: accId, kind: "PURCHASE", payload: input },
                   ],
                 }))
               }
@@ -775,7 +887,7 @@ export default function App() {
                   expenses: [{ id: newId(), accountId: accId, title, amountCents, spentAt: new Date().toISOString() }, ...prev.expenses],
                   pendingSync: [
                     ...(prev.pendingSync ?? []),
-                    { id: newId(), kind: "EXPENSE", payload: { title, amountCents } },
+                    { id: newId(), accountId: accId, kind: "EXPENSE", payload: { title, amountCents } },
                   ],
                 }))
               }
@@ -785,35 +897,58 @@ export default function App() {
           {tab === "more" && (
             <MoreView
               account={account}
+              pendingSyncCount={(db.pendingSync ?? []).filter((q) => !q.accountId || q.accountId === accId).length}
+              statusNotice={moreNotice}
+              onClearNotice={() => setMoreNotice(null)}
               onChangeCurrency={(c: CurrencyCode) =>
                 updateDb((prev) => ({
                   ...prev,
                   accounts: prev.accounts.map((a) => (a.id === accId ? { ...a, currency: c } : a)),
                   pendingSync: [
                     ...(prev.pendingSync ?? []),
-                    { id: newId(), kind: "CURRENCY_CHANGE", payload: { currency: c } },
+                    { id: newId(), accountId: accId, kind: "CURRENCY_CHANGE", payload: { currency: c } },
                   ],
                 }))
               }
               onSwitchAccount={() => {
                 setAuthNotice(null);
+                setMoreNotice(null);
                 updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
               }}
               onOpenPurchases={isLedgerOnly ? undefined : () => setTab("purchases")}
+              onOpenDebts={isLedgerOnly ? undefined : () => setTab("debts")}
               onExportBackup={async () => {
-                const filename = `cashier-backup-${todayYmd()}.json`;
-                const content = JSON.stringify(db, null, 2);
+                const filename = `cashier-${account.username || accId.slice(0, 6)}-${todayYmd()}.json`;
+                const backupPayload: AccountBackupPayload = {
+                  version: 2,
+                  exportedAt: new Date().toISOString(),
+                  exportedByAccountId: accId,
+                  exportedByUsername: account.username,
+                  account,
+                  categories: accCategories,
+                  products: accProducts,
+                  tables: accTables,
+                  invoices: accInvoices,
+                  debtors: accDebtors,
+                  debtEntries: accEntries,
+                  chargingTickets: accTickets,
+                  expenses: accExpenses,
+                  purchases: accPurchases,
+                };
+                const content = JSON.stringify(backupPayload, null, 2);
                 const wk = (window as unknown as {
                   webkit?: { messageHandlers?: { cashierShare?: { postMessage: (msg: unknown) => void } } };
                 }).webkit;
                 if (wk?.messageHandlers?.cashierShare) {
                   wk.messageHandlers.cashierShare.postMessage({ filename, content });
+                  setMoreNotice({ type: "success", text: "تم تجهيز النسخة الاحتياطية الخاصة بحسابك للمشاركة والحفظ." });
                   return;
                 }
                 try {
                   const file = new File([content], filename, { type: "application/json" });
                   if (typeof navigator !== "undefined" && navigator.canShare?.({ files: [file] })) {
                     await navigator.share({ files: [file], title: "نسخة احتياطية - كاشير" });
+                    setMoreNotice({ type: "success", text: "تم تصدير النسخة الاحتياطية الخاصة بحسابك بنجاح." });
                     return;
                   }
                 } catch {
@@ -821,9 +956,42 @@ export default function App() {
                 }
                 try {
                   await navigator.clipboard?.writeText(content);
-                  window.alert("تم نسخ النسخة الاحتياطية بنجاح! يمكنك لصقها وحفظها في الملاحظات أو إرسالها عبر واتساب.");
+                  setMoreNotice({ type: "success", text: "تم نسخ النسخة الاحتياطية بنجاح! يمكنك حفظها في الملاحظات أو إرسالها عبر واتساب." });
                 } catch {
-                  window.alert("تم حفظ بياناتك تلقائياً في حسابك وعلى هذا الجهاز.");
+                  setMoreNotice({ type: "success", text: "بيانات حسابك محفوظة تلقائياً على الجهاز وفي السيرفر." });
+                }
+              }}
+              onImportBackup={(rawJson) => {
+                try {
+                  const parsed = JSON.parse(rawJson) as Partial<AccountBackupPayload & LocalDB>;
+                  if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.invoices)) {
+                    setMoreNotice({ type: "error", text: "ملف النسخة الاحتياطية غير صالح." });
+                    return;
+                  }
+                  if (parsed.exportedByAccountId && parsed.exportedByAccountId !== accId) {
+                    setMoreNotice({
+                      type: "error",
+                      text: "هذه النسخة الاحتياطية تخص حساباً آخر! لا يمكن استيرادها هنا للحفاظ على عدم خلط الحسابات.",
+                    });
+                    return;
+                  }
+                  const remap = <T extends { accountId?: string }>(arr: T[] | undefined) =>
+                    Array.isArray(arr) ? arr.map((item) => ({ ...item, accountId: accId })) : [];
+                  updateDb((prev) => ({
+                    ...prev,
+                    categories: [...prev.categories.filter((x) => x.accountId !== accId), ...remap(parsed.categories)],
+                    products: [...prev.products.filter((x) => x.accountId !== accId), ...remap(parsed.products)],
+                    tables: [...prev.tables.filter((x) => x.accountId !== accId), ...remap(parsed.tables)],
+                    invoices: [...prev.invoices.filter((x) => x.accountId !== accId), ...remap(parsed.invoices)],
+                    debtors: [...prev.debtors.filter((x) => x.accountId !== accId), ...remap(parsed.debtors)],
+                    debtEntries: [...prev.debtEntries.filter((x) => x.accountId !== accId), ...remap(parsed.debtEntries)],
+                    chargingTickets: [...prev.chargingTickets.filter((x) => x.accountId !== accId), ...remap(parsed.chargingTickets)],
+                    expenses: [...prev.expenses.filter((x) => x.accountId !== accId), ...remap(parsed.expenses)],
+                    purchases: [...prev.purchases.filter((x) => x.accountId !== accId), ...remap(parsed.purchases)],
+                  }));
+                  setMoreNotice({ type: "success", text: "تم استرجاع معلوماتك بنجاح!" });
+                } catch {
+                  setMoreNotice({ type: "error", text: "تعذر قراءة ملف النسخة الاحتياطية. تأكد أنه ملف JSON صحيح." });
                 }
               }}
             />

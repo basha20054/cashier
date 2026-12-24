@@ -27,6 +27,7 @@ export type LocalAccount = {
 
 export type PendingSyncItem = {
   id: string;
+  accountId: string;
   kind:
     | "SALE"
     | "DEBTOR_CREATE"
@@ -41,6 +42,23 @@ export type PendingSyncItem = {
     | "CHARGING_START"
     | "CURRENCY_CHANGE";
   payload: unknown;
+};
+
+export type AccountBackupPayload = {
+  version: 2;
+  exportedAt: string;
+  exportedByAccountId: string;
+  exportedByUsername?: string;
+  account: LocalAccount;
+  categories: Category[];
+  products: Product[];
+  tables: DiningTable[];
+  invoices: Invoice[];
+  debtors: Debtor[];
+  debtEntries: DebtEntry[];
+  chargingTickets: ChargingTicket[];
+  expenses: Expense[];
+  purchases: Purchase[];
 };
 
 export type MobileSnapshot = {

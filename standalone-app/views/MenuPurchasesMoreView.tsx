@@ -262,24 +262,71 @@ export function PurchasesView({
 
 export function MoreView({
   account,
+  pendingSyncCount = 0,
+  statusNotice,
+  onClearNotice,
   onChangeCurrency,
   onSwitchAccount,
   onOpenPurchases,
+  onOpenDebts,
   onExportBackup,
+  onImportBackup,
 }: {
   account: LocalAccount;
+  pendingSyncCount?: number;
+  statusNotice?: { type: "success" | "error"; text: string } | null;
+  onClearNotice?: () => void;
   onChangeCurrency: (c: CurrencyCode) => void;
   onSwitchAccount: () => void;
   onOpenPurchases?: () => void;
+  onOpenDebts?: () => void;
   onExportBackup: () => void;
+  onImportBackup: (rawJson: string) => void;
 }) {
   const biz = BUSINESS_OPTIONS.find((b) => b.value === account.businessType);
+  const fileRef = React.useRef<HTMLInputElement>(null);
+  const isOnline = typeof navigator !== "undefined" ? navigator.onLine : true;
   return (
     <div className="ck-stack">
-      <div className="ck-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      {statusNotice && (
+        <div
+          className="ck-card"
+          style={{
+            background: statusNotice.type === "success" ? "var(--ck-success-bg)" : "var(--ck-danger-bg)",
+            borderColor: statusNotice.type === "success" ? "var(--ck-success)" : "var(--ck-danger)",
+            color: statusNotice.type === "success" ? "var(--ck-success)" : "var(--ck-danger)",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 8,
+            fontWeight: 800,
+            fontSize: 13,
+          }}
+        >
+          <span>{statusNotice.text}</span>
+          {onClearNotice && (
+            <button
+              type="button"
+              onClick={onClearNotice}
+              style={{ border: 0, background: "transparent", color: "inherit", fontWeight: 900, fontSize: 16, cursor: "pointer" }}
+            >
+              ×
+            </button>
+          )}
+        </div>
+      )}
+
+      <div className="ck-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
         <div>
           <b style={{ fontSize: 16 }}>{account.shopName}</b>
-          <div style={{ fontSize: 12, color: "var(--ck-text-muted)" }}>{account.ownerName} · تخزين محلي مستقل</div>
+          <div style={{ fontSize: 12, color: "var(--ck-text-muted)" }}>
+            {account.ownerName} ·{" "}
+            {pendingSyncCount > 0
+              ? `في انتظار المزامنة (${pendingSyncCount})`
+              : isOnline
+                ? "متزامن تلقائياً مع حسابك"
+                : "محفوظ محلياً (بدون إنترنت)"}
+          </div>
         </div>
         <span className="ck-badge ck-badge--info">{biz?.shortLabel}</span>
       </div>
@@ -312,6 +359,18 @@ export function MoreView({
         </div>
       </div>
 
+      {onOpenDebts && (
+        <button
+          type="button"
+          onClick={onOpenDebts}
+          className="ck-card ck-card--interactive"
+          style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", textAlign: "start", fontWeight: 800 }}
+        >
+          <span>دفتر الديون</span>
+          <span>‹</span>
+        </button>
+      )}
+
       {onOpenPurchases && (
         <button
           type="button"
@@ -332,6 +391,33 @@ export function MoreView({
       >
         <span>نسخ احتياطي للبيانات (JSON)</span>
         <span>⬇</span>
+      </button>
+
+      <input
+        ref={fileRef}
+        type="file"
+        accept=".json,application/json"
+        style={{ display: "none" }}
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (!file) return;
+          try {
+            const text = await file.text();
+            onImportBackup(text);
+          } catch {
+            window.alert("تعذر قراءة الملف المختار.");
+          }
+        }}
+      />
+      <button
+        type="button"
+        onClick={() => fileRef.current?.click()}
+        className="ck-card ck-card--interactive"
+        style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", textAlign: "start", fontWeight: 800 }}
+      >
+        <span>استرجاع نسخة احتياطية (JSON)</span>
+        <span>⬆</span>
       </button>
 
       <button

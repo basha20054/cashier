@@ -1,0 +1,16 @@
+Planning...
+Building for debugging...
+[Computing dependencies]
+[Using on-disk description]
+[1 / 13] CashierApp
+[3 / 15] CashierApp
+[4 / 15] CashierApp
+[7 / 13] CashierApp
+[8 / 13] CashierApp-App-product
+[9 / 13] CashierApp-App-product
+[9 / 13] CashierApp
+[10 / 13] CashierApp
+[11 / 13] CashierApp
+[12 / 13] CashierApp-App-product
+Build complete! (11.77 secs)
+Wrote to /mnt/c/Users/Home Tech/OneDrive/Desktop/cashier-stage1/cashier/ios-xtool/xtool/CashierApp.app
