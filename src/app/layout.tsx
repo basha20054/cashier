@@ -13,6 +13,12 @@ export const metadata: Metadata = {
   title: "Cashier · دفتر الحسابات",
   description: "نظام كاشير ودفتر حسابات شامل للمحلات والكافيهات والمطاعم",
   manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "كاشير",
+  },
+  formatDetection: { telephone: false },
   icons: {
     icon: [
       { url: "/logo.png?v=4", media: "(prefers-color-scheme: light)" },
@@ -24,6 +30,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#0b888f" },

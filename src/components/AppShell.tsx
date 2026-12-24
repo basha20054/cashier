@@ -28,7 +28,12 @@ export default async function AppShell({
       <div className="flex min-h-dvh flex-col print:block" style={{ paddingBlockEnd: "32px" }}>
         <header
           className="ck-header print:hidden"
-          style={{ paddingBlock: "14px 18px", borderEndStartRadius: "18px", borderEndEndRadius: "18px" }}
+          style={{
+            paddingBlockStart: "calc(env(safe-area-inset-top, 0px) + 14px)",
+            paddingBlockEnd: "18px",
+            borderEndStartRadius: "18px",
+            borderEndEndRadius: "18px",
+          }}
         >
           <div className="ck-container">
             <div className="ck-header__top">
@@ -115,7 +120,16 @@ export default async function AppShell({
       )}
       <header
         className="ck-header print:hidden"
-        style={hero ? undefined : { paddingBlock: "14px 18px", borderEndStartRadius: "18px", borderEndEndRadius: "18px" }}
+        style={
+          hero
+            ? undefined
+            : {
+                paddingBlockStart: "calc(env(safe-area-inset-top, 0px) + 14px)",
+                paddingBlockEnd: "18px",
+                borderEndStartRadius: "18px",
+                borderEndEndRadius: "18px",
+              }
+        }
       >
         <div className="ck-container">
           <div className="ck-header__top">

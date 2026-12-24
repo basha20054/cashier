@@ -20,7 +20,7 @@ struct ContentView: View {
             (colorScheme == .dark ? Color(red: 0.024, green: 0.11, blue: 0.129) : Color(red: 0.949, green: 0.984, blue: 0.973))
                 .ignoresSafeArea()
             CashierWebView()
-                .ignoresSafeArea(.container, edges: .bottom)
+                .ignoresSafeArea()
         }
     }
 }
@@ -37,12 +37,19 @@ struct CashierWebView: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         config.defaultWebpagePreferences = prefs
         config.allowsInlineMediaPlayback = true
+        config.websiteDataStore = .default()
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
+        webView.allowsLinkPreview = false
         webView.scrollView.bounces = false
+        webView.scrollView.alwaysBounceVertical = false
+        webView.scrollView.alwaysBounceHorizontal = false
+        webView.scrollView.showsVerticalScrollIndicator = false
+        webView.scrollView.showsHorizontalScrollIndicator = false
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.isOpaque = false
         webView.backgroundColor = .clear
 
@@ -58,7 +65,7 @@ struct CashierWebView: UIViewRepresentable {
         func webView(
             _ webView: WKWebView,
             decidePolicyFor navigationAction: WKNavigationAction,
-            decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+            decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void
         ) {
             guard let url = navigationAction.request.url else {
                 decisionHandler(.allow)
@@ -81,7 +88,7 @@ struct CashierWebView: UIViewRepresentable {
             requestMediaCapturePermissionFor origin: WKSecurityOrigin,
             initiatedByFrame frame: WKFrameInfo,
             type: WKMediaCaptureType,
-            decisionHandler: @escaping (WKPermissionDecision) -> Void
+            decisionHandler: @escaping @MainActor (WKPermissionDecision) -> Void
         ) {
             decisionHandler(.grant)
         }

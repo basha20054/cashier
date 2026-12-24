@@ -42,3 +42,9 @@ next-env.d.ts
 .env
 .env.local
 .neon
+
+# ios-xtool build artifacts
+ios-xtool/.build/
+ios-xtool/.bsp/
+ios-xtool/xtool/
+ios-xtool/*.ipa
