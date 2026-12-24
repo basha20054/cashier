@@ -16,10 +16,31 @@ export type LocalAccount = {
   id: string;
   shopName: string;
   ownerName: string;
+  username?: string;
   businessType: BusinessType;
   currency: CurrencyCode;
+  isTrial?: boolean;
+  trialExpiresAt?: string | null;
   pin?: string;
   createdAt: string;
+};
+
+export type PendingSyncItem = {
+  id: string;
+  kind: "SALE" | "DEBTOR_CREATE" | "DEBT_PAY" | "EXPENSE" | "PURCHASE";
+  payload: unknown;
+};
+
+export type MobileSnapshot = {
+  categories: Category[];
+  products: Product[];
+  tables: DiningTable[];
+  debtors: Debtor[];
+  debtEntries: DebtEntry[];
+  chargingTickets: ChargingTicket[];
+  invoices: Invoice[];
+  expenses: Expense[];
+  purchases: Purchase[];
 };
 
 export type Category = {
@@ -131,6 +152,9 @@ export type Purchase = {
 export type LocalDB = {
   accounts: LocalAccount[];
   activeAccountId: string | null;
+  authToken?: string | null;
+  deviceId?: string | null;
+  pendingSync?: PendingSyncItem[];
   lang: LangCode;
   categories: Category[];
   products: Product[];

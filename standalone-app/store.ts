@@ -1,5 +1,6 @@
-import type { LocalDB, CurrencyCode } from "./types";
+import type { LocalDB, LocalAccount, MobileSnapshot, CurrencyCode } from "./types";
 
+export const API_BASE = "https://cashier-pied.vercel.app";
 const STORAGE_KEY = "cashier_standalone_db_v1";
 
 export function newId(): string {
@@ -12,6 +13,9 @@ export function newId(): string {
 export const EMPTY_DB: LocalDB = {
   accounts: [],
   activeAccountId: null,
+  authToken: null,
+  deviceId: null,
+  pendingSync: [],
   lang: "ar",
   categories: [],
   products: [],
@@ -33,6 +37,9 @@ export function loadDB(): LocalDB {
       ...EMPTY_DB,
       ...parsed,
       accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [],
+      authToken: typeof parsed.authToken === "string" ? parsed.authToken : null,
+      deviceId: typeof parsed.deviceId === "string" ? parsed.deviceId : null,
+      pendingSync: Array.isArray(parsed.pendingSync) ? parsed.pendingSync : [],
       categories: Array.isArray(parsed.categories) ? parsed.categories : [],
       products: Array.isArray(parsed.products) ? parsed.products : [],
       tables: Array.isArray(parsed.tables) ? parsed.tables : [],
@@ -46,6 +53,59 @@ export function loadDB(): LocalDB {
   } catch {
     return { ...EMPTY_DB };
   }
+}
+
+export function mergeSnapshotIntoDB(
+  db: LocalDB,
+  account: LocalAccount,
+  snapshot: MobileSnapshot,
+  extra?: { authToken?: string | null; deviceId?: string | null }
+): LocalDB {
+  const accId = account.id;
+  const otherAccounts = db.accounts.filter((a) => a.id !== accId);
+  return {
+    ...db,
+    accounts: [...otherAccounts, account],
+    activeAccountId: accId,
+    authToken: extra?.authToken !== undefined ? extra.authToken : db.authToken,
+    deviceId: extra?.deviceId !== undefined ? extra.deviceId : db.deviceId,
+    categories: [
+      ...db.categories.filter((c) => c.accountId !== accId),
+      ...(snapshot.categories ?? []).map((c) => ({ ...c, accountId: accId })),
+    ],
+    products: [
+      ...db.products.filter((p) => p.accountId !== accId),
+      ...(snapshot.products ?? []).map((p) => ({ ...p, accountId: accId })),
+    ],
+    tables: [
+      ...db.tables.filter((t) => t.accountId !== accId),
+      ...(snapshot.tables ?? []).map((t) => ({ ...t, accountId: accId })),
+    ],
+    debtors: [
+      ...db.debtors.filter((d) => d.accountId !== accId),
+      ...(snapshot.debtors ?? []).map((d) => ({ ...d, accountId: accId })),
+    ],
+    debtEntries: [
+      ...db.debtEntries.filter((e) => e.accountId !== accId),
+      ...(snapshot.debtEntries ?? []).map((e) => ({ ...e, accountId: accId })),
+    ],
+    chargingTickets: [
+      ...db.chargingTickets.filter((t) => t.accountId !== accId),
+      ...(snapshot.chargingTickets ?? []).map((t) => ({ ...t, accountId: accId })),
+    ],
+    invoices: [
+      ...db.invoices.filter((i) => i.accountId !== accId),
+      ...(snapshot.invoices ?? []).map((i) => ({ ...i, accountId: accId })),
+    ],
+    expenses: [
+      ...db.expenses.filter((e) => e.accountId !== accId),
+      ...(snapshot.expenses ?? []).map((e) => ({ ...e, accountId: accId })),
+    ],
+    purchases: [
+      ...db.purchases.filter((p) => p.accountId !== accId),
+      ...(snapshot.purchases ?? []).map((p) => ({ ...p, accountId: accId })),
+    ],
+  };
 }
 
 export function saveDB(db: LocalDB): void {

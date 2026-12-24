@@ -1,0 +1,260 @@
+import crypto from "node:crypto";
+import { z } from "zod";
+import { Prisma } from "@/generated/prisma/client";
+import { db } from "@/lib/db";
+import { getPaymentProvider } from "@/lib/payment-providers";
+import { recordDebtCharge } from "@/lib/debt";
+import { authenticateMobileBearer, mobileJson, mobileOptions } from "@/lib/mobile-auth";
+
+const isUnique = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
+
+const saleSchema = z.object({
+  clientUuid: z.string().uuid(),
+  method: z.enum(["CASH", "DIGITAL", "DEBT"]),
+  provider: z.enum(["BANK_OF_PALESTINE", "PALPAY", "JAWWAL_PAY"]).optional(),
+  debtorId: z.string().optional(),
+  debtorName: z.string().trim().max(60).optional(),
+  label: z.string().trim().max(60).optional(),
+  items: z.array(
+    z.object({
+      productId: z.string().nullable().optional(),
+      name: z.string().trim().min(1).max(120),
+      qty: z.number().positive().max(10_000),
+      unitPriceCents: z.number().int().min(0).max(100_000_000),
+      unitCostCents: z.number().int().min(0).max(100_000_000).optional().default(0),
+    }),
+  ).min(1),
+});
+
+export function OPTIONS() {
+  return mobileOptions();
+}
+
+export async function POST(req: Request) {
+  const user = await authenticateMobileBearer(req);
+  if (user instanceof Response) return user;
+
+  let body: { kind?: string; payload?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return mobileJson({ error: "invalid json" }, 400);
+  }
+
+  const { kind, payload } = body;
+
+  try {
+    if (kind === "SALE") {
+      const parsed = saleSchema.safeParse(payload);
+      if (!parsed.success) return mobileJson({ error: "بيانات الفاتورة غير صالحة" }, 400);
+      const data = parsed.data;
+      const existing = await db.invoice.findUnique({ where: { clientUuid: data.clientUuid } });
+      if (existing && existing.branchId === user.branchId) return mobileJson({ ok: true, invoiceId: existing.id });
+
+      const subtotal = data.items.reduce((s, it) => s + Math.round(it.qty * it.unitPriceCents), 0);
+      const cogs = data.items.reduce((s, it) => s + Math.round(it.qty * it.unitCostCents), 0);
+      if (subtotal <= 0) return mobileJson({ error: "إجمالي الفاتورة صفر" }, 400);
+
+      const inv = await db.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "Branch" WHERE id = ${user.branchId} FOR UPDATE`;
+        const last = await tx.invoice.aggregate({ where: { branchId: user.branchId }, _max: { number: true } });
+        const number = (last._max.number ?? 0) + 1;
+
+        const order = await tx.order.create({
+          data: {
+            branchId: user.branchId,
+            tableId: null,
+            waiterId: user.id,
+            status: "PAID",
+            items: {
+              create: data.items.map((it) => ({
+                productId: null,
+                productName: it.name,
+                qty: it.qty,
+                unitPriceCents: it.unitPriceCents,
+              })),
+            },
+          },
+        });
+
+        const createdInv = await tx.invoice.create({
+          data: {
+            branchId: user.branchId,
+            number,
+            clientUuid: data.clientUuid,
+            orderId: order.id,
+            tableName: data.method === "DEBT" ? (data.debtorName ? `دين - ${data.debtorName}` : "دين") : (data.label || "بيع مباشر"),
+            subtotalCents: subtotal,
+            taxCents: 0,
+            totalCents: subtotal,
+            cogsCents: cogs,
+            createdById: user.id,
+            items: {
+              create: data.items.map((it) => ({
+                productId: null,
+                productName: it.name,
+                qty: it.qty,
+                unitPriceCents: it.unitPriceCents,
+                unitCostCents: it.unitCostCents,
+              })),
+            },
+            payments: {
+              create: {
+                method: data.method,
+                provider: data.method === "DIGITAL" ? (data.provider ?? null) : null,
+                amountCents: subtotal,
+              },
+            },
+          },
+        });
+
+        if (data.method === "DEBT" && (data.debtorId || data.debtorName)) {
+          let debtor = data.debtorId
+            ? await tx.debtor.findFirst({ where: { id: data.debtorId, branchId: user.branchId } })
+            : null;
+          if (!debtor && data.debtorName) {
+            debtor =
+              (await tx.debtor.findFirst({ where: { branchId: user.branchId, name: data.debtorName } })) ??
+              (await tx.debtor.create({ data: { branchId: user.branchId, name: data.debtorName, balanceCents: 0 } }));
+          }
+          if (debtor) {
+            await recordDebtCharge(tx, {
+              branchId: user.branchId,
+              debtorId: debtor.id,
+              invoiceId: createdInv.id,
+              amountCents: subtotal,
+              note: data.items.map((i) => i.name).join("، ").slice(0, 120),
+            });
+          }
+        }
+        return createdInv;
+      });
+      return mobileJson({ ok: true, invoiceId: inv.id });
+    }
+
+    if (kind === "DEBTOR_CREATE") {
+      const p = z.object({ name: z.string().trim().min(2).max(60), phone: z.string().trim().max(30).optional() }).safeParse(payload);
+      if (!p.success) return mobileJson({ error: "بيانات الزبون غير صالحة" }, 400);
+      try {
+        await db.debtor.create({
+          data: { branchId: user.branchId, name: p.data.name, phone: p.data.phone || null, balanceCents: 0 },
+        });
+      } catch (e) {
+        if (!isUnique(e)) throw e;
+      }
+      return mobileJson({ ok: true });
+    }
+
+    if (kind === "DEBT_PAY") {
+      const p = z.object({
+        clientUuid: z.string().uuid(),
+        debtorName: z.string().trim().min(2).max(60),
+        amountCents: z.number().int().positive(),
+        method: z.enum(["CASH", "DIGITAL"]),
+        provider: z.enum(["BANK_OF_PALESTINE", "PALPAY", "JAWWAL_PAY"]).optional(),
+        note: z.string().trim().max(120).optional(),
+      }).safeParse(payload);
+      if (!p.success) return mobileJson({ error: "بيانات السداد غير صالحة" }, 400);
+      const d = p.data;
+      const existing = await db.invoice.findUnique({ where: { clientUuid: d.clientUuid } });
+      if (existing && existing.branchId === user.branchId) return mobileJson({ ok: true });
+
+      const provObj = d.method === "DIGITAL" ? getPaymentProvider(d.provider) : null;
+      await db.$transaction(async (tx) => {
+        const debtor =
+          (await tx.debtor.findFirst({ where: { branchId: user.branchId, name: d.debtorName } })) ??
+          (await tx.debtor.create({ data: { branchId: user.branchId, name: d.debtorName, balanceCents: 0 } }));
+        const label = d.note || (provObj ? `سداد دين - ${provObj.label}` : "سداد دين نقدي");
+        const agg = await tx.invoice.aggregate({ where: { branchId: user.branchId }, _max: { number: true } });
+        const number = (agg._max.number ?? 0) + 1;
+        const order = await tx.order.create({
+          data: {
+            branchId: user.branchId,
+            tableId: null,
+            waiterId: user.id,
+            status: "PAID",
+            items: { create: [{ productId: null, productName: label, qty: 1, unitPriceCents: d.amountCents }] },
+          },
+        });
+        const inv = await tx.invoice.create({
+          data: {
+            branchId: user.branchId,
+            number,
+            clientUuid: d.clientUuid,
+            orderId: order.id,
+            tableName: `سداد - ${debtor.name}`,
+            subtotalCents: d.amountCents,
+            taxCents: 0,
+            totalCents: d.amountCents,
+            cogsCents: 0,
+            createdById: user.id,
+            items: { create: [{ productId: null, productName: label, qty: 1, unitPriceCents: d.amountCents, unitCostCents: 0 }] },
+            payments: { create: [{ method: d.method, provider: provObj?.id ?? null, amountCents: d.amountCents }] },
+          },
+        });
+        await tx.debtor.update({ where: { id: debtor.id }, data: { balanceCents: { increment: d.amountCents } } });
+        await tx.debtEntry.create({
+          data: { branchId: user.branchId, debtorId: debtor.id, invoiceId: inv.id, amountCents: d.amountCents, provider: provObj?.id ?? null, note: label },
+        });
+      });
+      return mobileJson({ ok: true });
+    }
+
+    if (kind === "EXPENSE") {
+      const p = z.object({
+        clientUuid: z.string().uuid().optional(),
+        title: z.string().trim().min(1).max(80),
+        amountCents: z.number().int().positive(),
+      }).safeParse(payload);
+      if (!p.success) return mobileJson({ error: "بيانات المصروف غير صالحة" }, 400);
+      try {
+        await db.expense.create({
+          data: {
+            branchId: user.branchId,
+            clientUuid: p.data.clientUuid ?? crypto.randomUUID(),
+            title: p.data.title,
+            amountCents: p.data.amountCents,
+          },
+        });
+      } catch (e) {
+        if (!isUnique(e)) throw e;
+      }
+      return mobileJson({ ok: true });
+    }
+
+    if (kind === "PURCHASE") {
+      const p = z.object({
+        clientUuid: z.string().uuid().optional(),
+        supplier: z.string().trim().min(1).max(60),
+        method: z.enum(["CASH", "DIGITAL", "DEBT"]),
+        totalCents: z.number().int().positive(),
+        paidCents: z.number().int().min(0),
+      }).safeParse(payload);
+      if (!p.success) return mobileJson({ error: "بيانات المشتريات غير صالحة" }, 400);
+      try {
+        const sup =
+          (await db.supplier.findFirst({ where: { branchId: user.branchId, name: p.data.supplier } })) ??
+          (await db.supplier.create({ data: { branchId: user.branchId, name: p.data.supplier } }));
+        await db.purchase.create({
+          data: {
+            branchId: user.branchId,
+            clientUuid: p.data.clientUuid ?? crypto.randomUUID(),
+            supplierId: sup.id,
+            method: p.data.method,
+            totalCents: p.data.totalCents,
+            paidCents: p.data.paidCents,
+            createdById: user.id,
+          },
+        });
+      } catch (e) {
+        if (!isUnique(e)) throw e;
+      }
+      return mobileJson({ ok: true });
+    }
+
+    return mobileJson({ ok: true });
+  } catch (err) {
+    console.error("mobile sync error", err);
+    return mobileJson({ error: "تعذّرت المزامنة" }, 500);
+  }
+}

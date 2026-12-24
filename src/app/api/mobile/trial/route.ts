@@ -1,0 +1,136 @@
+import { createHash, randomBytes } from "node:crypto";
+import { z } from "zod";
+import { Prisma } from "@/generated/prisma/client";
+import { db } from "@/lib/db";
+import { getBusinessConfig } from "@/lib/business";
+import { DUMMY_HASH } from "@/lib/password";
+import { getClientIpHash, TRIAL_DURATION_MS } from "@/lib/trial";
+import { loadBranchSnapshot, mobileJson, mobileOptions } from "@/lib/mobile-auth";
+
+const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
+const MOBILE_SESSION_TTL_MS = 365 * 24 * 60 * 60 * 1000;
+const isUnique = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
+
+const schema = z.object({
+  businessType: z.enum(["RESTAURANT", "SHOP", "PRODUCE", "PHARMACY", "DEBT_BOOK", "CHARGING_POINT"]),
+  shopName: z.string().trim().max(60).optional(),
+  deviceId: z.string().trim().min(6).max(80).optional(),
+});
+
+export function OPTIONS() {
+  return mobileOptions();
+}
+
+export async function POST(req: Request) {
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return mobileJson({ error: "طلب غير صالح" }, 400);
+  }
+
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) {
+    return mobileJson({ error: "اختر نوع الخدمة المطلوبة للمتابعة" }, 400);
+  }
+
+  const { businessType, shopName } = parsed.data;
+  const biz = getBusinessConfig(businessType);
+  const branchName = shopName?.trim() || `تجربة · ${biz.shortLabel}`;
+  const ipHash = await getClientIpHash();
+  const expiresAt = new Date(Date.now() + TRIAL_DURATION_MS);
+  const deviceId = parsed.data.deviceId || `mob-${randomBytes(8).toString("hex")}`;
+
+  let result: { userId: string; branchId: string; username: string; createdAt: string };
+  try {
+    result = await db.$transaction(async (tx) => {
+      const existing = await tx.trialClaim.findUnique({ where: { ipHash } });
+      if (existing) {
+        throw new Error("TRIAL_ALREADY_USED");
+      }
+
+      const branch = await tx.branch.create({
+        data: {
+          name: branchName,
+          currency: "ILS",
+          businessType,
+          isTrial: true,
+          trialExpiresAt: expiresAt,
+        },
+      });
+
+      const username = `trial_${randomBytes(6).toString("hex")}`;
+      const user = await tx.user.create({
+        data: {
+          branchId: branch.id,
+          name: "مستخدم تجريبي",
+          username,
+          passwordHash: DUMMY_HASH,
+          role: "ADMIN",
+          maxDevices: 1,
+          grants: [],
+        },
+      });
+
+      await tx.trialClaim.create({
+        data: { ipHash, branchId: branch.id, expiresAt },
+      });
+
+      await tx.activityLog.create({
+        data: {
+          branchId: branch.id,
+          userId: user.id,
+          action: "TRIAL_STARTED",
+          entity: "Branch",
+          entityId: branch.id,
+          details: { businessType, expiresAt: expiresAt.toISOString(), source: "mobile" },
+        },
+      });
+
+      return {
+        userId: user.id,
+        branchId: branch.id,
+        username,
+        createdAt: user.createdAt.toISOString(),
+      };
+    });
+  } catch (e) {
+    if ((e instanceof Error && e.message === "TRIAL_ALREADY_USED") || isUnique(e)) {
+      return mobileJson(
+        { error: "تم استخدام الشهر المجاني مسبقاً من هذا الجهاز أو الشبكة، ولا يمكن فتح حساب تجريبي جديد." },
+        403,
+      );
+    }
+    throw e;
+  }
+
+  const token = randomBytes(32).toString("base64url");
+  await db.session.create({
+    data: {
+      userId: result.userId,
+      tokenHash: hashToken(token),
+      deviceId,
+      expiresAt: new Date(Date.now() + MOBILE_SESSION_TTL_MS),
+    },
+  });
+
+  const snapshot = await loadBranchSnapshot(result.branchId);
+
+  return mobileJson({
+    token,
+    deviceId,
+    account: {
+      id: result.branchId,
+      userId: result.userId,
+      shopName: branchName,
+      ownerName: "مستخدم تجريبي",
+      username: result.username,
+      businessType,
+      currency: "ILS",
+      isTrial: true,
+      trialExpiresAt: expiresAt.toISOString(),
+      createdAt: result.createdAt,
+    },
+    snapshot,
+  });
+}

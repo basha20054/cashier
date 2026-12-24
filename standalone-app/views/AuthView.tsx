@@ -1,301 +1,260 @@
 import React, { useState } from "react";
-import { BUSINESS_OPTIONS, type BusinessType, type CurrencyCode, type LocalAccount } from "../types";
-import { WhatsAppSupportCard } from "../components/SharedUI";
+import { BUSINESS_OPTIONS, type BusinessType, type LocalAccount, type LocalDB, type MobileSnapshot } from "../types";
+import { API_BASE, mergeSnapshotIntoDB, newId } from "../store";
 
-export default function AuthView({
-  accounts,
-  onSelectAccount,
-  onCreateAccount,
+type AuthSuccessPayload = {
+  token: string;
+  deviceId: string;
+  account: LocalAccount;
+  snapshot: MobileSnapshot;
+};
+
+export function AuthView({
+  db,
+  onAuthSuccess,
+  notice,
 }: {
-  accounts: LocalAccount[];
-  onSelectAccount: (account: LocalAccount) => void;
-  onCreateAccount: (input: {
-    shopName: string;
-    ownerName: string;
-    businessType: BusinessType;
-    currency: CurrencyCode;
-    pin?: string;
-  }) => void;
+  db: LocalDB;
+  onAuthSuccess: (nextDb: LocalDB) => void;
+  notice?: string | null;
 }) {
-  const [creating, setCreating] = useState(accounts.length === 0);
-  const [shopName, setShopName] = useState("");
-  const [ownerName, setOwnerName] = useState("");
-  const [businessType, setBusinessType] = useState<BusinessType>("SHOP");
-  const [currency, setCurrency] = useState<CurrencyCode>("ILS");
-  const [pin, setPin] = useState("");
-  const [pinPromptAccount, setPinPromptAccount] = useState<LocalAccount | null>(null);
-  const [pinInput, setPinInput] = useState("");
-  const [err, setErr] = useState("");
+  const [mode, setMode] = useState<"LOGIN" | "TRIAL">("LOGIN");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [trialShopName, setTrialShopName] = useState("");
+  const [trialBusiness, setTrialBusiness] = useState<BusinessType>("SHOP");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleCreate = (e: React.FormEvent) => {
+  const ensureDeviceId = () => db.deviceId || `mob-${newId()}`;
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErr("");
-    if (shopName.trim().length < 2) {
-      setErr("أدخل اسم المحل أو النشاط");
+    setError(null);
+    if (!username.trim() || !password) {
+      setError("أدخل اسم المستخدم وكلمة المرور");
       return;
     }
-    onCreateAccount({
-      shopName: shopName.trim(),
-      ownerName: ownerName.trim() || "صاحب الحساب",
-      businessType,
-      currency,
-      pin: pin.trim() || undefined,
-    });
-  };
-
-  const handleOpenAccount = (acc: LocalAccount) => {
-    setErr("");
-    if (acc.pin) {
-      setPinPromptAccount(acc);
-      setPinInput("");
-    } else {
-      onSelectAccount(acc);
-    }
-  };
-
-  const handleVerifyPin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!pinPromptAccount) return;
-    if (pinInput.trim() !== pinPromptAccount.pin) {
-      setErr("رمز الدخول غير صحيح");
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setError("تسجيل الدخول لأول مرة يتطلب اتصالاً بالإنترنت لتفعيل الحساب على جهازك.");
       return;
     }
-    onSelectAccount(pinPromptAccount);
+    setLoading(true);
+    try {
+      const deviceId = ensureDeviceId();
+      const res = await fetch(`${API_BASE}/api/mobile/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: username.trim(),
+          password,
+          deviceId,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as Partial<AuthSuccessPayload> & { error?: string };
+      if (!res.ok || !data.token || !data.account || !data.snapshot) {
+        setError(data.error || "تعذر تسجيل الدخول. تأكد من البيانات أو تواصل مع الإدارة.");
+        return;
+      }
+      const nextDb = mergeSnapshotIntoDB(db, data.account, data.snapshot, {
+        authToken: data.token,
+        deviceId: data.deviceId || deviceId,
+      });
+      onAuthSuccess(nextDb);
+    } catch {
+      setError("تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت وحاول مرة أخرى.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleStartTrial = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setError("تفعيل الشهر المجاني يتطلب اتصالاً بالإنترنت لمرة واحدة فقط، وبعدها يعمل التطبيق بدون نت.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const deviceId = ensureDeviceId();
+      const res = await fetch(`${API_BASE}/api/mobile/trial`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          businessType: trialBusiness,
+          shopName: trialShopName.trim() || undefined,
+          deviceId,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as Partial<AuthSuccessPayload> & { error?: string };
+      if (!res.ok || !data.token || !data.account || !data.snapshot) {
+        setError(data.error || "تعذر بدء التجربة المجانية.");
+        return;
+      }
+      const nextDb = mergeSnapshotIntoDB(db, data.account, data.snapshot, {
+        authToken: data.token,
+        deviceId: data.deviceId || deviceId,
+      });
+      onAuthSuccess(nextDb);
+    } catch {
+      setError("تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت وحاول مرة أخرى.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <main
-      className="ck-container"
-      style={{
-        minHeight: "100dvh",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        gap: 16,
-        paddingBlock: "calc(var(--ck-safe-top) + 20px) calc(var(--ck-safe-bottom) + 20px)",
-      }}
-    >
-      <div style={{ textAlign: "center" }}>
-        <div
-          style={{
-            width: 88,
-            height: 88,
-            margin: "0 auto 10px",
-            borderRadius: 24,
-            overflow: "hidden",
-            boxShadow: "0 10px 26px rgba(4, 194, 151, 0.28)",
-          }}
-        >
-          <img src="./logo.png" alt="كاشير" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 flex items-center justify-center p-4">
+      <div className="w-full max-w-md space-y-5">
+        <div className="text-center space-y-2">
+          <div className="mx-auto w-20 h-20 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-700 shadow-lg flex items-center justify-center text-white text-3xl font-black">
+            كاشير
+          </div>
+          <h1 className="text-2xl font-black text-zinc-900 dark:text-white">كاشير · نظام نقاط البيع</h1>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            سجّل الدخول بحسابك الصادر من الإدارة أو جرّب النظام مجاناً لمدة شهر
+          </p>
         </div>
-        <h1 style={{ margin: 0, fontSize: 26, fontWeight: 800 }}>كاشير</h1>
-        <p style={{ margin: "4px 0 0", fontSize: 13, color: "var(--ck-text-muted)" }}>
-          تطبيق محلي مستقل يعمل بدون إنترنت 100%
-        </p>
-      </div>
 
-      {err && (
-        <div
-          style={{
-            padding: 12,
-            borderRadius: 12,
-            background: "var(--ck-danger-bg)",
-            color: "var(--ck-danger)",
-            fontSize: 13,
-            fontWeight: 700,
-            textAlign: "center",
-          }}
-        >
-          {err}
-        </div>
-      )}
+        {notice && (
+          <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 px-4 py-3 text-xs font-bold text-amber-800 dark:text-amber-300 text-center">
+            {notice}
+          </div>
+        )}
 
-      {pinPromptAccount ? (
-        <form onSubmit={handleVerifyPin} className="ck-card ck-stack">
-          <div style={{ fontWeight: 800, fontSize: 15 }}>دخول إلى: {pinPromptAccount.shopName}</div>
-          <input
-            type="password"
-            inputMode="numeric"
-            dir="ltr"
-            autoFocus
-            value={pinInput}
-            onChange={(e) => setPinInput(e.target.value)}
-            placeholder="أدخل رمز القفل (PIN)"
-            style={{
-              minHeight: 46,
-              borderRadius: 12,
-              border: "1px solid var(--ck-border)",
-              padding: "0 12px",
-              textAlign: "center",
-            }}
-          />
-          <div style={{ display: "flex", gap: 8 }}>
+        <div className="rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl p-5 space-y-4">
+          <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-zinc-100 dark:bg-zinc-800">
             <button
-              type="submit"
-              style={{
-                flex: 1,
-                minHeight: 44,
-                borderRadius: 12,
-                border: 0,
-                background: "var(--ck-emerald-700)",
-                color: "#fff",
-                fontWeight: 800,
+              type="button"
+              onClick={() => {
+                setMode("LOGIN");
+                setError(null);
               }}
+              className={`py-2.5 rounded-xl text-sm font-black transition ${
+                mode === "LOGIN"
+                  ? "bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-400 shadow-sm"
+                  : "text-zinc-500 dark:text-zinc-400"
+              }`}
             >
-              دخول
+              تسجيل الدخول
             </button>
             <button
               type="button"
-              onClick={() => setPinPromptAccount(null)}
-              style={{
-                flex: 1,
-                minHeight: 44,
-                borderRadius: 12,
-                border: "1px solid var(--ck-border)",
-                background: "var(--ck-surface)",
-                fontWeight: 700,
+              onClick={() => {
+                setMode("TRIAL");
+                setError(null);
               }}
+              className={`py-2.5 rounded-xl text-sm font-black transition ${
+                mode === "TRIAL"
+                  ? "bg-gradient-to-l from-amber-500 to-orange-500 text-white shadow-sm"
+                  : "text-zinc-500 dark:text-zinc-400"
+              }`}
             >
-              رجوع
+              شهر مجاني
             </button>
           </div>
-        </form>
-      ) : !creating && accounts.length > 0 ? (
-        <div className="ck-stack">
-          <div style={{ fontWeight: 800, fontSize: 14 }}>اختر حسابك للدخول</div>
-          {accounts.map((acc) => {
-            const biz = BUSINESS_OPTIONS.find((b) => b.value === acc.businessType);
-            return (
+
+          {error && (
+            <div className="rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 px-3 py-2.5 text-xs font-bold text-rose-700 dark:text-rose-300">
+              {error}
+            </div>
+          )}
+
+          {mode === "LOGIN" ? (
+            <form onSubmit={handleLogin} className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 mb-1">اسم المستخدم</label>
+                <input
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="أدخل اسم المستخدم الصادر من المدير"
+                  autoComplete="username"
+                  className="w-full px-3.5 py-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 mb-1">كلمة المرور</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  autoComplete="current-password"
+                  className="w-full px-3.5 py-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+
               <button
-                key={acc.id}
-                type="button"
-                onClick={() => handleOpenAccount(acc)}
-                className="ck-card ck-card--interactive"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  textAlign: "start",
-                  width: "100%",
-                }}
+                type="submit"
+                disabled={loading}
+                className="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-black text-base shadow-lg shadow-emerald-600/20"
               >
-                <div>
-                  <div style={{ fontWeight: 800, fontSize: 15 }}>{acc.shopName}</div>
-                  <div style={{ fontSize: 12, color: "var(--ck-text-muted)" }}>
-                    {biz?.label} · {acc.ownerName}
-                  </div>
+                {loading ? "جاري التحقق..." : "دخول إلى حسابي"}
+              </button>
+
+              <p className="text-[11px] text-center text-zinc-500 dark:text-zinc-400">
+                بعد تسجيل الدخول، يعمل التطبيق بكامل ميزاته حتى عند انقطاع الإنترنت.
+              </p>
+            </form>
+          ) : (
+            <form onSubmit={handleStartTrial} className="space-y-3">
+              <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 px-3 py-2.5 text-xs text-amber-800 dark:text-amber-300 font-bold">
+                تجربة مجانية كاملة لمدة 30 يوماً (مرة واحدة لكل شبكة/جهاز).
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 mb-1">اسم المحل (اختياري)</label>
+                <input
+                  value={trialShopName}
+                  onChange={(e) => setTrialShopName(e.target.value)}
+                  placeholder="مثال: سوبرماركت البركة"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm outline-none focus:border-amber-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 mb-1">اختر نوع الخدمة</label>
+                <div className="grid grid-cols-2 gap-2">
+                  {BUSINESS_OPTIONS.map((b) => (
+                    <button
+                      key={b.value}
+                      type="button"
+                      onClick={() => setTrialBusiness(b.value)}
+                      className={`p-2.5 rounded-xl border text-right transition ${
+                        trialBusiness === b.value
+                          ? "border-amber-500 bg-amber-50 dark:bg-amber-950/40"
+                          : "border-zinc-200 dark:border-zinc-800"
+                      }`}
+                    >
+                      <div className="text-xs font-black text-zinc-900 dark:text-white">{b.label}</div>
+                      <div className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5 line-clamp-1">{b.description}</div>
+                    </button>
+                  ))}
                 </div>
-                <span className="ck-badge ck-badge--info">{acc.pin ? "🔒 دخول" : "فتح ‹"}</span>
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => setCreating(true)}
-            style={{
-              minHeight: 46,
-              borderRadius: 14,
-              border: "2px dashed var(--ck-emerald-600)",
-              background: "var(--ck-emerald-50)",
-              color: "var(--ck-emerald-900)",
-              fontWeight: 800,
-              fontSize: 14,
-            }}
-          >
-            + إضافة حساب / نشاط جديد على الجهاز
-          </button>
-        </div>
-      ) : (
-        <form onSubmit={handleCreate} className="ck-card ck-stack">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <b style={{ fontSize: 15 }}>إنشاء حساب محلي جديد</b>
-            {accounts.length > 0 && (
+              </div>
+
               <button
-                type="button"
-                onClick={() => setCreating(false)}
-                style={{ border: 0, background: "none", color: "var(--ck-emerald-700)", fontWeight: 700, fontSize: 12 }}
+                type="submit"
+                disabled={loading}
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-l from-amber-500 to-orange-500 hover:opacity-95 disabled:opacity-60 text-white font-black text-base shadow-lg"
               >
-                الحسابات المحفوظة
+                {loading ? "جاري تفعيل الشهر المجاني..." : "ابدأ الشهر المجاني الآن"}
               </button>
-            )}
-          </div>
+            </form>
+          )}
+        </div>
 
-          <input
-            required
-            value={shopName}
-            onChange={(e) => setShopName(e.target.value)}
-            placeholder="اسم المحل أو النشاط (مثال: بقالة النور)"
-            style={{ minHeight: 44, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 12px" }}
-          />
-          <div style={{ display: "flex", gap: 8 }}>
-            <input
-              value={ownerName}
-              onChange={(e) => setOwnerName(e.target.value)}
-              placeholder="اسمك (اختياري)"
-              style={{ flex: 1, minWidth: 0, minHeight: 44, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 12px" }}
-            />
-            <select
-              value={currency}
-              onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-              style={{ width: 96, minHeight: 44, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 8px" }}
-            >
-              <option value="ILS">₪ شيكل</option>
-              <option value="EUR">€ يورو</option>
-            </select>
-          </div>
-
-          <input
-            type="password"
-            inputMode="numeric"
-            dir="ltr"
-            value={pin}
-            onChange={(e) => setPin(e.target.value)}
-            placeholder="رمز قفل PIN (اختياري لحماية الحساب)"
-            style={{ minHeight: 44, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 12px", textAlign: "left" }}
-          />
-
-          <div style={{ fontSize: 12, fontWeight: 800, color: "var(--ck-text-muted)" }}>اختر نوع الخدمة:</div>
-          <div className="ck-stack ck-stack-sm">
-            {BUSINESS_OPTIONS.map((opt) => {
-              const active = businessType === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setBusinessType(opt.value)}
-                  style={{
-                    textAlign: "start",
-                    padding: 10,
-                    borderRadius: 14,
-                    border: active ? "2px solid var(--ck-emerald-700)" : "1px solid var(--ck-border)",
-                    background: active ? "var(--ck-emerald-50)" : "var(--ck-surface)",
-                  }}
-                >
-                  <div style={{ fontWeight: 800, fontSize: 13 }}>{opt.label}</div>
-                  <div style={{ fontSize: 11, color: "var(--ck-text-muted)" }}>{opt.description}</div>
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="submit"
-            style={{
-              minHeight: 48,
-              borderRadius: 14,
-              border: 0,
-              background: "linear-gradient(270deg, var(--ck-emerald-600), var(--ck-emerald-700))",
-              color: "#fff",
-              fontWeight: 800,
-              fontSize: 15,
-            }}
-          >
-            بدء العمل على التطبيق
-          </button>
-        </form>
-      )}
-
-      <WhatsAppSupportCard />
-    </main>
+        <a
+          href="https://wa.me/972597487181?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B4%D8%B1%D8%A7%D8%A1%20%D8%AD%D8%B3%D8%A7%D8%A8%20%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%83%D8%A7%D8%B4%D9%8A%D8%B1"
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-black"
+        >
+          <span>للاشتراك وشراء حساب دائم · تواصل واتساب (+972 59 748 7181)</span>
+        </a>
+      </div>
+    </div>
   );
 }

@@ -1,15 +1,26 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   BUSINESS_OPTIONS,
-  type BusinessType,
   type CurrencyCode,
+  type LocalAccount,
   type LocalDB,
+  type MobileSnapshot,
   type PaymentMethod,
   type PaymentProviderId,
+  type PendingSyncItem,
 } from "./types";
-import { formatMoney, getNextInvoiceNumber, loadDB, newId, saveDB, todayYmd } from "./store";
+import {
+  API_BASE,
+  formatMoney,
+  getNextInvoiceNumber,
+  loadDB,
+  mergeSnapshotIntoDB,
+  newId,
+  saveDB,
+  todayYmd,
+} from "./store";
 import { AnimatedSplash } from "./components/SharedUI";
-import AuthView from "./views/AuthView";
+import { AuthView } from "./views/AuthView";
 import TablesView from "./views/TablesView";
 import SellView from "./views/SellView";
 import DebtChargingView from "./views/DebtChargingView";
@@ -22,6 +33,14 @@ export default function App() {
   const [splashDone, setSplashDone] = useState(false);
   const [db, setDb] = useState<LocalDB>(() => loadDB());
   const [tab, setTab] = useState<Tab>("home");
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const syncingRef = useRef(false);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const updateDb = (updater: (prev: LocalDB) => LocalDB) => {
     setDb((prev) => {
@@ -36,36 +55,120 @@ export default function App() {
     document.documentElement.dir = "rtl";
   }, []);
 
-  const account = db.accounts.find((a) => a.id === db.activeAccountId) ?? null;
+  useEffect(() => {
+    const token = db.authToken;
+    const activeId = db.activeAccountId;
+    if (!token || !activeId) return;
 
-  if (!account) {
+    let cancelled = false;
+
+    const runSyncAndPull = async () => {
+      if (syncingRef.current) return;
+      if (typeof navigator !== "undefined" && !navigator.onLine) return;
+      syncingRef.current = true;
+      try {
+        const current = loadDB();
+        const queue = current.pendingSync ?? [];
+        const remaining: PendingSyncItem[] = [];
+        let blockedMsg: string | null = null;
+
+        for (let i = 0; i < queue.length; i++) {
+          const item = queue[i];
+          try {
+            const res = await fetch(`${API_BASE}/api/mobile/sync`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({ kind: item.kind, payload: item.payload }),
+            });
+            if (res.status === 401 || res.status === 403) {
+              const errData = (await res.json().catch(() => ({}))) as { error?: string };
+              blockedMsg = errData.error || "تم إيقاف الحساب أو انتهت صلاحيته.";
+              break;
+            }
+            if (!res.ok) {
+              remaining.push(item);
+            }
+          } catch {
+            remaining.push(...queue.slice(i));
+            break;
+          }
+        }
+
+        if (cancelled) return;
+
+        if (blockedMsg) {
+          setAuthNotice(blockedMsg);
+          updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
+          return;
+        }
+
+        if (remaining.length !== queue.length) {
+          updateDb((prev) => ({ ...prev, pendingSync: remaining }));
+        }
+
+        if (remaining.length === 0) {
+          const pullRes = await fetch(`${API_BASE}/api/mobile/pull`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (pullRes.status === 401 || pullRes.status === 403) {
+            const errData = (await pullRes.json().catch(() => ({}))) as { error?: string };
+            if (!cancelled) {
+              setAuthNotice(errData.error || "تم إيقاف الحساب أو انتهت صلاحيته.");
+              updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
+            }
+            return;
+          }
+          if (pullRes.ok) {
+            const data = (await pullRes.json().catch(() => ({}))) as {
+              account?: LocalAccount;
+              snapshot?: MobileSnapshot;
+            };
+            if (!cancelled && data.account && data.snapshot) {
+              updateDb((prev) => {
+                if ((prev.pendingSync ?? []).length > 0) return prev;
+                return mergeSnapshotIntoDB(prev, data.account!, data.snapshot!);
+              });
+            }
+          }
+        }
+      } catch {
+        // Offline or transient network error; keep working locally
+      } finally {
+        syncingRef.current = false;
+      }
+    };
+
+    void runSyncAndPull();
+    const onOnline = () => void runSyncAndPull();
+    window.addEventListener("online", onOnline);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("online", onOnline);
+    };
+  }, [db.activeAccountId, db.authToken, db.pendingSync?.length]);
+
+  const account = db.accounts.find((a) => a.id === db.activeAccountId) ?? null;
+  const trialExpired = Boolean(
+    account?.isTrial && account.trialExpiresAt && new Date(account.trialExpiresAt).getTime() <= nowMs,
+  );
+
+  if (!account || !db.authToken || trialExpired) {
+    const expiredNotice = trialExpired
+      ? "انتهت مدة الشهر المجاني. تواصل مع الإدارة لتفعيل حساب دائم."
+      : authNotice;
     return (
       <>
         {!splashDone && <AnimatedSplash onDone={() => setSplashDone(true)} />}
         <AuthView
-          accounts={db.accounts}
-          onSelectAccount={(acc) => {
-            updateDb((prev) => ({ ...prev, activeAccountId: acc.id }));
-            setTab("home");
-          }}
-          onCreateAccount={(input) => {
-            const id = newId();
-            updateDb((prev) => ({
-              ...prev,
-              accounts: [
-                {
-                  id,
-                  shopName: input.shopName,
-                  ownerName: input.ownerName,
-                  businessType: input.businessType,
-                  currency: input.currency,
-                  pin: input.pin,
-                  createdAt: new Date().toISOString(),
-                },
-                ...prev.accounts,
-              ],
-              activeAccountId: id,
-            }));
+          db={db}
+          notice={expiredNotice}
+          onAuthSuccess={(nextDb) => {
+            saveDB(nextDb);
+            setDb(nextDb);
+            setAuthNotice(null);
             setTab("home");
           }}
         />
@@ -145,7 +248,26 @@ export default function App() {
         ];
       }
 
-      return { ...prev, invoices: nextInvoices, debtors: nextDebtors, debtEntries: nextEntries };
+      return {
+        ...prev,
+        invoices: nextInvoices,
+        debtors: nextDebtors,
+        debtEntries: nextEntries,
+        pendingSync: [
+          ...(prev.pendingSync ?? []),
+          {
+            id: newId(),
+            kind: "SALE",
+            payload: {
+              items: input.items,
+              method: input.method,
+              provider: input.provider,
+              debtorId: input.debtorId,
+              label: input.label,
+            },
+          },
+        ],
+      };
     });
   };
 
@@ -232,6 +354,29 @@ export default function App() {
         </header>
 
         <main className="ck-container" style={{ flex: 1, paddingTop: 16 }}>
+          {account.isTrial && (
+            <div
+              style={{
+                marginBottom: 12,
+                padding: "10px 14px",
+                borderRadius: 14,
+                background: "linear-gradient(90deg, #f59e0b, #ea580c)",
+                color: "#fff",
+                fontSize: 12,
+                fontWeight: 800,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <span>حساب تجريبي · الشهر المجاني</span>
+              <span>
+                {account.trialExpiresAt
+                  ? `متبقي ${Math.max(0, Math.ceil((new Date(account.trialExpiresAt).getTime() - nowMs) / 86400000))} يوم`
+                  : "30 يوم"}
+              </span>
+            </div>
+          )}
           {tab === "home" && isRestaurant && (
             <TablesView
               tables={accTables}
@@ -308,6 +453,10 @@ export default function App() {
                     { id: newId(), accountId: accId, name: clean, phone: phone?.trim() || undefined, balanceCents: 0, createdAt: now, updatedAt: now },
                     ...prev.debtors,
                   ],
+                  pendingSync: [
+                    ...(prev.pendingSync ?? []),
+                    { id: newId(), kind: "DEBTOR_CREATE", payload: { name: clean, phone: phone?.trim() || undefined } },
+                  ],
                 }));
                 return null;
               }}
@@ -361,6 +510,14 @@ export default function App() {
                         createdAt: now,
                       },
                       ...prev.debtEntries,
+                    ],
+                    pendingSync: [
+                      ...(prev.pendingSync ?? []),
+                      {
+                        id: newId(),
+                        kind: "DEBT_PAY",
+                        payload: { debtorId, amountCents, method, provider, note: lbl },
+                      },
                     ],
                   };
                 });
@@ -491,6 +648,10 @@ export default function App() {
                 updateDb((prev) => ({
                   ...prev,
                   expenses: [{ id: newId(), accountId: accId, title, amountCents, spentAt: new Date().toISOString() }, ...prev.expenses],
+                  pendingSync: [
+                    ...(prev.pendingSync ?? []),
+                    { id: newId(), kind: "EXPENSE", payload: { title, amountCents } },
+                  ],
                 }))
               }
             />
@@ -505,12 +666,20 @@ export default function App() {
                 updateDb((prev) => ({
                   ...prev,
                   purchases: [{ id: newId(), accountId: accId, ...input, purchasedAt: new Date().toISOString() }, ...prev.purchases],
+                  pendingSync: [
+                    ...(prev.pendingSync ?? []),
+                    { id: newId(), kind: "PURCHASE", payload: input },
+                  ],
                 }))
               }
               onAddExpense={(title, amountCents) =>
                 updateDb((prev) => ({
                   ...prev,
                   expenses: [{ id: newId(), accountId: accId, title, amountCents, spentAt: new Date().toISOString() }, ...prev.expenses],
+                  pendingSync: [
+                    ...(prev.pendingSync ?? []),
+                    { id: newId(), kind: "EXPENSE", payload: { title, amountCents } },
+                  ],
                 }))
               }
             />
@@ -525,7 +694,10 @@ export default function App() {
                   accounts: prev.accounts.map((a) => (a.id === accId ? { ...a, currency: c } : a)),
                 }))
               }
-              onSwitchAccount={() => updateDb((prev) => ({ ...prev, activeAccountId: null }))}
+              onSwitchAccount={() => {
+                setAuthNotice(null);
+                updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
+              }}
               onOpenPurchases={isLedgerOnly ? undefined : () => setTab("purchases")}
               onExportBackup={() => {
                 const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });

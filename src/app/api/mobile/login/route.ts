@@ -1,0 +1,114 @@
+import { createHash, randomBytes } from "node:crypto";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { DUMMY_HASH, verifyPassword } from "@/lib/password";
+import { loadBranchSnapshot, mobileJson, mobileOptions } from "@/lib/mobile-auth";
+
+const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
+const MOBILE_SESSION_TTL_MS = 365 * 24 * 60 * 60 * 1000; // 1 year offline-friendly mobile token
+
+const schema = z.object({
+  username: z.string().trim().toLowerCase().min(1).max(50),
+  password: z.string().min(1).max(200),
+  deviceId: z.string().trim().min(6).max(80).optional(),
+});
+
+export function OPTIONS() {
+  return mobileOptions();
+}
+
+export async function POST(req: Request) {
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return mobileJson({ error: "طلب غير صالح" }, 400);
+  }
+
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) {
+    return mobileJson({ error: "أدخل اسم المستخدم وكلمة المرور" }, 400);
+  }
+  const { username, password } = parsed.data;
+  const deviceId = parsed.data.deviceId || `mob-${randomBytes(8).toString("hex")}`;
+
+  const since = new Date(Date.now() - 15 * 60 * 1000);
+  const failures = await db.activityLog.count({
+    where: { action: "LOGIN_FAILED", entityId: username, createdAt: { gte: since } },
+  });
+  if (failures >= 5) {
+    return mobileJson({ error: "محاولات كثيرة. حاول بعد 15 دقيقة" }, 429);
+  }
+
+  const user = await db.user.findUnique({
+    where: { username },
+    include: {
+      branch: {
+        select: { name: true, businessType: true, currency: true, isTrial: true, trialExpiresAt: true },
+      },
+    },
+  });
+  const passwordOk = await verifyPassword(user?.passwordHash ?? DUMMY_HASH, password);
+  if (!user || !user.active || user.deleted || !passwordOk) {
+    await db.activityLog.create({
+      data: { branchId: user?.branchId ?? null, userId: user?.id ?? null, action: "LOGIN_FAILED", entity: "auth", entityId: username },
+    });
+    return mobileJson({ error: "اسم المستخدم أو كلمة المرور غير صحيحة" }, 401);
+  }
+
+  if (user.role === "SUPER_ADMIN") {
+    return mobileJson({ error: "حساب المدير العام يُدار من لوحة الويب (/admin/users)" }, 403);
+  }
+
+  const now = new Date();
+  if (user.branch.isTrial && (!user.branch.trialExpiresAt || user.branch.trialExpiresAt <= now)) {
+    return mobileJson({ error: "انتهت مدة الشهر المجاني لهذا الحساب" }, 403);
+  }
+
+  const activeSessions = await db.session.findMany({
+    where: { userId: user.id, expiresAt: { gte: now } },
+    select: { id: true, deviceId: true },
+  });
+  const otherDevices = new Set(
+    activeSessions.filter((s) => s.deviceId !== deviceId).map((s) => s.deviceId ?? s.id),
+  );
+  if (otherDevices.size >= user.maxDevices) {
+    return mobileJson(
+      { error: `تم الوصول للحد الأقصى للأجهزة المسموح بها لهذا الحساب (${user.maxDevices}). تواصل مع المدير.` },
+      403,
+    );
+  }
+
+  const token = randomBytes(32).toString("base64url");
+  const expiresAt = new Date(now.getTime() + MOBILE_SESSION_TTL_MS);
+
+  await db.session.deleteMany({
+    where: { userId: user.id, OR: [{ expiresAt: { lt: now } }, { deviceId }] },
+  });
+  await db.session.create({
+    data: { userId: user.id, tokenHash: hashToken(token), deviceId, expiresAt },
+  });
+  await db.activityLog.create({
+    data: { branchId: user.branchId, userId: user.id, action: "MOBILE_LOGIN", entity: "auth", entityId: username },
+  });
+
+  const snapshot = await loadBranchSnapshot(user.branchId);
+
+  return mobileJson({
+    token,
+    deviceId,
+    account: {
+      id: user.branchId,
+      userId: user.id,
+      shopName: user.branch.name,
+      ownerName: user.name,
+      username: user.username,
+      businessType: user.branch.businessType,
+      currency: user.branch.currency,
+      isTrial: user.branch.isTrial,
+      trialExpiresAt: user.branch.trialExpiresAt ? user.branch.trialExpiresAt.toISOString() : null,
+      createdAt: user.createdAt.toISOString(),
+    },
+    snapshot,
+  });
+}

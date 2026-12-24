@@ -1,0 +1,211 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import { db } from "@/lib/db";
+import type { Role } from "@/lib/permissions";
+import type { BusinessType } from "@/lib/business";
+
+const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
+
+export const MOBILE_CORS_HEADERS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+};
+
+export function mobileJson(data: unknown, status = 200) {
+  return Response.json(data, { status, headers: MOBILE_CORS_HEADERS });
+}
+
+export function mobileOptions() {
+  return new Response(null, { status: 204, headers: MOBILE_CORS_HEADERS });
+}
+
+export type MobileAuthUser = {
+  id: string;
+  name: string;
+  username: string;
+  role: Role;
+  branchId: string;
+  branchName: string;
+  businessType: BusinessType;
+  currency: string;
+  isTrial: boolean;
+  trialExpiresAt: string | null;
+};
+
+export async function authenticateMobileBearer(req: Request): Promise<MobileAuthUser | Response> {
+  const auth = req.headers.get("authorization") ?? "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  if (!token) {
+    return mobileJson({ error: "يرجى تسجيل الدخول", code: "UNAUTHENTICATED" }, 401);
+  }
+
+  const s = await db.session.findUnique({
+    where: { tokenHash: hashToken(token) },
+    include: {
+      user: {
+        include: {
+          branch: {
+            select: { name: true, businessType: true, currency: true, isTrial: true, trialExpiresAt: true },
+          },
+        },
+      },
+    },
+  });
+
+  const now = new Date();
+  if (!s || s.expiresAt < now || !s.user.active || s.user.deleted) {
+    return mobileJson({ error: "الحساب موقوف أو انتهت الجلسة", code: "ACCOUNT_DISABLED" }, 401);
+  }
+  if (s.user.branch.isTrial && (!s.user.branch.trialExpiresAt || s.user.branch.trialExpiresAt <= now)) {
+    return mobileJson({ error: "انتهت مدة الشهر المجاني", code: "TRIAL_EXPIRED" }, 403);
+  }
+
+  return {
+    id: s.user.id,
+    name: s.user.name,
+    username: s.user.username,
+    role: s.user.role,
+    branchId: s.user.branchId,
+    branchName: s.user.branch.name,
+    businessType: s.user.branch.businessType,
+    currency: s.user.branch.currency,
+    isTrial: s.user.branch.isTrial,
+    trialExpiresAt: s.user.branch.trialExpiresAt ? s.user.branch.trialExpiresAt.toISOString() : null,
+  };
+}
+
+export async function loadBranchSnapshot(branchId: string) {
+  const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
+  const [categories, products, tables, debtors, debtEntries, chargingTickets, invoices, expenses, purchases] =
+    await Promise.all([
+      db.category.findMany({ where: { branchId, deleted: false }, orderBy: { sortOrder: "asc" } }),
+      db.product.findMany({ where: { branchId, deleted: false } }),
+      db.diningTable.findMany({
+        where: { branchId, deleted: false },
+        include: {
+          orders: {
+            where: { status: "OPEN" },
+            include: { items: { include: { product: { select: { name: true } } } } },
+          },
+        },
+      }),
+      db.debtor.findMany({ where: { branchId }, orderBy: { updatedAt: "desc" } }),
+      db.debtEntry.findMany({ where: { branchId, createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take: 500 }),
+      db.chargingTicket.findMany({ where: { branchId, status: "CHARGING" }, orderBy: { createdAt: "desc" } }),
+      db.invoice.findMany({
+        where: { branchId, createdAt: { gte: since } },
+        orderBy: { number: "desc" },
+        take: 300,
+        include: { items: true, payments: true },
+      }),
+      db.expense.findMany({ where: { branchId, spentAt: { gte: since } }, orderBy: { spentAt: "desc" }, take: 200 }),
+      db.purchase.findMany({
+        where: { branchId, purchasedAt: { gte: since } },
+        orderBy: { purchasedAt: "desc" },
+        take: 200,
+        include: { supplier: { select: { name: true } } },
+      }),
+    ]);
+
+  return {
+    categories: categories.map((c) => ({ id: c.id, accountId: branchId, name: c.name })),
+    products: products.map((p) => ({
+      id: p.id,
+      accountId: branchId,
+      categoryId: p.categoryId,
+      name: p.name,
+      unit: p.unit,
+      priceCents: p.priceCents,
+      costCents: p.costCents,
+      stockQty: Number(p.stockQty),
+      tracksStock: p.tracksStock,
+      barcode: p.barcode ?? undefined,
+      activeIngredient: p.activeIngredient ?? undefined,
+      stripsPerBox: p.stripsPerBox,
+      stripPriceCents: p.stripPriceCents ?? undefined,
+      imageUrl: p.imageUrl ?? undefined,
+      available: p.available,
+    })),
+    tables: tables.map((t) => {
+      const openOrder = t.orders[0];
+      return {
+        id: t.id,
+        accountId: branchId,
+        name: t.name,
+        status: t.status,
+        items: openOrder
+          ? openOrder.items.map((it) => ({
+              productId: it.productId ?? "",
+              name: it.product?.name ?? it.productName ?? "صنف",
+              qty: Number(it.qty),
+              unitPriceCents: it.unitPriceCents,
+            }))
+          : [],
+      };
+    }),
+    debtors: debtors.map((d) => ({
+      id: d.id,
+      accountId: branchId,
+      name: d.name,
+      phone: d.phone ?? undefined,
+      balanceCents: d.balanceCents,
+      createdAt: d.createdAt.toISOString(),
+      updatedAt: d.updatedAt.toISOString(),
+    })),
+    debtEntries: debtEntries.map((e) => ({
+      id: e.id,
+      accountId: branchId,
+      debtorId: e.debtorId,
+      invoiceId: e.invoiceId ?? undefined,
+      amountCents: e.amountCents,
+      provider: e.provider ?? undefined,
+      note: e.note ?? undefined,
+      createdAt: e.createdAt.toISOString(),
+    })),
+    chargingTickets: chargingTickets.map((ct) => ({
+      id: ct.id,
+      accountId: branchId,
+      customerNote: ct.customerNote ?? undefined,
+      items: Array.isArray(ct.items) ? ct.items : [],
+      totalCents: ct.totalCents,
+      createdAt: ct.createdAt.toISOString(),
+    })),
+    invoices: invoices.map((i) => ({
+      id: i.id,
+      accountId: branchId,
+      number: i.number,
+      tableName: i.tableName,
+      totalCents: i.totalCents,
+      cogsCents: i.cogsCents,
+      method: i.payments[0]?.method ?? "CASH",
+      provider: i.payments[0]?.provider ?? undefined,
+      status: i.status,
+      items: i.items.map((it) => ({
+        productId: it.productId,
+        name: it.productName,
+        qty: Number(it.qty),
+        unitPriceCents: it.unitPriceCents,
+        unitCostCents: it.unitCostCents,
+      })),
+      createdAt: i.createdAt.toISOString(),
+    })),
+    expenses: expenses.map((ex) => ({
+      id: ex.id,
+      accountId: branchId,
+      title: ex.title,
+      amountCents: ex.amountCents,
+      spentAt: ex.spentAt.toISOString(),
+    })),
+    purchases: purchases.map((p) => ({
+      id: p.id,
+      accountId: branchId,
+      supplier: p.supplier?.name ?? "مورد",
+      method: p.method,
+      totalCents: p.totalCents,
+      paidCents: p.paidCents,
+      note: p.notes ?? undefined,
+      purchasedAt: p.purchasedAt.toISOString(),
+    })),
+  };
+}
