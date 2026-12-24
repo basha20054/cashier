@@ -27,7 +27,19 @@ export type LocalAccount = {
 
 export type PendingSyncItem = {
   id: string;
-  kind: "SALE" | "DEBTOR_CREATE" | "DEBT_PAY" | "EXPENSE" | "PURCHASE";
+  kind:
+    | "SALE"
+    | "DEBTOR_CREATE"
+    | "DEBT_PAY"
+    | "EXPENSE"
+    | "PURCHASE"
+    | "CATEGORY_CREATE"
+    | "PRODUCT_CREATE"
+    | "PRODUCT_DELETE"
+    | "TABLE_CREATE"
+    | "TABLE_DELETE"
+    | "CHARGING_START"
+    | "CURRENCY_CHANGE";
   payload: unknown;
 };
 

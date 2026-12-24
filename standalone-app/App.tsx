@@ -56,6 +56,50 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const acc = db.accounts.find((a) => a.id === db.activeAccountId) ?? null;
+    const isLoggedIn = Boolean(acc && db.authToken);
+    const ymd = todayYmd();
+    const accInvs = acc ? db.invoices.filter((i) => i.accountId === acc.id && i.createdAt.slice(0, 10) === ymd) : [];
+    const salesCents = accInvs.filter((i) => i.method !== "DEBT").reduce((s, i) => s + i.totalCents, 0);
+    const debtCents = acc
+      ? db.debtors.filter((d) => d.accountId === acc.id).reduce((s, d) => s + (d.balanceCents < 0 ? Math.abs(d.balanceCents) : 0), 0)
+      : 0;
+    const salesText = acc ? formatMoney(salesCents, acc.currency) : "";
+    const debtText = acc ? formatMoney(debtCents, acc.currency) : "";
+
+    const wk = (window as unknown as {
+      webkit?: { messageHandlers?: { cashierNotify?: { postMessage: (msg: unknown) => void } } };
+    }).webkit;
+    try {
+      wk?.messageHandlers?.cashierNotify?.postMessage({
+        loggedIn: isLoggedIn,
+        shopName: acc?.shopName ?? "كاشير",
+        salesText,
+        invoicesCount: accInvs.length,
+        debtText,
+      });
+    } catch {
+      // ignore bridge errors
+    }
+
+    const timer = window.setInterval(() => {
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+        const title = isLoggedIn ? `ملخص يومك · ${acc?.shopName ?? "كاشير"}` : "كاشير · ابدأ الآن";
+        const body = isLoggedIn
+          ? `مبيعات اليوم: ${salesText} · الفواتير: ${accInvs.length} · الديون المستحقة: ${debtText}`
+          : "نظّم مبيعاتك وفواتيرك ودفتر الديون بسهولة وبدون إنترنت! جرّب النظام مجاناً لمدة شهر.";
+        try {
+          new Notification(title, { body });
+        } catch {
+          // ignore
+        }
+      }
+    }, 30 * 60 * 1000);
+
+    return () => window.clearInterval(timer);
+  }, [db.activeAccountId, db.authToken, db.accounts, db.invoices, db.debtors]);
+
+  useEffect(() => {
     const token = db.authToken;
     const activeId = db.activeAccountId;
     if (!token || !activeId) return;
@@ -259,10 +303,12 @@ export default function App() {
             id: newId(),
             kind: "SALE",
             payload: {
+              clientUuid: invId,
               items: input.items,
               method: input.method,
               provider: input.provider,
               debtorId: input.debtorId,
+              debtorName: debtor?.name,
               label: input.label,
             },
           },
@@ -388,10 +434,23 @@ export default function App() {
                 updateDb((prev) => ({
                   ...prev,
                   tables: [...prev.tables, { id: newId(), accountId: accId, name, status: "AVAILABLE", items: [] }],
+                  pendingSync: [
+                    ...(prev.pendingSync ?? []),
+                    { id: newId(), kind: "TABLE_CREATE", payload: { name } },
+                  ],
                 }))
               }
               onDeleteTable={(tid) =>
-                updateDb((prev) => ({ ...prev, tables: prev.tables.filter((t) => t.id !== tid) }))
+                updateDb((prev) => {
+                  const target = prev.tables.find((t) => t.id === tid);
+                  return {
+                    ...prev,
+                    tables: prev.tables.filter((t) => t.id !== tid),
+                    pendingSync: target
+                      ? [...(prev.pendingSync ?? []), { id: newId(), kind: "TABLE_DELETE", payload: { name: target.name } }]
+                      : prev.pendingSync,
+                  };
+                })
               }
               onUpdateTableItems={(tid, items) =>
                 updateDb((prev) => ({
@@ -516,7 +575,14 @@ export default function App() {
                       {
                         id: newId(),
                         kind: "DEBT_PAY",
-                        payload: { debtorId, amountCents, method, provider, note: lbl },
+                        payload: {
+                          clientUuid: invId,
+                          debtorName: d.name,
+                          amountCents,
+                          method,
+                          provider,
+                          note: lbl,
+                        },
                       },
                     ],
                   };
@@ -530,6 +596,10 @@ export default function App() {
                   chargingTickets: [
                     { id: newId(), accountId: accId, customerNote: note, items, totalCents, createdAt: new Date().toISOString() },
                     ...prev.chargingTickets,
+                  ],
+                  pendingSync: [
+                    ...(prev.pendingSync ?? []),
+                    { id: newId(), kind: "CHARGING_START", payload: { customerNote: note, totalCents, items } },
                   ],
                 }));
               }}
@@ -621,17 +691,44 @@ export default function App() {
               currency={account.currency}
               onAddCategory={(name) => {
                 const id = newId();
-                updateDb((prev) => ({ ...prev, categories: [...prev.categories, { id, accountId: accId, name }] }));
+                updateDb((prev) => ({
+                  ...prev,
+                  categories: [...prev.categories, { id, accountId: accId, name }],
+                  pendingSync: [
+                    ...(prev.pendingSync ?? []),
+                    { id: newId(), kind: "CATEGORY_CREATE", payload: { id, name } },
+                  ],
+                }));
                 return id;
               }}
               onAddProduct={(input) =>
-                updateDb((prev) => ({
-                  ...prev,
-                  products: [...prev.products, { ...input, id: newId(), accountId: accId }],
-                }))
+                updateDb((prev) => {
+                  const cat = prev.categories.find((c) => c.id === input.categoryId);
+                  return {
+                    ...prev,
+                    products: [...prev.products, { ...input, id: newId(), accountId: accId }],
+                    pendingSync: [
+                      ...(prev.pendingSync ?? []),
+                      {
+                        id: newId(),
+                        kind: "PRODUCT_CREATE",
+                        payload: { ...input, categoryName: cat?.name },
+                      },
+                    ],
+                  };
+                })
               }
               onDeleteProduct={(id) =>
-                updateDb((prev) => ({ ...prev, products: prev.products.filter((p) => p.id !== id) }))
+                updateDb((prev) => {
+                  const target = prev.products.find((p) => p.id === id);
+                  return {
+                    ...prev,
+                    products: prev.products.filter((p) => p.id !== id),
+                    pendingSync: target
+                      ? [...(prev.pendingSync ?? []), { id: newId(), kind: "PRODUCT_DELETE", payload: { name: target.name } }]
+                      : prev.pendingSync,
+                  };
+                })
               }
             />
           )}
@@ -692,6 +789,10 @@ export default function App() {
                 updateDb((prev) => ({
                   ...prev,
                   accounts: prev.accounts.map((a) => (a.id === accId ? { ...a, currency: c } : a)),
+                  pendingSync: [
+                    ...(prev.pendingSync ?? []),
+                    { id: newId(), kind: "CURRENCY_CHANGE", payload: { currency: c } },
+                  ],
                 }))
               }
               onSwitchAccount={() => {
@@ -699,14 +800,31 @@ export default function App() {
                 updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
               }}
               onOpenPurchases={isLedgerOnly ? undefined : () => setTab("purchases")}
-              onExportBackup={() => {
-                const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = `cashier-backup-${todayYmd()}.json`;
-                a.click();
-                URL.revokeObjectURL(url);
+              onExportBackup={async () => {
+                const filename = `cashier-backup-${todayYmd()}.json`;
+                const content = JSON.stringify(db, null, 2);
+                const wk = (window as unknown as {
+                  webkit?: { messageHandlers?: { cashierShare?: { postMessage: (msg: unknown) => void } } };
+                }).webkit;
+                if (wk?.messageHandlers?.cashierShare) {
+                  wk.messageHandlers.cashierShare.postMessage({ filename, content });
+                  return;
+                }
+                try {
+                  const file = new File([content], filename, { type: "application/json" });
+                  if (typeof navigator !== "undefined" && navigator.canShare?.({ files: [file] })) {
+                    await navigator.share({ files: [file], title: "نسخة احتياطية - كاشير" });
+                    return;
+                  }
+                } catch {
+                  // user cancelled or unsupported
+                }
+                try {
+                  await navigator.clipboard?.writeText(content);
+                  window.alert("تم نسخ النسخة الاحتياطية بنجاح! يمكنك لصقها وحفظها في الملاحظات أو إرسالها عبر واتساب.");
+                } catch {
+                  window.alert("تم حفظ بياناتك تلقائياً في حسابك وعلى هذا الجهاز.");
+                }
               }}
             />
           )}

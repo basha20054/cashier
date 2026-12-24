@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { BUSINESS_OPTIONS, type BusinessType, type LocalAccount, type LocalDB, type MobileSnapshot } from "../types";
 import { API_BASE, mergeSnapshotIntoDB, newId } from "../store";
+import { WhatsAppSupportCard } from "../components/SharedUI";
 
 type AuthSuccessPayload = {
   token: string;
@@ -105,37 +106,88 @@ export function AuthView({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-5">
-        <div className="text-center space-y-2">
-          <div className="mx-auto w-20 h-20 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-700 shadow-lg flex items-center justify-center text-white text-3xl font-black">
-            كاشير
+    <div
+      style={{
+        minHeight: "100dvh",
+        background: "var(--ck-bg)",
+        paddingInline: 16,
+        paddingBlockStart: "calc(var(--ck-safe-top) + 28px)",
+        paddingBlockEnd: "calc(var(--ck-safe-bottom) + 28px)",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+      }}
+    >
+      <div className="ck-stack" style={{ width: "100%", maxWidth: 420, margin: "0 auto", gap: 14 }}>
+        <div style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+          <div
+            style={{
+              width: 78,
+              height: 78,
+              borderRadius: 22,
+              overflow: "hidden",
+              boxShadow: "0 12px 28px rgba(4, 120, 87, 0.22)",
+              border: "2px solid var(--ck-border)",
+              background: "var(--ck-surface)",
+            }}
+          >
+            <img src="./logo.png" alt="كاشير" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           </div>
-          <h1 className="text-2xl font-black text-zinc-900 dark:text-white">كاشير · نظام نقاط البيع</h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            سجّل الدخول بحسابك الصادر من الإدارة أو جرّب النظام مجاناً لمدة شهر
-          </p>
+          <div>
+            <h1 style={{ margin: 0, fontSize: 24, fontWeight: 900, color: "var(--ck-text)" }}>كاشير</h1>
+            <p style={{ margin: "4px 0 0", fontSize: 12, color: "var(--ck-muted)", lineHeight: 1.5 }}>
+              سجّل الدخول بحسابك الصادر من الإدارة أو جرّب النظام مجاناً لمدة شهر
+            </p>
+          </div>
         </div>
 
         {notice && (
-          <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 px-4 py-3 text-xs font-bold text-amber-800 dark:text-amber-300 text-center">
+          <div
+            style={{
+              borderRadius: 16,
+              padding: "12px 14px",
+              background: "rgba(245, 158, 11, 0.14)",
+              border: "1px solid rgba(245, 158, 11, 0.45)",
+              color: "#b45309",
+              fontSize: 12,
+              fontWeight: 800,
+              textAlign: "center",
+            }}
+          >
             {notice}
           </div>
         )}
 
-        <div className="rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl p-5 space-y-4">
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-zinc-100 dark:bg-zinc-800">
+        <div className="ck-card" style={{ padding: 18, borderRadius: 22 }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: 6,
+              padding: 4,
+              borderRadius: 14,
+              background: "var(--ck-bg)",
+              border: "1px solid var(--ck-border)",
+              marginBottom: 14,
+            }}
+          >
             <button
               type="button"
               onClick={() => {
                 setMode("LOGIN");
                 setError(null);
               }}
-              className={`py-2.5 rounded-xl text-sm font-black transition ${
-                mode === "LOGIN"
-                  ? "bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-400 shadow-sm"
-                  : "text-zinc-500 dark:text-zinc-400"
-              }`}
+              style={{
+                padding: "10px 8px",
+                borderRadius: 10,
+                border: 0,
+                fontWeight: 800,
+                fontSize: 13,
+                cursor: "pointer",
+                background: mode === "LOGIN" ? "var(--ck-surface)" : "transparent",
+                color: mode === "LOGIN" ? "var(--ck-emerald-700)" : "var(--ck-muted)",
+                boxShadow: mode === "LOGIN" ? "0 2px 8px rgba(0,0,0,0.06)" : "none",
+              }}
             >
               تسجيل الدخول
             </button>
@@ -145,100 +197,156 @@ export function AuthView({
                 setMode("TRIAL");
                 setError(null);
               }}
-              className={`py-2.5 rounded-xl text-sm font-black transition ${
-                mode === "TRIAL"
-                  ? "bg-gradient-to-l from-amber-500 to-orange-500 text-white shadow-sm"
-                  : "text-zinc-500 dark:text-zinc-400"
-              }`}
+              style={{
+                padding: "10px 8px",
+                borderRadius: 10,
+                border: 0,
+                fontWeight: 800,
+                fontSize: 13,
+                cursor: "pointer",
+                background: mode === "TRIAL" ? "linear-gradient(90deg, #f59e0b, #ea580c)" : "transparent",
+                color: mode === "TRIAL" ? "#fff" : "var(--ck-muted)",
+                boxShadow: mode === "TRIAL" ? "0 4px 12px rgba(234, 88, 12, 0.25)" : "none",
+              }}
             >
               شهر مجاني
             </button>
           </div>
 
           {error && (
-            <div className="rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 px-3 py-2.5 text-xs font-bold text-rose-700 dark:text-rose-300">
+            <div
+              style={{
+                borderRadius: 12,
+                padding: "10px 12px",
+                marginBottom: 12,
+                background: "rgba(225, 29, 72, 0.1)",
+                border: "1px solid rgba(225, 29, 72, 0.3)",
+                color: "#be123c",
+                fontSize: 12,
+                fontWeight: 700,
+              }}
+            >
               {error}
             </div>
           )}
 
           {mode === "LOGIN" ? (
-            <form onSubmit={handleLogin} className="space-y-3">
+            <form onSubmit={handleLogin} className="ck-stack" style={{ gap: 12 }}>
               <div>
-                <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 mb-1">اسم المستخدم</label>
+                <label className="ck-label" style={{ display: "block", marginBottom: 6 }}>
+                  اسم المستخدم
+                </label>
                 <input
+                  className="ck-input"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="أدخل اسم المستخدم الصادر من المدير"
                   autoComplete="username"
-                  className="w-full px-3.5 py-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm outline-none focus:border-emerald-500"
+                  style={{ width: "100%", boxSizing: "border-box" }}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 mb-1">كلمة المرور</label>
+                <label className="ck-label" style={{ display: "block", marginBottom: 6 }}>
+                  كلمة المرور
+                </label>
                 <input
+                  className="ck-input"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   autoComplete="current-password"
-                  className="w-full px-3.5 py-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm outline-none focus:border-emerald-500"
+                  style={{ width: "100%", boxSizing: "border-box" }}
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-black text-base shadow-lg shadow-emerald-600/20"
+                className="ck-btn ck-btn--primary"
+                style={{ width: "100%", padding: "13px 16px", fontSize: 15, fontWeight: 900 }}
               >
                 {loading ? "جاري التحقق..." : "دخول إلى حسابي"}
               </button>
 
-              <p className="text-[11px] text-center text-zinc-500 dark:text-zinc-400">
+              <p style={{ margin: 0, textAlign: "center", fontSize: 11, color: "var(--ck-muted)" }}>
                 بعد تسجيل الدخول، يعمل التطبيق بكامل ميزاته حتى عند انقطاع الإنترنت.
               </p>
             </form>
           ) : (
-            <form onSubmit={handleStartTrial} className="space-y-3">
-              <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 px-3 py-2.5 text-xs text-amber-800 dark:text-amber-300 font-bold">
+            <form onSubmit={handleStartTrial} className="ck-stack" style={{ gap: 12 }}>
+              <div
+                style={{
+                  borderRadius: 12,
+                  padding: "10px 12px",
+                  background: "rgba(245, 158, 11, 0.12)",
+                  border: "1px solid rgba(245, 158, 11, 0.35)",
+                  color: "#b45309",
+                  fontSize: 12,
+                  fontWeight: 700,
+                }}
+              >
                 تجربة مجانية كاملة لمدة 30 يوماً (مرة واحدة لكل شبكة/جهاز).
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 mb-1">اسم المحل (اختياري)</label>
+                <label className="ck-label" style={{ display: "block", marginBottom: 6 }}>
+                  اسم المحل (اختياري)
+                </label>
                 <input
+                  className="ck-input"
                   value={trialShopName}
                   onChange={(e) => setTrialShopName(e.target.value)}
                   placeholder="مثال: سوبرماركت البركة"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm outline-none focus:border-amber-500"
+                  style={{ width: "100%", boxSizing: "border-box" }}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 mb-1">اختر نوع الخدمة</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {BUSINESS_OPTIONS.map((b) => (
-                    <button
-                      key={b.value}
-                      type="button"
-                      onClick={() => setTrialBusiness(b.value)}
-                      className={`p-2.5 rounded-xl border text-right transition ${
-                        trialBusiness === b.value
-                          ? "border-amber-500 bg-amber-50 dark:bg-amber-950/40"
-                          : "border-zinc-200 dark:border-zinc-800"
-                      }`}
-                    >
-                      <div className="text-xs font-black text-zinc-900 dark:text-white">{b.label}</div>
-                      <div className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5 line-clamp-1">{b.description}</div>
-                    </button>
-                  ))}
+                <label className="ck-label" style={{ display: "block", marginBottom: 6 }}>
+                  اختر نوع الخدمة
+                </label>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                  {BUSINESS_OPTIONS.map((b) => {
+                    const selected = trialBusiness === b.value;
+                    return (
+                      <button
+                        key={b.value}
+                        type="button"
+                        onClick={() => setTrialBusiness(b.value)}
+                        style={{
+                          padding: "10px 10px",
+                          borderRadius: 14,
+                          textAlign: "right",
+                          cursor: "pointer",
+                          border: selected ? "2px solid #f59e0b" : "1px solid var(--ck-border)",
+                          background: selected ? "rgba(245, 158, 11, 0.1)" : "var(--ck-surface)",
+                        }}
+                      >
+                        <div style={{ fontSize: 12, fontWeight: 900, color: "var(--ck-text)" }}>{b.label}</div>
+                        <div style={{ fontSize: 10, color: "var(--ck-muted)", marginTop: 2 }}>{b.shortLabel}</div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 rounded-2xl bg-gradient-to-l from-amber-500 to-orange-500 hover:opacity-95 disabled:opacity-60 text-white font-black text-base shadow-lg"
+                style={{
+                  width: "100%",
+                  padding: "13px 16px",
+                  borderRadius: 14,
+                  border: 0,
+                  background: "linear-gradient(90deg, #f59e0b, #ea580c)",
+                  color: "#fff",
+                  fontSize: 15,
+                  fontWeight: 900,
+                  cursor: "pointer",
+                  boxShadow: "0 8px 18px rgba(234, 88, 12, 0.25)",
+                }}
               >
                 {loading ? "جاري تفعيل الشهر المجاني..." : "ابدأ الشهر المجاني الآن"}
               </button>
@@ -246,14 +354,7 @@ export function AuthView({
           )}
         </div>
 
-        <a
-          href="https://wa.me/972597487181?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B4%D8%B1%D8%A7%D8%A1%20%D8%AD%D8%B3%D8%A7%D8%A8%20%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%83%D8%A7%D8%B4%D9%8A%D8%B1"
-          target="_blank"
-          rel="noreferrer"
-          className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-black"
-        >
-          <span>للاشتراك وشراء حساب دائم · تواصل واتساب (+972 59 748 7181)</span>
-        </a>
+        <WhatsAppSupportCard />
       </div>
     </div>
   );

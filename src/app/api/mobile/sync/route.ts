@@ -252,6 +252,135 @@ export async function POST(req: Request) {
       return mobileJson({ ok: true });
     }
 
+    if (kind === "CATEGORY_CREATE") {
+      const p = z.object({ id: z.string().optional(), name: z.string().trim().min(1).max(60) }).safeParse(payload);
+      if (!p.success) return mobileJson({ error: "بيانات القسم غير صالحة" }, 400);
+      const existing = await db.category.findFirst({ where: { branchId: user.branchId, name: p.data.name } });
+      if (!existing) {
+        await db.category.create({
+          data: { branchId: user.branchId, name: p.data.name, sortOrder: 0 },
+        });
+      }
+      return mobileJson({ ok: true });
+    }
+
+    if (kind === "PRODUCT_CREATE") {
+      const p = z.object({
+        name: z.string().trim().min(1).max(120),
+        categoryName: z.string().trim().max(60).optional(),
+        unit: z.string().trim().max(30).default("حبة"),
+        priceCents: z.number().int().min(0),
+        costCents: z.number().int().min(0).default(0),
+        stockQty: z.number().min(0).default(0),
+        tracksStock: z.boolean().default(false),
+        barcode: z.string().trim().max(60).optional(),
+        activeIngredient: z.string().trim().max(120).optional(),
+        stripsPerBox: z.number().int().min(1).default(1),
+        stripPriceCents: z.number().int().min(0).optional(),
+        imageUrl: z.string().max(500_000).optional(),
+        available: z.boolean().default(true),
+      }).safeParse(payload);
+      if (!p.success) return mobileJson({ error: "بيانات الصنف غير صالحة" }, 400);
+      const d = p.data;
+      let cat = d.categoryName
+        ? await db.category.findFirst({ where: { branchId: user.branchId, name: d.categoryName } })
+        : null;
+      if (!cat) {
+        cat =
+          (await db.category.findFirst({ where: { branchId: user.branchId } })) ??
+          (await db.category.create({ data: { branchId: user.branchId, name: d.categoryName || "عام", sortOrder: 0 } }));
+      }
+      const exists = await db.product.findFirst({
+        where: { branchId: user.branchId, name: d.name, deleted: false },
+      });
+      if (!exists) {
+        await db.product.create({
+          data: {
+            branchId: user.branchId,
+            categoryId: cat.id,
+            name: d.name,
+            unit: d.unit,
+            priceCents: d.priceCents,
+            costCents: d.costCents,
+            stockQty: d.stockQty,
+            tracksStock: d.tracksStock,
+            barcode: d.barcode || null,
+            activeIngredient: d.activeIngredient || null,
+            stripsPerBox: d.stripsPerBox,
+            stripPriceCents: d.stripPriceCents ?? null,
+            imageUrl: d.imageUrl || null,
+            available: d.available,
+          },
+        });
+      }
+      return mobileJson({ ok: true });
+    }
+
+    if (kind === "PRODUCT_DELETE") {
+      const p = z.object({ name: z.string().trim().min(1).max(120) }).safeParse(payload);
+      if (!p.success) return mobileJson({ ok: true });
+      await db.product.updateMany({
+        where: { branchId: user.branchId, name: p.data.name, deleted: false },
+        data: { deleted: true },
+      });
+      return mobileJson({ ok: true });
+    }
+
+    if (kind === "TABLE_CREATE") {
+      const p = z.object({ name: z.string().trim().min(1).max(40) }).safeParse(payload);
+      if (!p.success) return mobileJson({ error: "اسم الطاولة غير صالح" }, 400);
+      const exists = await db.diningTable.findFirst({ where: { branchId: user.branchId, name: p.data.name, deleted: false } });
+      if (!exists) {
+        await db.diningTable.create({ data: { branchId: user.branchId, name: p.data.name } });
+      }
+      return mobileJson({ ok: true });
+    }
+
+    if (kind === "TABLE_DELETE") {
+      const p = z.object({ name: z.string().trim().min(1).max(40) }).safeParse(payload);
+      if (!p.success) return mobileJson({ ok: true });
+      await db.diningTable.updateMany({
+        where: { branchId: user.branchId, name: p.data.name, deleted: false },
+        data: { deleted: true },
+      });
+      return mobileJson({ ok: true });
+    }
+
+    if (kind === "CHARGING_START") {
+      const p = z.object({
+        clientUuid: z.string().uuid().optional(),
+        customerNote: z.string().trim().max(120).optional(),
+        totalCents: z.number().int().min(0),
+        items: z.array(z.object({ name: z.string(), qty: z.number(), unitPriceCents: z.number() })),
+      }).safeParse(payload);
+      if (!p.success) return mobileJson({ error: "بيانات الشحن غير صالحة" }, 400);
+      try {
+        await db.chargingTicket.create({
+          data: {
+            branchId: user.branchId,
+            clientUuid: p.data.clientUuid ?? crypto.randomUUID(),
+            customerNote: p.data.customerNote || null,
+            totalCents: p.data.totalCents,
+            items: p.data.items,
+            status: "CHARGING",
+          },
+        });
+      } catch (e) {
+        if (!isUnique(e)) throw e;
+      }
+      return mobileJson({ ok: true });
+    }
+
+    if (kind === "CURRENCY_CHANGE") {
+      const p = z.object({ currency: z.enum(["ILS", "EUR"]) }).safeParse(payload);
+      if (!p.success) return mobileJson({ error: "العملة غير صالحة" }, 400);
+      await db.branch.update({
+        where: { id: user.branchId },
+        data: { currency: p.data.currency },
+      });
+      return mobileJson({ ok: true });
+    }
+
     return mobileJson({ ok: true });
   } catch (err) {
     console.error("mobile sync error", err);
