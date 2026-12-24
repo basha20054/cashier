@@ -1,8 +1,6 @@
 import SwiftUI
 import WebKit
 
-private let appURL = URL(string: "https://cashier-pied.vercel.app")!
-
 @main
 struct CashierAppMain: App {
     var body: some Scene {
@@ -38,11 +36,12 @@ struct CashierWebView: UIViewRepresentable {
         config.defaultWebpagePreferences = prefs
         config.allowsInlineMediaPlayback = true
         config.websiteDataStore = .default()
+        config.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
-        webView.allowsBackForwardNavigationGestures = true
+        webView.allowsBackForwardNavigationGestures = false
         webView.allowsLinkPreview = false
         webView.scrollView.bounces = false
         webView.scrollView.alwaysBounceVertical = false
@@ -53,9 +52,10 @@ struct CashierWebView: UIViewRepresentable {
         webView.isOpaque = false
         webView.backgroundColor = .clear
 
-        var request = URLRequest(url: appURL)
-        request.cachePolicy = .returnCacheDataElseLoad
-        webView.load(request)
+        if let indexURL = Bundle.module.url(forResource: "index", withExtension: "html", subdirectory: "WebAssets") {
+            webView.loadFileURL(indexURL, allowingReadAccessTo: indexURL.deletingLastPathComponent())
+        }
+
         return webView
     }
 
@@ -71,7 +71,7 @@ struct CashierWebView: UIViewRepresentable {
                 decisionHandler(.allow)
                 return
             }
-            if let host = url.host, host.contains("cashier-pied.vercel.app") {
+            if url.isFileURL {
                 decisionHandler(.allow)
                 return
             }

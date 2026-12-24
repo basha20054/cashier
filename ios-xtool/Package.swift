@@ -7,15 +7,18 @@ let package = Package(
         .iOS(.v16)
     ],
     products: [
-        .library(
+        .executable(
             name: "CashierApp",
             targets: ["CashierApp"]
         )
     ],
     targets: [
-        .target(
+        .executableTarget(
             name: "CashierApp",
-            dependencies: []
+            dependencies: [],
+            resources: [
+                .copy("Resources/WebAssets")
+            ]
         )
     ]
 )

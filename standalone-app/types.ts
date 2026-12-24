@@ -1,0 +1,212 @@
+export type BusinessType =
+  | "RESTAURANT"
+  | "SHOP"
+  | "PRODUCE"
+  | "PHARMACY"
+  | "DEBT_BOOK"
+  | "CHARGING_POINT";
+
+export type CurrencyCode = "ILS" | "EUR";
+export type LangCode = "ar" | "en" | "es";
+export type PaymentMethod = "CASH" | "DIGITAL" | "DEBT";
+export type PaymentProviderId = "BANK_OF_PALESTINE" | "PALPAY" | "JAWWAL_PAY";
+export type TableStatus = "AVAILABLE" | "OCCUPIED" | "AWAITING_PAYMENT";
+
+export type LocalAccount = {
+  id: string;
+  shopName: string;
+  ownerName: string;
+  businessType: BusinessType;
+  currency: CurrencyCode;
+  pin?: string;
+  createdAt: string;
+};
+
+export type Category = {
+  id: string;
+  accountId: string;
+  name: string;
+};
+
+export type Product = {
+  id: string;
+  accountId: string;
+  categoryId: string;
+  name: string;
+  unit: string;
+  priceCents: number;
+  costCents: number;
+  stockQty: number;
+  tracksStock: boolean;
+  barcode?: string;
+  activeIngredient?: string;
+  stripsPerBox?: number;
+  stripPriceCents?: number;
+  expiryDate?: string;
+  imageUrl?: string;
+  available: boolean;
+};
+
+export type DiningTable = {
+  id: string;
+  accountId: string;
+  name: string;
+  status: TableStatus;
+  items: { productId: string; name: string; qty: number; unitPriceCents: number }[];
+};
+
+export type InvoiceItem = {
+  productId?: string | null;
+  name: string;
+  qty: number;
+  unitPriceCents: number;
+  unitCostCents: number;
+};
+
+export type Invoice = {
+  id: string;
+  accountId: string;
+  number: number;
+  tableName: string;
+  totalCents: number;
+  cogsCents: number;
+  method: PaymentMethod;
+  provider?: PaymentProviderId;
+  customerPhone?: string;
+  status: "PAID" | "VOID";
+  items: InvoiceItem[];
+  createdAt: string;
+};
+
+export type Debtor = {
+  id: string;
+  accountId: string;
+  name: string;
+  phone?: string;
+  balanceCents: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type DebtEntry = {
+  id: string;
+  accountId: string;
+  debtorId: string;
+  invoiceId?: string;
+  amountCents: number; // negative = debt added, positive = payment
+  method?: PaymentMethod;
+  provider?: PaymentProviderId;
+  note?: string;
+  createdAt: string;
+};
+
+export type ChargingTicket = {
+  id: string;
+  accountId: string;
+  customerNote?: string;
+  items: { name: string; qty: number; unitPriceCents: number }[];
+  totalCents: number;
+  createdAt: string;
+};
+
+export type Expense = {
+  id: string;
+  accountId: string;
+  title: string;
+  amountCents: number;
+  spentAt: string;
+};
+
+export type Purchase = {
+  id: string;
+  accountId: string;
+  supplier: string;
+  method: PaymentMethod;
+  totalCents: number;
+  paidCents: number;
+  note?: string;
+  purchasedAt: string;
+};
+
+export type LocalDB = {
+  accounts: LocalAccount[];
+  activeAccountId: string | null;
+  lang: LangCode;
+  categories: Category[];
+  products: Product[];
+  tables: DiningTable[];
+  invoices: Invoice[];
+  debtors: Debtor[];
+  debtEntries: DebtEntry[];
+  chargingTickets: ChargingTicket[];
+  expenses: Expense[];
+  purchases: Purchase[];
+};
+
+export const BUSINESS_OPTIONS: {
+  value: BusinessType;
+  label: string;
+  shortLabel: string;
+  description: string;
+  hasTables: boolean;
+  defaultUnit: string;
+}[] = [
+  {
+    value: "RESTAURANT",
+    label: "مطعم / كافيه",
+    shortLabel: "مطعم وكافيه",
+    description: "واجهة طاولات وطلبات مفتوحة + منيو",
+    hasTables: true,
+    defaultUnit: "وجبة",
+  },
+  {
+    value: "SHOP",
+    label: "محل تجاري / بقالة",
+    shortLabel: "محل وبقالة",
+    description: "بيع مباشر وسريع، إدارة الأصناف والمخزون",
+    hasTables: false,
+    defaultUnit: "قطعة",
+  },
+  {
+    value: "PRODUCE",
+    label: "بائع خضار / بيع سريع",
+    shortLabel: "خضار وبيع سريع",
+    description: "بيع سريع بالوزن أو بسعر حر بدون طاولات",
+    hasTables: false,
+    defaultUnit: "كيلو",
+  },
+  {
+    value: "PHARMACY",
+    label: "صيدلية",
+    shortLabel: "صيدلية",
+    description: "بيع بالعلبة أو الشريط، باركود، وتنبيهات الصلاحية",
+    hasTables: false,
+    defaultUnit: "علبة",
+  },
+  {
+    value: "DEBT_BOOK",
+    label: "دفتر ديون مستقل",
+    shortLabel: "دفتر الديون",
+    description: "إضافة زبائن، تسجيل الديون بفواتير، سداد نقدي أو عبر التطبيقات",
+    hasTables: false,
+    defaultUnit: "حركة",
+  },
+  {
+    value: "CHARGING_POINT",
+    label: "دفتر نقطة شحن",
+    shortLabel: "نقطة شحن",
+    description: "جاري الشحن، تم الشحن (جوال، لابتوب، كشاف، باور بانك، ماكينة) + الديون",
+    hasTables: false,
+    defaultUnit: "شحنة",
+  },
+];
+
+export const PAYMENT_PROVIDERS: {
+  id: PaymentProviderId;
+  label: string;
+  logo: string;
+}[] = [
+  { id: "BANK_OF_PALESTINE", label: "بنك فلسطين", logo: "./banks/bank-of-palestine.png" },
+  { id: "PALPAY", label: "بال بي", logo: "./banks/palpay.png" },
+  { id: "JAWWAL_PAY", label: "جوال بي", logo: "./banks/jawwal-pay.jpg" },
+];

@@ -1,0 +1,106 @@
+import type { LocalDB, CurrencyCode } from "./types";
+
+const STORAGE_KEY = "cashier_standalone_db_v1";
+
+export function newId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9);
+}
+
+export const EMPTY_DB: LocalDB = {
+  accounts: [],
+  activeAccountId: null,
+  lang: "ar",
+  categories: [],
+  products: [],
+  tables: [],
+  invoices: [],
+  debtors: [],
+  debtEntries: [],
+  chargingTickets: [],
+  expenses: [],
+  purchases: [],
+};
+
+export function loadDB(): LocalDB {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { ...EMPTY_DB };
+    const parsed = JSON.parse(raw) as Partial<LocalDB>;
+    return {
+      ...EMPTY_DB,
+      ...parsed,
+      accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [],
+      categories: Array.isArray(parsed.categories) ? parsed.categories : [],
+      products: Array.isArray(parsed.products) ? parsed.products : [],
+      tables: Array.isArray(parsed.tables) ? parsed.tables : [],
+      invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
+      debtors: Array.isArray(parsed.debtors) ? parsed.debtors : [],
+      debtEntries: Array.isArray(parsed.debtEntries) ? parsed.debtEntries : [],
+      chargingTickets: Array.isArray(parsed.chargingTickets) ? parsed.chargingTickets : [],
+      expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+      purchases: Array.isArray(parsed.purchases) ? parsed.purchases : [],
+    };
+  } catch {
+    return { ...EMPTY_DB };
+  }
+}
+
+export function saveDB(db: LocalDB): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function formatMoney(cents: number, currency: CurrencyCode = "ILS"): string {
+  const sym = currency === "EUR" ? "€" : "₪";
+  const sign = cents < 0 ? "-" : "";
+  const abs = Math.abs(cents) / 100;
+  return `${sign}${sym}${abs.toFixed(2)}`;
+}
+
+export function parseMoneyToCents(raw: string): number | null {
+  const cleaned = raw.trim().replace(",", ".");
+  if (!cleaned) return null;
+  const n = Number(cleaned);
+  if (!Number.isFinite(n) || n < 0) return null;
+  return Math.round(n * 100);
+}
+
+export function todayYmd(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+export function addDaysYmd(ymd: string, delta: number): string {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const dt = new Date(y, m - 1, d + delta);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+}
+
+export function fmtTime(iso: string): string {
+  return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+}
+
+export function fmtDateTime(iso: string): string {
+  return new Intl.DateTimeFormat("ar-EG", {
+    weekday: "short",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}
+
+export function getNextInvoiceNumber(db: LocalDB, accountId: string): number {
+  const nums = db.invoices.filter((i) => i.accountId === accountId).map((i) => i.number);
+  return nums.length === 0 ? 1 : Math.max(...nums) + 1;
+}

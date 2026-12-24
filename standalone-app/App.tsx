@@ -1,0 +1,567 @@
+import React, { useEffect, useState } from "react";
+import {
+  BUSINESS_OPTIONS,
+  type BusinessType,
+  type CurrencyCode,
+  type LocalDB,
+  type PaymentMethod,
+  type PaymentProviderId,
+} from "./types";
+import { formatMoney, getNextInvoiceNumber, loadDB, newId, saveDB, todayYmd } from "./store";
+import { AnimatedSplash } from "./components/SharedUI";
+import AuthView from "./views/AuthView";
+import TablesView from "./views/TablesView";
+import SellView from "./views/SellView";
+import DebtChargingView from "./views/DebtChargingView";
+import InvoicesView from "./views/InvoicesView";
+import { MenuView, MoreView, PurchasesView } from "./views/MenuPurchasesMoreView";
+
+type Tab = "home" | "menu" | "sell" | "invoices" | "purchases" | "more";
+
+export default function App() {
+  const [splashDone, setSplashDone] = useState(false);
+  const [db, setDb] = useState<LocalDB>(() => loadDB());
+  const [tab, setTab] = useState<Tab>("home");
+
+  const updateDb = (updater: (prev: LocalDB) => LocalDB) => {
+    setDb((prev) => {
+      const next = updater(prev);
+      saveDB(next);
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    document.documentElement.lang = "ar";
+    document.documentElement.dir = "rtl";
+  }, []);
+
+  const account = db.accounts.find((a) => a.id === db.activeAccountId) ?? null;
+
+  if (!account) {
+    return (
+      <>
+        {!splashDone && <AnimatedSplash onDone={() => setSplashDone(true)} />}
+        <AuthView
+          accounts={db.accounts}
+          onSelectAccount={(acc) => {
+            updateDb((prev) => ({ ...prev, activeAccountId: acc.id }));
+            setTab("home");
+          }}
+          onCreateAccount={(input) => {
+            const id = newId();
+            updateDb((prev) => ({
+              ...prev,
+              accounts: [
+                {
+                  id,
+                  shopName: input.shopName,
+                  ownerName: input.ownerName,
+                  businessType: input.businessType,
+                  currency: input.currency,
+                  pin: input.pin,
+                  createdAt: new Date().toISOString(),
+                },
+                ...prev.accounts,
+              ],
+              activeAccountId: id,
+            }));
+            setTab("home");
+          }}
+        />
+      </>
+    );
+  }
+
+  const accId = account.id;
+  const biz = BUSINESS_OPTIONS.find((b) => b.value === account.businessType)!;
+  const isRestaurant = account.businessType === "RESTAURANT";
+  const isDebtBook = account.businessType === "DEBT_BOOK";
+  const isCharging = account.businessType === "CHARGING_POINT";
+  const isLedgerOnly = isDebtBook || isCharging;
+
+  const accCategories = db.categories.filter((c) => c.accountId === accId);
+  const accProducts = db.products.filter((p) => p.accountId === accId);
+  const accTables = db.tables.filter((t) => t.accountId === accId);
+  const accInvoices = db.invoices.filter((i) => i.accountId === accId).sort((a, b) => b.number - a.number);
+  const accDebtors = db.debtors.filter((d) => d.accountId === accId);
+  const accEntries = db.debtEntries.filter((e) => e.accountId === accId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const accTickets = db.chargingTickets.filter((t) => t.accountId === accId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const accExpenses = db.expenses.filter((e) => e.accountId === accId).sort((a, b) => b.spentAt.localeCompare(a.spentAt));
+  const accPurchases = db.purchases.filter((p) => p.accountId === accId).sort((a, b) => b.purchasedAt.localeCompare(a.purchasedAt));
+
+  const recordSale = (input: {
+    items: { productId: string | null; name: string; qty: number; unitPriceCents: number; unitCostCents: number }[];
+    method: PaymentMethod;
+    provider?: PaymentProviderId;
+    debtorId?: string;
+    label?: string;
+  }) => {
+    updateDb((prev) => {
+      const totalCents = input.items.reduce((s, it) => s + Math.round(it.qty * it.unitPriceCents), 0);
+      const cogsCents = input.items.reduce((s, it) => s + Math.round(it.qty * it.unitCostCents), 0);
+      const number = getNextInvoiceNumber(prev, accId);
+      const invId = newId();
+      const debtor = input.method === "DEBT" && input.debtorId
+        ? prev.debtors.find((d) => d.id === input.debtorId)
+        : undefined;
+      const now = new Date().toISOString();
+
+      const nextInvoices = [
+        {
+          id: invId,
+          accountId: accId,
+          number,
+          tableName: input.method === "DEBT" ? (debtor?.name ? `دين - ${debtor.name}` : "دين") : (input.label || "بيع مباشر"),
+          totalCents,
+          cogsCents,
+          method: input.method,
+          provider: input.provider,
+          customerPhone: debtor?.phone,
+          status: "PAID" as const,
+          items: input.items,
+          createdAt: now,
+        },
+        ...prev.invoices,
+      ];
+
+      let nextDebtors = prev.debtors;
+      let nextEntries = prev.debtEntries;
+      if (input.method === "DEBT" && debtor) {
+        nextDebtors = prev.debtors.map((d) =>
+          d.id === debtor.id ? { ...d, balanceCents: d.balanceCents - totalCents, updatedAt: now } : d,
+        );
+        nextEntries = [
+          {
+            id: newId(),
+            accountId: accId,
+            debtorId: debtor.id,
+            invoiceId: invId,
+            amountCents: -totalCents,
+            note: input.items.map((i) => i.name).join("، ").slice(0, 120),
+            createdAt: now,
+          },
+          ...prev.debtEntries,
+        ];
+      }
+
+      return { ...prev, invoices: nextInvoices, debtors: nextDebtors, debtEntries: nextEntries };
+    });
+  };
+
+  const today = todayYmd();
+  const todayPaid = accInvoices.filter((i) => i.createdAt.slice(0, 10) === today && i.method !== "DEBT");
+  const todaySales = todayPaid.reduce((s, i) => s + i.totalCents, 0);
+  const todayCash = todayPaid.filter((i) => i.method === "CASH").reduce((s, i) => s + i.totalCents, 0);
+  const todayDigital = todayPaid.filter((i) => i.method === "DIGITAL").reduce((s, i) => s + i.totalCents, 0);
+  const totalDebtDue = accDebtors.reduce((s, d) => s + (d.balanceCents < 0 ? Math.abs(d.balanceCents) : 0), 0);
+
+  const pageTitle =
+    tab === "menu" ? (isRestaurant ? "المنيو" : "الأصناف")
+      : tab === "sell" ? "بيع سريع"
+        : tab === "invoices" ? "الفواتير"
+          : tab === "purchases" ? "المشتريات والمصاريف"
+            : tab === "more" ? "المزيد"
+              : isRestaurant ? "الطاولات"
+                : isCharging ? "دفتر نقطة شحن"
+                  : isDebtBook ? "دفتر الديون"
+                    : account.shopName;
+
+  const navItems: { id: Tab; label: string; icon: string }[] = isLedgerOnly
+    ? [
+        { id: "home", label: isCharging ? "نقطة الشحن" : "دفتر الديون", icon: "⚡" },
+        { id: "invoices", label: "الفواتير", icon: "🧾" },
+        { id: "more", label: "المزيد", icon: "☰" },
+      ]
+    : isRestaurant
+      ? [
+          { id: "home", label: "الطاولات", icon: "🪑" },
+          { id: "menu", label: "المنيو", icon: "📋" },
+          { id: "invoices", label: "الفواتير", icon: "🧾" },
+          { id: "more", label: "المزيد", icon: "☰" },
+        ]
+      : [
+          { id: "home", label: "الرئيسية", icon: "🏠" },
+          { id: "menu", label: "الأصناف", icon: "📦" },
+          { id: "sell", label: "بيع سريع", icon: "+" },
+          { id: "invoices", label: "الفواتير", icon: "🧾" },
+          { id: "more", label: "المزيد", icon: "☰" },
+        ];
+
+  return (
+    <>
+      {!splashDone && <AnimatedSplash onDone={() => setSplashDone(true)} />}
+      <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
+        <header
+          className="ck-header"
+          style={{
+            paddingBlockStart: "calc(var(--ck-safe-top) + 14px)",
+            paddingBlockEnd: "18px",
+            borderEndStartRadius: 18,
+            borderEndEndRadius: 18,
+          }}
+        >
+          <div className="ck-container">
+            <div className="ck-header__top">
+              <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                <div style={{ width: 40, height: 40, borderRadius: 12, overflow: "hidden", flexShrink: 0 }}>
+                  <img src="./logo.png" alt="كاشير" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                </div>
+                <div className="ck-header__shop">
+                  <h1 className="ck-header__title ck-truncate" style={{ fontSize: 19 }}>{pageTitle}</h1>
+                  <p className="ck-header__subtitle ck-truncate">{account.shopName} · {biz.shortLabel}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTab("more")}
+                style={{
+                  borderRadius: 999,
+                  border: "1px solid rgba(255,255,255,0.28)",
+                  background: "rgba(255,255,255,0.12)",
+                  color: "#fff",
+                  padding: "6px 12px",
+                  fontSize: 12,
+                  fontWeight: 700,
+                }}
+              >
+                {account.ownerName}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className="ck-container" style={{ flex: 1, paddingTop: 16 }}>
+          {tab === "home" && isRestaurant && (
+            <TablesView
+              tables={accTables}
+              categories={accCategories}
+              products={accProducts}
+              debtors={accDebtors}
+              currency={account.currency}
+              onAddTable={(name) =>
+                updateDb((prev) => ({
+                  ...prev,
+                  tables: [...prev.tables, { id: newId(), accountId: accId, name, status: "AVAILABLE", items: [] }],
+                }))
+              }
+              onDeleteTable={(tid) =>
+                updateDb((prev) => ({ ...prev, tables: prev.tables.filter((t) => t.id !== tid) }))
+              }
+              onUpdateTableItems={(tid, items) =>
+                updateDb((prev) => ({
+                  ...prev,
+                  tables: prev.tables.map((t) =>
+                    t.id === tid ? { ...t, items, status: items.length === 0 ? "AVAILABLE" : "OCCUPIED" } : t,
+                  ),
+                }))
+              }
+              onSetTableStatus={(tid, status) =>
+                updateDb((prev) => ({
+                  ...prev,
+                  tables: prev.tables.map((t) => (t.id === tid ? { ...t, status } : t)),
+                }))
+              }
+              onPayTable={(tid, method, provider, debtorId) => {
+                const table = accTables.find((t) => t.id === tid);
+                if (!table || table.items.length === 0) return;
+                recordSale({
+                  items: table.items.map((it) => {
+                    const p = accProducts.find((pr) => pr.id === it.productId);
+                    return {
+                      productId: it.productId,
+                      name: it.name,
+                      qty: it.qty,
+                      unitPriceCents: it.unitPriceCents,
+                      unitCostCents: p?.costCents ?? 0,
+                    };
+                  }),
+                  method,
+                  provider,
+                  debtorId,
+                  label: table.name,
+                });
+                updateDb((prev) => ({
+                  ...prev,
+                  tables: prev.tables.map((t) => (t.id === tid ? { ...t, items: [], status: "AVAILABLE" } : t)),
+                }));
+              }}
+            />
+          )}
+
+          {tab === "home" && isLedgerOnly && (
+            <DebtChargingView
+              mode={account.businessType as "DEBT_BOOK" | "CHARGING_POINT"}
+              debtors={accDebtors}
+              entries={accEntries}
+              tickets={accTickets}
+              invoices={accInvoices}
+              currency={account.currency}
+              onAddDebtor={(name, phone) => {
+                const clean = name.trim().replace(/\s+/g, " ");
+                if (clean.length < 2) return "اكتب الاسم (حرفين فأكثر)";
+                if (accDebtors.some((d) => d.name === clean)) return "هذا الاسم موجود مسبقاً";
+                const now = new Date().toISOString();
+                updateDb((prev) => ({
+                  ...prev,
+                  debtors: [
+                    { id: newId(), accountId: accId, name: clean, phone: phone?.trim() || undefined, balanceCents: 0, createdAt: now, updatedAt: now },
+                    ...prev.debtors,
+                  ],
+                }));
+                return null;
+              }}
+              onAddDebt={(debtorId, amountCents, note) =>
+                recordSale({
+                  items: [{ productId: null, name: note || "تسجيل دين", qty: 1, unitPriceCents: amountCents, unitCostCents: 0 }],
+                  method: "DEBT",
+                  debtorId,
+                })
+              }
+              onPayDebtor={(debtorId, amountCents, method, provider, note) => {
+                updateDb((prev) => {
+                  const d = prev.debtors.find((x) => x.id === debtorId);
+                  if (!d) return prev;
+                  const now = new Date().toISOString();
+                  const invId = newId();
+                  const num = getNextInvoiceNumber(prev, accId);
+                  const lbl = note || (method === "DIGITAL" ? "سداد إلكتروني" : "سداد نقدي");
+                  return {
+                    ...prev,
+                    debtors: prev.debtors.map((x) =>
+                      x.id === debtorId ? { ...x, balanceCents: x.balanceCents + amountCents, updatedAt: now } : x,
+                    ),
+                    invoices: [
+                      {
+                        id: invId,
+                        accountId: accId,
+                        number: num,
+                        tableName: `سداد - ${d.name}`,
+                        totalCents: amountCents,
+                        cogsCents: 0,
+                        method,
+                        provider,
+                        customerPhone: d.phone,
+                        status: "PAID",
+                        items: [{ name: lbl, qty: 1, unitPriceCents: amountCents, unitCostCents: 0 }],
+                        createdAt: now,
+                      },
+                      ...prev.invoices,
+                    ],
+                    debtEntries: [
+                      {
+                        id: newId(),
+                        accountId: accId,
+                        debtorId,
+                        invoiceId: invId,
+                        amountCents,
+                        method,
+                        provider,
+                        note: lbl,
+                        createdAt: now,
+                      },
+                      ...prev.debtEntries,
+                    ],
+                  };
+                });
+              }}
+              onQuickSale={(input) => recordSale(input)}
+              onStartCharging={(items, note) => {
+                const totalCents = items.reduce((s, it) => s + it.qty * it.unitPriceCents, 0);
+                updateDb((prev) => ({
+                  ...prev,
+                  chargingTickets: [
+                    { id: newId(), accountId: accId, customerNote: note, items, totalCents, createdAt: new Date().toISOString() },
+                    ...prev.chargingTickets,
+                  ],
+                }));
+              }}
+              onCompleteCharging={(ticketId, method, provider, debtorId) => {
+                const tk = accTickets.find((t) => t.id === ticketId);
+                if (!tk) return;
+                recordSale({
+                  items: tk.items.map((it) => ({ productId: null, name: it.name, qty: it.qty, unitPriceCents: it.unitPriceCents, unitCostCents: 0 })),
+                  method,
+                  provider,
+                  debtorId,
+                  label: "شحن جديد",
+                });
+                updateDb((prev) => ({
+                  ...prev,
+                  chargingTickets: prev.chargingTickets.filter((t) => t.id !== ticketId),
+                }));
+              }}
+              onCancelCharging={(ticketId) =>
+                updateDb((prev) => ({
+                  ...prev,
+                  chargingTickets: prev.chargingTickets.filter((t) => t.id !== ticketId),
+                }))
+              }
+            />
+          )}
+
+          {tab === "home" && !isRestaurant && !isLedgerOnly && (
+            <div className="ck-stack">
+              <div
+                style={{
+                  padding: 18,
+                  borderRadius: 20,
+                  background: "linear-gradient(170deg, var(--ck-emerald-700), var(--ck-emerald-900))",
+                  color: "#fff",
+                }}
+              >
+                <div style={{ fontSize: 12, opacity: 0.85 }}>مبيعات اليوم</div>
+                <div className="ck-num" style={{ fontSize: 34, fontWeight: 800 }}>{formatMoney(todaySales, account.currency)}</div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 12 }}>
+                  <div style={{ padding: 10, borderRadius: 12, background: "rgba(255,255,255,0.12)" }}>
+                    <div style={{ fontSize: 11, opacity: 0.85 }}>نقدي</div>
+                    <b className="ck-num">{formatMoney(todayCash, account.currency)}</b>
+                  </div>
+                  <div style={{ padding: 10, borderRadius: 12, background: "rgba(255,255,255,0.12)" }}>
+                    <div style={{ fontSize: 11, opacity: 0.85 }}>إلكتروني</div>
+                    <b className="ck-num">{formatMoney(todayDigital, account.currency)}</b>
+                  </div>
+                </div>
+              </div>
+
+              <div className="ck-tiles">
+                <button type="button" onClick={() => setTab("sell")} className="ck-tile ck-tile--sale" style={{ border: 0 }}>
+                  <h3 className="ck-tile__title">بيع سريع</h3>
+                  <p className="ck-tile__hint">إصدار فاتورة فورية</p>
+                </button>
+                <button type="button" onClick={() => setTab("purchases")} className="ck-tile ck-tile--purchase" style={{ border: 0 }}>
+                  <h3 className="ck-tile__title">المشتريات</h3>
+                  <p className="ck-tile__hint">موردين ومصاريف</p>
+                </button>
+                <button type="button" onClick={() => setTab("menu")} className="ck-tile ck-tile--menu" style={{ border: 0 }}>
+                  <h3 className="ck-tile__title">الأصناف</h3>
+                  <p className="ck-tile__hint">{accProducts.length} صنف</p>
+                </button>
+                <button type="button" onClick={() => setTab("invoices")} className="ck-tile ck-tile--debts" style={{ border: 0 }}>
+                  <h3 className="ck-tile__title">الفواتير</h3>
+                  <p className="ck-tile__hint">ديون: {formatMoney(totalDebtDue, account.currency)}</p>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {tab === "sell" && (
+            <SellView
+              businessType={account.businessType}
+              categories={accCategories}
+              products={accProducts}
+              debtors={accDebtors}
+              currency={account.currency}
+              onCompleteSale={recordSale}
+            />
+          )}
+
+          {tab === "menu" && (
+            <MenuView
+              businessType={account.businessType}
+              categories={accCategories}
+              products={accProducts}
+              currency={account.currency}
+              onAddCategory={(name) => {
+                const id = newId();
+                updateDb((prev) => ({ ...prev, categories: [...prev.categories, { id, accountId: accId, name }] }));
+                return id;
+              }}
+              onAddProduct={(input) =>
+                updateDb((prev) => ({
+                  ...prev,
+                  products: [...prev.products, { ...input, id: newId(), accountId: accId }],
+                }))
+              }
+              onDeleteProduct={(id) =>
+                updateDb((prev) => ({ ...prev, products: prev.products.filter((p) => p.id !== id) }))
+              }
+            />
+          )}
+
+          {tab === "invoices" && (
+            <InvoicesView
+              businessType={account.businessType}
+              shopName={account.shopName}
+              invoices={accInvoices}
+              expenses={accExpenses}
+              purchases={accPurchases}
+              currency={account.currency}
+              onAddExpense={(title, amountCents) =>
+                updateDb((prev) => ({
+                  ...prev,
+                  expenses: [{ id: newId(), accountId: accId, title, amountCents, spentAt: new Date().toISOString() }, ...prev.expenses],
+                }))
+              }
+            />
+          )}
+
+          {tab === "purchases" && (
+            <PurchasesView
+              purchases={accPurchases}
+              expenses={accExpenses}
+              currency={account.currency}
+              onAddPurchase={(input) =>
+                updateDb((prev) => ({
+                  ...prev,
+                  purchases: [{ id: newId(), accountId: accId, ...input, purchasedAt: new Date().toISOString() }, ...prev.purchases],
+                }))
+              }
+              onAddExpense={(title, amountCents) =>
+                updateDb((prev) => ({
+                  ...prev,
+                  expenses: [{ id: newId(), accountId: accId, title, amountCents, spentAt: new Date().toISOString() }, ...prev.expenses],
+                }))
+              }
+            />
+          )}
+
+          {tab === "more" && (
+            <MoreView
+              account={account}
+              onChangeCurrency={(c: CurrencyCode) =>
+                updateDb((prev) => ({
+                  ...prev,
+                  accounts: prev.accounts.map((a) => (a.id === accId ? { ...a, currency: c } : a)),
+                }))
+              }
+              onSwitchAccount={() => updateDb((prev) => ({ ...prev, activeAccountId: null }))}
+              onOpenPurchases={isLedgerOnly ? undefined : () => setTab("purchases")}
+              onExportBackup={() => {
+                const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `cashier-backup-${todayYmd()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+            />
+          )}
+        </main>
+
+        <nav className="ck-bottom-nav">
+          <div
+            className="ck-bottom-nav__inner"
+            style={{ gridTemplateColumns: `repeat(${navItems.length}, 1fr)` }}
+          >
+            {navItems.map((it) => {
+              const active = tab === it.id;
+              return (
+                <button
+                  key={it.id}
+                  type="button"
+                  onClick={() => setTab(it.id)}
+                  className={`ck-nav-item ${active ? "is-active" : ""}`}
+                >
+                  <span style={{ fontSize: 18, lineHeight: 1 }}>{it.icon}</span>
+                  <span>{it.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
+    </>
+  );
+}
