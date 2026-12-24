@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { BUSINESS_OPTIONS, type BusinessType, type LocalAccount, type LocalDB, type MobileSnapshot } from "../types";
 import { API_BASE, mergeSnapshotIntoDB, newId } from "../store";
 import { WhatsAppSupportCard } from "../components/SharedUI";
+import { SubscriptionModal } from "./SubscriptionModal";
 
 type AuthSuccessPayload = {
   token: string;
@@ -26,6 +27,7 @@ export function AuthView({
   const [trialBusiness, setTrialBusiness] = useState<BusinessType>("SHOP");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPlans, setShowPlans] = useState(false);
 
   const ensureDeviceId = () => db.deviceId || `mob-${newId()}`;
 
@@ -354,8 +356,35 @@ export function AuthView({
           )}
         </div>
 
+        <button
+          type="button"
+          onClick={() => setShowPlans(true)}
+          className="ck-card ck-card--interactive"
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            width: "100%",
+            textAlign: "start",
+            fontWeight: 900,
+            background: "var(--ck-emerald-50)",
+            borderColor: "var(--ck-emerald-600)",
+            color: "var(--ck-emerald-900)",
+          }}
+        >
+          <span>الاشتراكات والباقات (تبدأ من ₪149 شهرياً)</span>
+          <span>‹</span>
+        </button>
+
         <WhatsAppSupportCard />
       </div>
+
+      {showPlans && (
+        <SubscriptionModal
+          title="الاشتراكات والباقات"
+          onClose={() => setShowPlans(false)}
+        />
+      )}
     </div>
   );
 }

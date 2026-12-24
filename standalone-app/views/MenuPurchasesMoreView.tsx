@@ -265,11 +265,11 @@ export function MoreView({
   pendingSyncCount = 0,
   statusNotice,
   onClearNotice,
-  onChangeCurrency,
   onSwitchAccount,
   onOpenPurchases,
   onOpenDebts,
   onOpenSubscription,
+  onChangePin,
   onExportBackup,
   onImportBackup,
 }: {
@@ -277,11 +277,11 @@ export function MoreView({
   pendingSyncCount?: number;
   statusNotice?: { type: "success" | "error"; text: string } | null;
   onClearNotice?: () => void;
-  onChangeCurrency: (c: CurrencyCode) => void;
   onSwitchAccount: () => void;
   onOpenPurchases?: () => void;
   onOpenDebts?: () => void;
   onOpenSubscription?: () => void;
+  onChangePin?: () => void;
   onExportBackup: () => void;
   onImportBackup: (rawJson: string) => void;
 }) {
@@ -333,34 +333,6 @@ export function MoreView({
         <span className="ck-badge ck-badge--info">{biz?.shortLabel}</span>
       </div>
 
-      <div className="ck-card ck-stack ck-stack-sm">
-        <b style={{ fontSize: 13 }}>العملة</b>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-          {(
-            [
-              { v: "ILS", l: "₪ شيكل" },
-              { v: "EUR", l: "€ يورو" },
-            ] as const
-          ).map((c) => (
-            <button
-              key={c.v}
-              type="button"
-              onClick={() => onChangeCurrency(c.v)}
-              style={{
-                minHeight: 42,
-                borderRadius: 12,
-                border: "1px solid var(--ck-border)",
-                background: account.currency === c.v ? "var(--ck-emerald-700)" : "var(--ck-surface)",
-                color: account.currency === c.v ? "#fff" : "var(--ck-text)",
-                fontWeight: 800,
-              }}
-            >
-              {c.l}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {onOpenSubscription && (
         <button
           type="button"
@@ -378,8 +350,20 @@ export function MoreView({
             color: "var(--ck-emerald-900)",
           }}
         >
-          <span>الاشتراك والتجديد (كود تفعيل / إيصال)</span>
+          <span>تجديد الاشتراك (كود تفعيل / إيصال)</span>
           <span>‹</span>
+        </button>
+      )}
+
+      {onChangePin && (
+        <button
+          type="button"
+          onClick={onChangePin}
+          className="ck-card ck-card--interactive"
+          style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", textAlign: "start", fontWeight: 800 }}
+        >
+          <span>تغيير رمز PIN الخاص بالحساب</span>
+          <span>🔒</span>
         </button>
       )}
 

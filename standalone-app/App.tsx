@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   BUSINESS_OPTIONS,
   type AccountBackupPayload,
-  type CurrencyCode,
   type LocalAccount,
   type LocalDB,
   type MobileSnapshot,
@@ -39,6 +38,10 @@ export default function App() {
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [moreNotice, setMoreNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [showSubModal, setShowSubModal] = useState(false);
+  const [pinUnlocked, setPinUnlocked] = useState(false);
+  const [pinInput, setPinInput] = useState("");
+  const [pinConfirm, setPinConfirm] = useState("");
+  const [pinError, setPinError] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const syncingRef = useRef(false);
 
@@ -215,9 +218,129 @@ export default function App() {
             saveDB(nextDb);
             setDb(nextDb);
             setAuthNotice(null);
+            setPinInput("");
+            setPinConfirm("");
+            setPinError(null);
+            setPinUnlocked(false);
             setTab("home");
           }}
         />
+      </>
+    );
+  }
+
+  if (!account.pin || !pinUnlocked) {
+    const isSetup = !account.pin;
+    return (
+      <>
+        {!splashDone && <AnimatedSplash onDone={() => setSplashDone(true)} />}
+        <div
+          style={{
+            minHeight: "100dvh",
+            background: "var(--ck-bg)",
+            paddingInline: 16,
+            paddingBlockStart: "calc(var(--ck-safe-top) + 28px)",
+            paddingBlockEnd: "calc(var(--ck-safe-bottom) + 28px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <div className="ck-card ck-stack" style={{ width: "100%", maxWidth: 380, padding: 20, borderRadius: 22 }}>
+            <div style={{ textAlign: "center" }}>
+              <div style={{ fontSize: 32, marginBottom: 6 }}>🔒</div>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 900, color: "var(--ck-text)" }}>
+                {isSetup ? "تعيين رمز PIN لحماية حسابك" : `أهلاً ${account.ownerName}`}
+              </h2>
+              <p style={{ margin: "6px 0 0", fontSize: 12, color: "var(--ck-text-muted)" }}>
+                {isSetup
+                  ? "أنشئ رمز PIN خاص بك (4 إلى 6 أرقام) لقفل حسابك عند فتح التطبيق"
+                  : `أدخل رمز PIN لفتح حساب ${account.shopName}`}
+              </p>
+            </div>
+
+            {pinError && (
+              <div style={{ padding: "10px 12px", borderRadius: 12, background: "var(--ck-danger-bg)", color: "var(--ck-danger)", fontSize: 12, fontWeight: 800, textAlign: "center" }}>
+                {pinError}
+              </div>
+            )}
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setPinError(null);
+                if (isSetup) {
+                  if (!/^\d{4,6}$/.test(pinInput.trim())) {
+                    setPinError("أدخل رمز PIN من 4 إلى 6 أرقام فقط");
+                    return;
+                  }
+                  if (pinInput.trim() !== pinConfirm.trim()) {
+                    setPinError("رمز PIN غير متطابق");
+                    return;
+                  }
+                  updateDb((prev) => ({
+                    ...prev,
+                    accounts: prev.accounts.map((a) => (a.id === account.id ? { ...a, pin: pinInput.trim() } : a)),
+                  }));
+                  setPinInput("");
+                  setPinConfirm("");
+                  setPinUnlocked(true);
+                } else {
+                  if (pinInput.trim() !== account.pin) {
+                    setPinError("رمز PIN غير صحيح");
+                    return;
+                  }
+                  setPinInput("");
+                  setPinUnlocked(true);
+                }
+              }}
+              className="ck-stack ck-stack-sm"
+            >
+              <input
+                className="ck-input"
+                type="password"
+                inputMode="numeric"
+                maxLength={6}
+                dir="ltr"
+                value={pinInput}
+                onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ""))}
+                placeholder="رمز PIN (4-6 أرقام)"
+                style={{ textAlign: "center", fontSize: 20, letterSpacing: 6, fontWeight: 900 }}
+              />
+              {isSetup && (
+                <input
+                  className="ck-input"
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={6}
+                  dir="ltr"
+                  value={pinConfirm}
+                  onChange={(e) => setPinConfirm(e.target.value.replace(/\D/g, ""))}
+                  placeholder="تأكيد رمز PIN"
+                  style={{ textAlign: "center", fontSize: 20, letterSpacing: 6, fontWeight: 900 }}
+                />
+              )}
+              <button type="submit" className="ck-btn ck-btn--primary" style={{ width: "100%" }}>
+                {isSetup ? "حفظ رمز PIN والدخول" : "فتح الحساب"}
+              </button>
+            </form>
+
+            {!isSetup && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPinInput("");
+                  setPinError(null);
+                  setPinUnlocked(false);
+                  updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
+                }}
+                style={{ border: 0, background: "transparent", color: "var(--ck-text-muted)", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+              >
+                تسجيل الخروج / تبديل الحساب
+              </button>
+            )}
+          </div>
+        </div>
       </>
     );
   }
@@ -960,24 +1083,26 @@ export default function App() {
               pendingSyncCount={(db.pendingSync ?? []).filter((q) => !q.accountId || q.accountId === accId).length}
               statusNotice={moreNotice}
               onClearNotice={() => setMoreNotice(null)}
-              onChangeCurrency={(c: CurrencyCode) =>
-                updateDb((prev) => ({
-                  ...prev,
-                  accounts: prev.accounts.map((a) => (a.id === accId ? { ...a, currency: c } : a)),
-                  pendingSync: [
-                    ...(prev.pendingSync ?? []),
-                    { id: newId(), accountId: accId, kind: "CURRENCY_CHANGE", payload: { currency: c } },
-                  ],
-                }))
-              }
               onSwitchAccount={() => {
                 setAuthNotice(null);
                 setMoreNotice(null);
+                setPinUnlocked(false);
+                setPinInput("");
                 updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
               }}
               onOpenPurchases={isLedgerOnly ? undefined : () => setTab("purchases")}
               onOpenDebts={isLedgerOnly ? undefined : () => setTab("debts")}
               onOpenSubscription={() => setShowSubModal(true)}
+              onChangePin={() => {
+                setPinInput("");
+                setPinConfirm("");
+                setPinError(null);
+                setPinUnlocked(false);
+                updateDb((prev) => ({
+                  ...prev,
+                  accounts: prev.accounts.map((a) => (a.id === accId ? { ...a, pin: undefined } : a)),
+                }));
+              }}
               onExportBackup={async () => {
                 const filename = `cashier-${account.username || accId.slice(0, 6)}-${todayYmd()}.json`;
                 const backupPayload: AccountBackupPayload = {
@@ -1062,6 +1187,8 @@ export default function App() {
         {showSubModal && db.authToken && (
           <SubscriptionModal
             authToken={db.authToken}
+            account={account}
+            title="تجديد الاشتراك"
             onClose={() => setShowSubModal(false)}
             onActivated={(updatedAcc) => {
               updateDb((prev) => ({

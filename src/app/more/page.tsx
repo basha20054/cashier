@@ -10,7 +10,6 @@ import AppShell from "@/components/AppShell";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import WhatsAppSupportCard from "@/components/WhatsAppSupportCard";
 import ChangePasswordForm from "./ChangePasswordForm";
-import { setBranchCurrency } from "./currency-actions";
 
 export default async function MorePage() {
   const user = await requireUser();
@@ -52,38 +51,6 @@ export default async function MorePage() {
         <b className="text-sm text-[#0b2a2e]">{t.languageLabel}</b>
         <LanguageSwitcher lang={lang} />
       </section>
-
-      {/* Currency selector (ILS / EUR) */}
-      {user.role === "ADMIN" && (
-        <section className="ck-card flex flex-col gap-2">
-          <b className="text-sm text-[#0b2a2e]">{t.currencyLabel}</b>
-          <div className="flex gap-2">
-            {(
-              [
-                { value: "ILS", label: t.currencyIls },
-                { value: "EUR", label: t.currencyEur },
-              ] as const
-            ).map((c) => {
-              const active = user.currency === c.value;
-              return (
-                <form key={c.value} action={setBranchCurrency} className="flex-1">
-                  <input type="hidden" name="currency" value={c.value} />
-                  <button
-                    type="submit"
-                    className={`min-h-10 w-full rounded-xl border text-xs font-bold transition ${
-                      active
-                        ? "border-[#0b888f] bg-[#0b888f] text-white"
-                        : "border-[#d7ece7] bg-white text-[#0b2a2e] hover:border-[#04c297]"
-                    }`}
-                  >
-                    {c.label}
-                  </button>
-                </form>
-              );
-            })}
-          </div>
-        </section>
-      )}
 
       {links.length > 0 && (
         <section className="flex flex-col gap-2">

@@ -9,16 +9,16 @@ export const SUBSCRIPTION_PLANS = {
     name: "الباقة الأساسية",
     description: "محل واحد · جهاز واحد · عمل كامل أوفلاين وأونلاين",
     maxDevices: 1,
-    monthlyCents: 5000, // 50 ILS
-    yearlyCents: 48000, // 480 ILS (خصم 20%)
+    monthlyCents: 14900, // 149 ILS
+    yearlyCents: 79900, // 799 ILS
   },
   PRO: {
     id: "PRO" as const,
     name: "الباقة المتقدمة",
     description: "حتى 5 أجهزة/كاشير · تقارير متقدمة وصلاحيات",
     maxDevices: 5,
-    monthlyCents: 9000, // 90 ILS
-    yearlyCents: 86400, // 864 ILS (خصم 20%)
+    monthlyCents: 19900, // 199 ILS
+    yearlyCents: 89900, // 899 ILS
   },
 };
 

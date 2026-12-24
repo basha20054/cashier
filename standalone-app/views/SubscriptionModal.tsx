@@ -3,8 +3,8 @@ import type { LocalAccount } from "../types";
 import { API_BASE } from "../store";
 
 const PLANS = [
-  { id: "BASIC" as const, name: "الباقة الأساسية", desc: "محل واحد · جهاز واحد", monthly: 50, yearly: 480 },
-  { id: "PRO" as const, name: "الباقة المتقدمة", desc: "أكثر من جهاز/كاشير + تقارير وصلاحيات", monthly: 90, yearly: 864 },
+  { id: "BASIC" as const, name: "الباقة الأساسية", desc: "محل واحد · جهاز واحد", monthly: 149, yearly: 799 },
+  { id: "PRO" as const, name: "الباقة المتقدمة", desc: "أكثر من جهاز/كاشير + تقارير وصلاحيات", monthly: 199, yearly: 899 },
 ];
 
 const CHANNELS = [
@@ -16,26 +16,60 @@ const CHANNELS = [
 
 export function SubscriptionModal({
   authToken,
+  account,
+  title = "تجديد الاشتراك",
   onClose,
   onActivated,
 }: {
-  authToken: string;
+  authToken?: string | null;
+  account?: LocalAccount | null;
+  title?: string;
   onClose: () => void;
-  onActivated: (updatedAccount: LocalAccount) => void;
+  onActivated?: (updatedAccount: LocalAccount) => void;
 }) {
-  const [tab, setTab] = useState<"CODE" | "RECEIPT">("CODE");
+  const isLoggedIn = Boolean(authToken && account);
+  const [tab, setTab] = useState<"CODE" | "RECEIPT">(isLoggedIn ? "CODE" : "RECEIPT");
   const [code, setCode] = useState("");
   const [plan, setPlan] = useState<"BASIC" | "PRO">("BASIC");
   const [cycle, setCycle] = useState<"MONTHLY" | "YEARLY">("MONTHLY");
   const [method, setMethod] = useState<"PALPAY" | "JAWWAL_PAY" | "BANK_TRANSFER" | "IBURAQ">("PALPAY");
   const [receiptUrl, setReceiptUrl] = useState("");
+  const [shopInput, setShopInput] = useState(account?.shopName ?? "");
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
+  const selectedPlan = PLANS.find((p) => p.id === plan)!;
+  const selectedChannel = CHANNELS.find((c) => c.id === method)!;
+  const price = cycle === "YEARLY" ? selectedPlan.yearly : selectedPlan.monthly;
+
+  const openWhatsAppWithReceipt = (requestId?: string) => {
+    const shopLabel = account?.shopName || shopInput.trim() || "عميل جديد";
+    const userLabel = account?.username ? ` (${account.username})` : "";
+    const text = [
+      `مرحباً، أرسلت طلب ${isLoggedIn ? "تجديد اشتراك" : "اشتراك جديد"} في تطبيق كاشير:`,
+      `• المحل: ${shopLabel}${userLabel}`,
+      `• الباقة: ${selectedPlan.name} (${cycle === "YEARLY" ? "سنوي" : "شهري"})`,
+      `• المبلغ: ₪${price}`,
+      `• طريقة الدفع: ${selectedChannel.label}`,
+      requestId ? `• رقم الطلب: ${requestId}` : "",
+      note.trim() ? `• ملاحظة: ${note.trim()}` : "",
+      receiptUrl ? "• تم إرفاق صورة الإيصال في النظام وسأرسلها هنا أيضاً للتأكيد." : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    const waUrl = `https://wa.me/972597487181?text=${encodeURIComponent(text)}`;
+    window.open(waUrl, "_blank", "noopener,noreferrer") || (window.location.href = waUrl);
+  };
+
   const handleActivateCode = async (e: React.FormEvent) => {
     e.preventDefault();
     setMsg(null);
+    if (!authToken) {
+      setMsg({ type: "err", text: "سجّل الدخول بحسابك أولاً ثم أدخل كود التفعيل." });
+      return;
+    }
     if (!code.trim()) {
       setMsg({ type: "err", text: "أدخل كود التفعيل" });
       return;
@@ -52,7 +86,7 @@ export function SubscriptionModal({
         setMsg({ type: "err", text: data.error || "تعذر تفعيل الكود" });
         return;
       }
-      onActivated(data.account);
+      onActivated?.(data.account);
       setMsg({ type: "ok", text: "تم تفعيل اشتراكك بنجاح!" });
     } catch {
       setMsg({ type: "err", text: "تفعيل الكود يتطلب اتصالاً بالإنترنت." });
@@ -78,6 +112,11 @@ export function SubscriptionModal({
       setMsg({ type: "err", text: "أرفق صورة إيصال التحويل أولاً" });
       return;
     }
+    if (!isLoggedIn || !authToken) {
+      openWhatsAppWithReceipt();
+      setMsg({ type: "ok", text: "تم فتح واتساب لإرسال صورة الإيصال وتفعيل حسابك!" });
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch(`${API_BASE}/api/mobile/subscription/receipt`, {
@@ -91,12 +130,13 @@ export function SubscriptionModal({
           note: note.trim() || undefined,
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; requestId?: string; error?: string };
       if (!res.ok || !data.ok) {
         setMsg({ type: "err", text: data.error || "تعذر إرسال الإيصال" });
         return;
       }
-      setMsg({ type: "ok", text: "تم إرسال إيصال التحويل بنجاح! سيتم تفعيل حسابك من لوحة الإدارة فور المراجعة." });
+      openWhatsAppWithReceipt(data.requestId);
+      setMsg({ type: "ok", text: "تم حفظ الإيصال وإرسال تفاصيله للواتساب لتفعيل حسابك فوراً!" });
       setReceiptUrl("");
       setNote("");
     } catch {
@@ -121,7 +161,7 @@ export function SubscriptionModal({
     >
       <div className="ck-card ck-stack" style={{ width: "100%", maxWidth: 440, maxHeight: "90dvh", overflowY: "auto", padding: 18 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <b style={{ fontSize: 16 }}>الاشتراك والتجديد</b>
+          <b style={{ fontSize: 16 }}>{title}</b>
           <button
             type="button"
             onClick={onClose}
@@ -131,22 +171,24 @@ export function SubscriptionModal({
           </button>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, padding: 4, borderRadius: 12, background: "var(--ck-bg)" }}>
-          <button
-            type="button"
-            onClick={() => { setTab("CODE"); setMsg(null); }}
-            style={{
-              padding: "9px 8px",
-              borderRadius: 10,
-              border: 0,
-              fontWeight: 800,
-              fontSize: 12,
-              background: tab === "CODE" ? "var(--ck-surface)" : "transparent",
-              color: tab === "CODE" ? "var(--ck-emerald-700)" : "var(--ck-text-muted)",
-            }}
-          >
-            كود تفعيل (فوري)
-          </button>
+        <div style={{ display: "grid", gridTemplateColumns: isLoggedIn ? "1fr 1fr" : "1fr", gap: 6, padding: 4, borderRadius: 12, background: "var(--ck-bg)" }}>
+          {isLoggedIn && (
+            <button
+              type="button"
+              onClick={() => { setTab("CODE"); setMsg(null); }}
+              style={{
+                padding: "9px 8px",
+                borderRadius: 10,
+                border: 0,
+                fontWeight: 800,
+                fontSize: 12,
+                background: tab === "CODE" ? "var(--ck-surface)" : "transparent",
+                color: tab === "CODE" ? "var(--ck-emerald-700)" : "var(--ck-text-muted)",
+              }}
+            >
+              كود تفعيل (فوري)
+            </button>
+          )}
           <button
             type="button"
             onClick={() => { setTab("RECEIPT"); setMsg(null); }}
@@ -160,7 +202,7 @@ export function SubscriptionModal({
               color: tab === "RECEIPT" ? "var(--ck-emerald-700)" : "var(--ck-text-muted)",
             }}
           >
-            تحويل إلكتروني وإيصال
+            الباقات والتحويل الإلكتروني
           </button>
         </div>
 
@@ -179,7 +221,7 @@ export function SubscriptionModal({
           </div>
         )}
 
-        {tab === "CODE" ? (
+        {tab === "CODE" && isLoggedIn ? (
           <form onSubmit={handleActivateCode} className="ck-stack ck-stack-sm">
             <label className="ck-label">أدخل كود التفعيل الذي اشتريته</label>
             <input
@@ -207,6 +249,7 @@ export function SubscriptionModal({
                   background: "var(--ck-surface)",
                   fontWeight: 800,
                   fontSize: 12,
+                  color: "var(--ck-text)",
                 }}
               >
                 اشتراك شهري
@@ -221,9 +264,10 @@ export function SubscriptionModal({
                   background: "var(--ck-surface)",
                   fontWeight: 800,
                   fontSize: 12,
+                  color: "var(--ck-text)",
                 }}
               >
-                اشتراك سنوي (خصم 20%)
+                اشتراك سنوي (وفر أكثر)
               </button>
             </div>
 
@@ -239,16 +283,29 @@ export function SubscriptionModal({
                     textAlign: "right",
                     border: plan === p.id ? "2px solid var(--ck-emerald-700)" : "1px solid var(--ck-border)",
                     background: plan === p.id ? "var(--ck-emerald-50)" : "var(--ck-surface)",
+                    color: "var(--ck-text)",
                   }}
                 >
                   <div style={{ fontSize: 12, fontWeight: 900 }}>{p.name}</div>
                   <div style={{ fontSize: 10, color: "var(--ck-text-muted)" }}>{p.desc}</div>
-                  <div style={{ fontSize: 13, fontWeight: 900, color: "var(--ck-emerald-700)", marginTop: 4 }}>
+                  <div style={{ fontSize: 15, fontWeight: 900, color: "var(--ck-emerald-700)", marginTop: 4 }}>
                     ₪{cycle === "YEARLY" ? p.yearly : p.monthly}
                   </div>
                 </button>
               ))}
             </div>
+
+            {!isLoggedIn && (
+              <div>
+                <label className="ck-label" style={{ display: "block", marginBottom: 4 }}>اسم المحل</label>
+                <input
+                  className="ck-input"
+                  value={shopInput}
+                  onChange={(e) => setShopInput(e.target.value)}
+                  placeholder="مثال: سوبرماركت البركة"
+                />
+              </div>
+            )}
 
             <label className="ck-label">طريقة التحويل</label>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
@@ -264,6 +321,7 @@ export function SubscriptionModal({
                     fontWeight: 800,
                     border: method === ch.id ? "2px solid var(--ck-emerald-700)" : "1px solid var(--ck-border)",
                     background: method === ch.id ? "var(--ck-emerald-50)" : "var(--ck-surface)",
+                    color: "var(--ck-text)",
                   }}
                 >
                   {ch.label}
@@ -280,7 +338,7 @@ export function SubscriptionModal({
               placeholder="ملاحظة أو رقم المرسل (اختياري)"
             />
             <button type="submit" disabled={loading} className="ck-btn ck-btn--primary" style={{ width: "100%" }}>
-              {loading ? "جاري الإرسال..." : "إرسال الإيصال للتفعيل"}
+              {loading ? "جاري الإرسال..." : "إرسال الإيصال والتوجيه للواتساب"}
             </button>
           </form>
         )}
