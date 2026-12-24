@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
 import type { Role } from "@/lib/permissions";
 import type { BusinessType } from "@/lib/business";
+import { signSubscriptionPayload, type SubscriptionPlan } from "@/lib/subscription";
 
 const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
 
@@ -31,6 +32,10 @@ export type MobileAuthUser = {
   currency: string;
   isTrial: boolean;
   trialExpiresAt: string | null;
+  subscriptionPlan: SubscriptionPlan;
+  subscriptionEndDate: string | null;
+  isActive: boolean;
+  subscriptionSig: string;
 };
 
 export async function authenticateMobileBearer(req: Request): Promise<MobileAuthUser | Response> {
@@ -46,7 +51,16 @@ export async function authenticateMobileBearer(req: Request): Promise<MobileAuth
       user: {
         include: {
           branch: {
-            select: { name: true, businessType: true, currency: true, isTrial: true, trialExpiresAt: true },
+            select: {
+              name: true,
+              businessType: true,
+              currency: true,
+              isTrial: true,
+              trialExpiresAt: true,
+              subscriptionPlan: true,
+              subscriptionEndDate: true,
+              isActive: true,
+            },
           },
         },
       },
@@ -57,9 +71,11 @@ export async function authenticateMobileBearer(req: Request): Promise<MobileAuth
   if (!s || s.expiresAt < now || !s.user.active || s.user.deleted) {
     return mobileJson({ error: "الحساب موقوف أو انتهت الجلسة", code: "ACCOUNT_DISABLED" }, 401);
   }
-  if (s.user.branch.isTrial && (!s.user.branch.trialExpiresAt || s.user.branch.trialExpiresAt <= now)) {
-    return mobileJson({ error: "انتهت مدة الشهر المجاني", code: "TRIAL_EXPIRED" }, 403);
-  }
+
+  const subPlan = (s.user.branch.subscriptionPlan || (s.user.branch.isTrial ? "TRIAL" : "PRO")) as SubscriptionPlan;
+  const subEnd = s.user.branch.subscriptionEndDate ?? (s.user.branch.isTrial ? s.user.branch.trialExpiresAt : null);
+  const subEndIso = subEnd ? subEnd.toISOString() : null;
+  const isActive = s.user.branch.isActive;
 
   return {
     id: s.user.id,
@@ -72,6 +88,10 @@ export async function authenticateMobileBearer(req: Request): Promise<MobileAuth
     currency: s.user.branch.currency,
     isTrial: s.user.branch.isTrial,
     trialExpiresAt: s.user.branch.trialExpiresAt ? s.user.branch.trialExpiresAt.toISOString() : null,
+    subscriptionPlan: subPlan,
+    subscriptionEndDate: subEndIso,
+    isActive,
+    subscriptionSig: signSubscriptionPayload(s.user.branchId, subPlan, subEndIso, isActive),
   };
 }
 

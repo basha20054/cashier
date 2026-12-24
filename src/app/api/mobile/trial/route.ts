@@ -6,6 +6,7 @@ import { getBusinessConfig } from "@/lib/business";
 import { DUMMY_HASH } from "@/lib/password";
 import { getClientIpHash, TRIAL_DURATION_MS } from "@/lib/trial";
 import { loadBranchSnapshot, mobileJson, mobileOptions } from "@/lib/mobile-auth";
+import { signSubscriptionPayload } from "@/lib/subscription";
 
 const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
 const MOBILE_SESSION_TTL_MS = 365 * 24 * 60 * 60 * 1000;
@@ -56,6 +57,9 @@ export async function POST(req: Request) {
           businessType,
           isTrial: true,
           trialExpiresAt: expiresAt,
+          subscriptionPlan: "TRIAL",
+          subscriptionEndDate: expiresAt,
+          isActive: true,
         },
       });
 
@@ -129,6 +133,10 @@ export async function POST(req: Request) {
       currency: "ILS",
       isTrial: true,
       trialExpiresAt: expiresAt.toISOString(),
+      subscriptionPlan: "TRIAL",
+      subscriptionEndDate: expiresAt.toISOString(),
+      isActive: true,
+      subscriptionSig: signSubscriptionPayload(result.branchId, "TRIAL", expiresAt.toISOString(), true),
       createdAt: result.createdAt,
     },
     snapshot,

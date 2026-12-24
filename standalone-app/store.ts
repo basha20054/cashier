@@ -164,3 +164,55 @@ export function getNextInvoiceNumber(db: LocalDB, accountId: string): number {
   const nums = db.invoices.filter((i) => i.accountId === accountId).map((i) => i.number);
   return nums.length === 0 ? 1 : Math.max(...nums) + 1;
 }
+
+export type LocalSubscriptionState = "ACTIVE" | "EXPIRING_SOON" | "GRACE_PERIOD" | "READ_ONLY" | "SUSPENDED";
+
+export function getLocalSubscriptionStatus(account: LocalAccount, nowMs: number) {
+  const isActive = account.isActive !== false;
+  const plan = account.subscriptionPlan ?? (account.isTrial ? "TRIAL" : "PRO");
+  const rawEnd = account.subscriptionEndDate ?? (account.isTrial ? account.trialExpiresAt : null);
+
+  if (!isActive) {
+    return { plan, endDateIso: rawEnd ?? null, state: "SUSPENDED" as LocalSubscriptionState, daysRemaining: 0, graceDaysLeft: 0, canCreateInvoices: false };
+  }
+  if (!rawEnd) {
+    return { plan, endDateIso: null, state: "ACTIVE" as LocalSubscriptionState, daysRemaining: 999, graceDaysLeft: 0, canCreateInvoices: true };
+  }
+
+  const endMs = new Date(rawEnd).getTime();
+  const DAY_MS = 86_400_000;
+  const diffMs = endMs - nowMs;
+  const daysRemaining = Math.ceil(diffMs / DAY_MS);
+
+  if (diffMs > 0) {
+    return {
+      plan,
+      endDateIso: rawEnd,
+      state: (daysRemaining <= 5 ? "EXPIRING_SOON" : "ACTIVE") as LocalSubscriptionState,
+      daysRemaining,
+      graceDaysLeft: 0,
+      canCreateInvoices: true,
+    };
+  }
+
+  const expiredDays = Math.floor((nowMs - endMs) / DAY_MS);
+  if (expiredDays < 3) {
+    return {
+      plan,
+      endDateIso: rawEnd,
+      state: "GRACE_PERIOD" as LocalSubscriptionState,
+      daysRemaining: 0,
+      graceDaysLeft: 3 - expiredDays,
+      canCreateInvoices: true,
+    };
+  }
+
+  return {
+    plan,
+    endDateIso: rawEnd,
+    state: "READ_ONLY" as LocalSubscriptionState,
+    daysRemaining: 0,
+    graceDaysLeft: 0,
+    canCreateInvoices: false,
+  };
+}

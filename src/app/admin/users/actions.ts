@@ -1,9 +1,11 @@
 "use server";
+import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { hashPassword } from "@/lib/password";
+import { SUBSCRIPTION_PLANS } from "@/lib/subscription";
 
 const createSchema = z.object({
   name: z.string().trim().min(2).max(60),
@@ -223,4 +225,99 @@ export async function deleteSubscriber(fd: FormData): Promise<void> {
   });
 
   revalidatePath("/admin/users");
+}
+
+export async function generateActivationCode(fd: FormData) {
+  await requirePermission("users:manage");
+  const plan = fd.get("plan") === "PRO" ? "PRO" : "BASIC";
+  const cycle = fd.get("cycle") === "YEARLY" ? "YEARLY" : "MONTHLY";
+  const durationDays = cycle === "YEARLY" ? 365 : 30;
+  const maxDevices = SUBSCRIPTION_PLANS[plan].maxDevices;
+  const part1 = crypto.randomBytes(2).toString("hex").toUpperCase();
+  const part2 = crypto.randomBytes(2).toString("hex").toUpperCase();
+  const code = `CASH-${part1}-${part2}`;
+
+  await db.activationCode.create({
+    data: { code, plan, durationDays, maxDevices },
+  });
+  revalidatePath("/admin/users");
+}
+
+export async function approvePaymentRequest(fd: FormData) {
+  await requirePermission("users:manage");
+  const id = String(fd.get("id") || "");
+  if (!id) return;
+
+  const now = new Date();
+  await db.$transaction(async (tx) => {
+    const reqRow = await tx.subscriptionPaymentRequest.findUnique({ where: { id } });
+    if (!reqRow || reqRow.status !== "PENDING") return;
+
+    const branch = await tx.branch.findUnique({
+      where: { id: reqRow.branchId },
+      select: { subscriptionEndDate: true, trialExpiresAt: true },
+    });
+    const days = reqRow.billingCycle === "YEARLY" ? 365 : 30;
+    const baseMs = Math.max(now.getTime(), (branch?.subscriptionEndDate ?? branch?.trialExpiresAt ?? now).getTime());
+    const newEnd = new Date(baseMs + days * 86_400_000);
+    const planKey = reqRow.plan === "PRO" ? "PRO" : "BASIC";
+
+    await tx.subscriptionPaymentRequest.update({
+      where: { id: reqRow.id },
+      data: { status: "APPROVED", reviewedAt: now },
+    });
+    await tx.branch.update({
+      where: { id: reqRow.branchId },
+      data: {
+        isTrial: false,
+        subscriptionPlan: planKey,
+        subscriptionEndDate: newEnd,
+        isActive: true,
+      },
+    });
+    await tx.user.updateMany({
+      where: { branchId: reqRow.branchId, deleted: false },
+      data: { maxDevices: SUBSCRIPTION_PLANS[planKey].maxDevices, active: true },
+    });
+  });
+
+  revalidatePath("/admin/users");
+}
+
+export async function rejectPaymentRequest(fd: FormData) {
+  await requirePermission("users:manage");
+  const id = String(fd.get("id") || "");
+  if (!id) return;
+  await db.subscriptionPaymentRequest.update({
+    where: { id },
+    data: { status: "REJECTED", reviewedAt: new Date() },
+  });
+  revalidatePath("/admin/users");
+}
+
+export async function extendBranchSubscription(fd: FormData) {
+  await requirePermission("users:manage");
+  const branchId = String(fd.get("branchId") || "");
+  const days = Math.max(1, Math.min(3650, Number(fd.get("days") || 30)));
+  const plan = fd.get("plan") === "PRO" ? "PRO" : "BASIC";
+  if (!branchId) return;
+
+  const now = new Date();
+  const branch = await txOrDbBranch(branchId);
+  const baseMs = Math.max(now.getTime(), (branch?.subscriptionEndDate ?? now).getTime());
+  const newEnd = new Date(baseMs + days * 86_400_000);
+
+  await db.branch.update({
+    where: { id: branchId },
+    data: { isTrial: false, subscriptionPlan: plan, subscriptionEndDate: newEnd, isActive: true },
+  });
+  await db.user.updateMany({
+    where: { branchId, deleted: false },
+    data: { maxDevices: SUBSCRIPTION_PLANS[plan].maxDevices, active: true },
+  });
+  revalidatePath("/admin/users");
+}
+
+async function txOrDbBranch(branchId: string) {
+  return db.branch.findUnique({ where: { id: branchId }, select: { subscriptionEndDate: true } });
 }

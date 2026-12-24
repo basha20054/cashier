@@ -21,6 +21,10 @@ export type LocalAccount = {
   currency: CurrencyCode;
   isTrial?: boolean;
   trialExpiresAt?: string | null;
+  subscriptionPlan?: "TRIAL" | "BASIC" | "PRO";
+  subscriptionEndDate?: string | null;
+  isActive?: boolean;
+  subscriptionSig?: string;
   pin?: string;
   createdAt: string;
 };

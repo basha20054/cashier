@@ -72,7 +72,9 @@ export const ModelName = {
   Debtor: 'Debtor',
   DebtEntry: 'DebtEntry',
   TrialClaim: 'TrialClaim',
-  ChargingTicket: 'ChargingTicket'
+  ChargingTicket: 'ChargingTicket',
+  ActivationCode: 'ActivationCode',
+  SubscriptionPaymentRequest: 'SubscriptionPaymentRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -97,7 +99,10 @@ export const BranchScalarFieldEnum = {
   currency: 'currency',
   businessType: 'businessType',
   isTrial: 'isTrial',
-  trialExpiresAt: 'trialExpiresAt'
+  trialExpiresAt: 'trialExpiresAt',
+  subscriptionPlan: 'subscriptionPlan',
+  subscriptionEndDate: 'subscriptionEndDate',
+  isActive: 'isActive'
 } as const
 
 export type BranchScalarFieldEnum = (typeof BranchScalarFieldEnum)[keyof typeof BranchScalarFieldEnum]
@@ -389,6 +394,37 @@ export const ChargingTicketScalarFieldEnum = {
 } as const
 
 export type ChargingTicketScalarFieldEnum = (typeof ChargingTicketScalarFieldEnum)[keyof typeof ChargingTicketScalarFieldEnum]
+
+
+export const ActivationCodeScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  plan: 'plan',
+  durationDays: 'durationDays',
+  maxDevices: 'maxDevices',
+  usedByBranchId: 'usedByBranchId',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ActivationCodeScalarFieldEnum = (typeof ActivationCodeScalarFieldEnum)[keyof typeof ActivationCodeScalarFieldEnum]
+
+
+export const SubscriptionPaymentRequestScalarFieldEnum = {
+  id: 'id',
+  branchId: 'branchId',
+  plan: 'plan',
+  billingCycle: 'billingCycle',
+  paymentMethod: 'paymentMethod',
+  amountCents: 'amountCents',
+  receiptImageUrl: 'receiptImageUrl',
+  note: 'note',
+  status: 'status',
+  createdAt: 'createdAt',
+  reviewedAt: 'reviewedAt'
+} as const
+
+export type SubscriptionPaymentRequestScalarFieldEnum = (typeof SubscriptionPaymentRequestScalarFieldEnum)[keyof typeof SubscriptionPaymentRequestScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -13,6 +13,7 @@ import {
 import {
   API_BASE,
   formatMoney,
+  getLocalSubscriptionStatus,
   getNextInvoiceNumber,
   loadDB,
   mergeSnapshotIntoDB,
@@ -22,6 +23,7 @@ import {
 } from "./store";
 import { AnimatedSplash } from "./components/SharedUI";
 import { AuthView } from "./views/AuthView";
+import { SubscriptionModal } from "./views/SubscriptionModal";
 import TablesView from "./views/TablesView";
 import SellView from "./views/SellView";
 import DebtChargingView from "./views/DebtChargingView";
@@ -36,6 +38,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>("home");
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [moreNotice, setMoreNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [showSubModal, setShowSubModal] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const syncingRef = useRef(false);
 
@@ -200,20 +203,14 @@ export default function App() {
   }, [db.activeAccountId, db.authToken, db.pendingSync?.length]);
 
   const account = db.accounts.find((a) => a.id === db.activeAccountId) ?? null;
-  const trialExpired = Boolean(
-    account?.isTrial && account.trialExpiresAt && new Date(account.trialExpiresAt).getTime() <= nowMs,
-  );
 
-  if (!account || !db.authToken || trialExpired) {
-    const expiredNotice = trialExpired
-      ? "انتهت مدة الشهر المجاني. تواصل مع الإدارة لتفعيل حساب دائم."
-      : authNotice;
+  if (!account || !db.authToken) {
     return (
       <>
         {!splashDone && <AnimatedSplash onDone={() => setSplashDone(true)} />}
         <AuthView
           db={db}
-          notice={expiredNotice}
+          notice={authNotice}
           onAuthSuccess={(nextDb) => {
             saveDB(nextDb);
             setDb(nextDb);
@@ -224,6 +221,8 @@ export default function App() {
       </>
     );
   }
+
+  const subStatus = getLocalSubscriptionStatus(account, nowMs);
 
   const accId = account.id;
   const biz = BUSINESS_OPTIONS.find((b) => b.value === account.businessType)!;
@@ -249,6 +248,10 @@ export default function App() {
     debtorId?: string;
     label?: string;
   }) => {
+    if (!subStatus.canCreateInvoices) {
+      setShowSubModal(true);
+      return;
+    }
     updateDb((prev) => {
       const totalCents = input.items.reduce((s, it) => s + Math.round(it.qty * it.unitPriceCents), 0);
       const cogsCents = input.items.reduce((s, it) => s + Math.round(it.qty * it.unitCostCents), 0);
@@ -407,7 +410,7 @@ export default function App() {
         </header>
 
         <main className="ck-container" style={{ flex: 1, paddingTop: 16 }}>
-          {account.isTrial && (
+          {subStatus.state === "EXPIRING_SOON" && (
             <div
               style={{
                 marginBottom: 12,
@@ -420,14 +423,71 @@ export default function App() {
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
+                gap: 8,
               }}
             >
-              <span>حساب تجريبي · الشهر المجاني</span>
-              <span>
-                {account.trialExpiresAt
-                  ? `متبقي ${Math.max(0, Math.ceil((new Date(account.trialExpiresAt).getTime() - nowMs) / 86400000))} يوم`
-                  : "30 يوم"}
-              </span>
+              <span>تنبيه: ينتهي اشتراكك خلال {subStatus.daysRemaining} أيام</span>
+              <button
+                type="button"
+                onClick={() => setShowSubModal(true)}
+                style={{ border: 0, borderRadius: 10, padding: "5px 10px", background: "#fff", color: "#ea580c", fontWeight: 900, fontSize: 11, cursor: "pointer" }}
+              >
+                تجديد
+              </button>
+            </div>
+          )}
+
+          {subStatus.state === "GRACE_PERIOD" && (
+            <div
+              style={{
+                marginBottom: 12,
+                padding: "10px 14px",
+                borderRadius: 14,
+                background: "#dc2626",
+                color: "#fff",
+                fontSize: 12,
+                fontWeight: 800,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 8,
+              }}
+            >
+              <span>فترة السماح (متبقي {subStatus.graceDaysLeft} أيام) · جدد لتجنب القراءة فقط</span>
+              <button
+                type="button"
+                onClick={() => setShowSubModal(true)}
+                style={{ border: 0, borderRadius: 10, padding: "5px 10px", background: "#fff", color: "#dc2626", fontWeight: 900, fontSize: 11, cursor: "pointer" }}
+              >
+                تجديد الآن
+              </button>
+            </div>
+          )}
+
+          {(subStatus.state === "READ_ONLY" || subStatus.state === "SUSPENDED") && (
+            <div
+              style={{
+                marginBottom: 12,
+                padding: "12px 14px",
+                borderRadius: 14,
+                background: "#7f1d1d",
+                color: "#fff",
+                fontSize: 12,
+                fontWeight: 800,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 8,
+              }}
+            >
+              <span>وضع القراءة فقط: الفواتير الجديدة متوقفة، ويمكنك عرض التقارير والديون والتجديد.</span>
+              <button
+                type="button"
+                onClick={() => setShowSubModal(true)}
+                style={{ border: 0, borderRadius: 10, padding: "6px 12px", background: "#fff", color: "#7f1d1d", fontWeight: 900, fontSize: 11, cursor: "pointer", flexShrink: 0 }}
+              >
+                تفعيل الاشتراك
+              </button>
             </div>
           )}
           {tab === "home" && isRestaurant && (
@@ -917,6 +977,7 @@ export default function App() {
               }}
               onOpenPurchases={isLedgerOnly ? undefined : () => setTab("purchases")}
               onOpenDebts={isLedgerOnly ? undefined : () => setTab("debts")}
+              onOpenSubscription={() => setShowSubModal(true)}
               onExportBackup={async () => {
                 const filename = `cashier-${account.username || accId.slice(0, 6)}-${todayYmd()}.json`;
                 const backupPayload: AccountBackupPayload = {
@@ -997,6 +1058,20 @@ export default function App() {
             />
           )}
         </main>
+
+        {showSubModal && db.authToken && (
+          <SubscriptionModal
+            authToken={db.authToken}
+            onClose={() => setShowSubModal(false)}
+            onActivated={(updatedAcc) => {
+              updateDb((prev) => ({
+                ...prev,
+                accounts: prev.accounts.map((a) => (a.id === accId ? { ...a, ...updatedAcc } : a)),
+              }));
+              setShowSubModal(false);
+            }}
+          />
+        )}
 
         <nav className="ck-bottom-nav">
           <div

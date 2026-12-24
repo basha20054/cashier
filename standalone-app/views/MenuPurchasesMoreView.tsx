@@ -269,6 +269,7 @@ export function MoreView({
   onSwitchAccount,
   onOpenPurchases,
   onOpenDebts,
+  onOpenSubscription,
   onExportBackup,
   onImportBackup,
 }: {
@@ -280,6 +281,7 @@ export function MoreView({
   onSwitchAccount: () => void;
   onOpenPurchases?: () => void;
   onOpenDebts?: () => void;
+  onOpenSubscription?: () => void;
   onExportBackup: () => void;
   onImportBackup: (rawJson: string) => void;
 }) {
@@ -358,6 +360,28 @@ export function MoreView({
           ))}
         </div>
       </div>
+
+      {onOpenSubscription && (
+        <button
+          type="button"
+          onClick={onOpenSubscription}
+          className="ck-card ck-card--interactive"
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            width: "100%",
+            textAlign: "start",
+            fontWeight: 800,
+            background: "var(--ck-emerald-50)",
+            borderColor: "var(--ck-emerald-600)",
+            color: "var(--ck-emerald-900)",
+          }}
+        >
+          <span>الاشتراك والتجديد (كود تفعيل / إيصال)</span>
+          <span>‹</span>
+        </button>
+      )}
 
       {onOpenDebts && (
         <button

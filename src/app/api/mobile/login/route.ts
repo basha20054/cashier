@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { DUMMY_HASH, verifyPassword } from "@/lib/password";
 import { loadBranchSnapshot, mobileJson, mobileOptions } from "@/lib/mobile-auth";
+import { signSubscriptionPayload } from "@/lib/subscription";
 
 const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
 const MOBILE_SESSION_TTL_MS = 365 * 24 * 60 * 60 * 1000; // 1 year offline-friendly mobile token
@@ -44,7 +45,16 @@ export async function POST(req: Request) {
     where: { username },
     include: {
       branch: {
-        select: { name: true, businessType: true, currency: true, isTrial: true, trialExpiresAt: true },
+        select: {
+          name: true,
+          businessType: true,
+          currency: true,
+          isTrial: true,
+          trialExpiresAt: true,
+          subscriptionPlan: true,
+          subscriptionEndDate: true,
+          isActive: true,
+        },
       },
     },
   });
@@ -61,9 +71,10 @@ export async function POST(req: Request) {
   }
 
   const now = new Date();
-  if (user.branch.isTrial && (!user.branch.trialExpiresAt || user.branch.trialExpiresAt <= now)) {
-    return mobileJson({ error: "انتهت مدة الشهر المجاني لهذا الحساب" }, 403);
-  }
+  const subPlan = user.branch.subscriptionPlan || (user.branch.isTrial ? "TRIAL" : "PRO");
+  const subEnd = user.branch.subscriptionEndDate ?? (user.branch.isTrial ? user.branch.trialExpiresAt : null);
+  const subEndIso = subEnd ? subEnd.toISOString() : null;
+  const subSig = signSubscriptionPayload(user.branchId, subPlan, subEndIso, user.branch.isActive);
 
   const activeSessions = await db.session.findMany({
     where: { userId: user.id, expiresAt: { gte: now } },
@@ -107,6 +118,10 @@ export async function POST(req: Request) {
       currency: user.branch.currency,
       isTrial: user.branch.isTrial,
       trialExpiresAt: user.branch.trialExpiresAt ? user.branch.trialExpiresAt.toISOString() : null,
+      subscriptionPlan: subPlan,
+      subscriptionEndDate: subEndIso,
+      isActive: user.branch.isActive,
+      subscriptionSig: subSig,
       createdAt: user.createdAt.toISOString(),
     },
     snapshot,

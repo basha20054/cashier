@@ -31,6 +31,9 @@ export type BranchMinAggregateOutputType = {
   businessType: $Enums.BusinessType | null
   isTrial: boolean | null
   trialExpiresAt: Date | null
+  subscriptionPlan: string | null
+  subscriptionEndDate: Date | null
+  isActive: boolean | null
 }
 
 export type BranchMaxAggregateOutputType = {
@@ -40,6 +43,9 @@ export type BranchMaxAggregateOutputType = {
   businessType: $Enums.BusinessType | null
   isTrial: boolean | null
   trialExpiresAt: Date | null
+  subscriptionPlan: string | null
+  subscriptionEndDate: Date | null
+  isActive: boolean | null
 }
 
 export type BranchCountAggregateOutputType = {
@@ -49,6 +55,9 @@ export type BranchCountAggregateOutputType = {
   businessType: number
   isTrial: number
   trialExpiresAt: number
+  subscriptionPlan: number
+  subscriptionEndDate: number
+  isActive: number
   _all: number
 }
 
@@ -60,6 +69,9 @@ export type BranchMinAggregateInputType = {
   businessType?: true
   isTrial?: true
   trialExpiresAt?: true
+  subscriptionPlan?: true
+  subscriptionEndDate?: true
+  isActive?: true
 }
 
 export type BranchMaxAggregateInputType = {
@@ -69,6 +81,9 @@ export type BranchMaxAggregateInputType = {
   businessType?: true
   isTrial?: true
   trialExpiresAt?: true
+  subscriptionPlan?: true
+  subscriptionEndDate?: true
+  isActive?: true
 }
 
 export type BranchCountAggregateInputType = {
@@ -78,6 +93,9 @@ export type BranchCountAggregateInputType = {
   businessType?: true
   isTrial?: true
   trialExpiresAt?: true
+  subscriptionPlan?: true
+  subscriptionEndDate?: true
+  isActive?: true
   _all?: true
 }
 
@@ -160,6 +178,9 @@ export type BranchGroupByOutputType = {
   businessType: $Enums.BusinessType
   isTrial: boolean
   trialExpiresAt: Date | null
+  subscriptionPlan: string
+  subscriptionEndDate: Date | null
+  isActive: boolean
   _count: BranchCountAggregateOutputType | null
   _min: BranchMinAggregateOutputType | null
   _max: BranchMaxAggregateOutputType | null
@@ -190,6 +211,9 @@ export type BranchWhereInput = {
   businessType?: Prisma.EnumBusinessTypeFilter<"Branch"> | $Enums.BusinessType
   isTrial?: Prisma.BoolFilter<"Branch"> | boolean
   trialExpiresAt?: Prisma.DateTimeNullableFilter<"Branch"> | Date | string | null
+  subscriptionPlan?: Prisma.StringFilter<"Branch"> | string
+  subscriptionEndDate?: Prisma.DateTimeNullableFilter<"Branch"> | Date | string | null
+  isActive?: Prisma.BoolFilter<"Branch"> | boolean
   users?: Prisma.UserListRelationFilter
   tables?: Prisma.DiningTableListRelationFilter
   products?: Prisma.ProductListRelationFilter
@@ -205,6 +229,8 @@ export type BranchWhereInput = {
   debtors?: Prisma.DebtorListRelationFilter
   debtEntries?: Prisma.DebtEntryListRelationFilter
   chargingTickets?: Prisma.ChargingTicketListRelationFilter
+  activationCodes?: Prisma.ActivationCodeListRelationFilter
+  paymentRequests?: Prisma.SubscriptionPaymentRequestListRelationFilter
 }
 
 export type BranchOrderByWithRelationInput = {
@@ -214,6 +240,9 @@ export type BranchOrderByWithRelationInput = {
   businessType?: Prisma.SortOrder
   isTrial?: Prisma.SortOrder
   trialExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  subscriptionPlan?: Prisma.SortOrder
+  subscriptionEndDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   users?: Prisma.UserOrderByRelationAggregateInput
   tables?: Prisma.DiningTableOrderByRelationAggregateInput
   products?: Prisma.ProductOrderByRelationAggregateInput
@@ -229,6 +258,8 @@ export type BranchOrderByWithRelationInput = {
   debtors?: Prisma.DebtorOrderByRelationAggregateInput
   debtEntries?: Prisma.DebtEntryOrderByRelationAggregateInput
   chargingTickets?: Prisma.ChargingTicketOrderByRelationAggregateInput
+  activationCodes?: Prisma.ActivationCodeOrderByRelationAggregateInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestOrderByRelationAggregateInput
 }
 
 export type BranchWhereUniqueInput = Prisma.AtLeast<{
@@ -241,6 +272,9 @@ export type BranchWhereUniqueInput = Prisma.AtLeast<{
   businessType?: Prisma.EnumBusinessTypeFilter<"Branch"> | $Enums.BusinessType
   isTrial?: Prisma.BoolFilter<"Branch"> | boolean
   trialExpiresAt?: Prisma.DateTimeNullableFilter<"Branch"> | Date | string | null
+  subscriptionPlan?: Prisma.StringFilter<"Branch"> | string
+  subscriptionEndDate?: Prisma.DateTimeNullableFilter<"Branch"> | Date | string | null
+  isActive?: Prisma.BoolFilter<"Branch"> | boolean
   users?: Prisma.UserListRelationFilter
   tables?: Prisma.DiningTableListRelationFilter
   products?: Prisma.ProductListRelationFilter
@@ -256,6 +290,8 @@ export type BranchWhereUniqueInput = Prisma.AtLeast<{
   debtors?: Prisma.DebtorListRelationFilter
   debtEntries?: Prisma.DebtEntryListRelationFilter
   chargingTickets?: Prisma.ChargingTicketListRelationFilter
+  activationCodes?: Prisma.ActivationCodeListRelationFilter
+  paymentRequests?: Prisma.SubscriptionPaymentRequestListRelationFilter
 }, "id">
 
 export type BranchOrderByWithAggregationInput = {
@@ -265,6 +301,9 @@ export type BranchOrderByWithAggregationInput = {
   businessType?: Prisma.SortOrder
   isTrial?: Prisma.SortOrder
   trialExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  subscriptionPlan?: Prisma.SortOrder
+  subscriptionEndDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   _count?: Prisma.BranchCountOrderByAggregateInput
   _max?: Prisma.BranchMaxOrderByAggregateInput
   _min?: Prisma.BranchMinOrderByAggregateInput
@@ -280,6 +319,9 @@ export type BranchScalarWhereWithAggregatesInput = {
   businessType?: Prisma.EnumBusinessTypeWithAggregatesFilter<"Branch"> | $Enums.BusinessType
   isTrial?: Prisma.BoolWithAggregatesFilter<"Branch"> | boolean
   trialExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Branch"> | Date | string | null
+  subscriptionPlan?: Prisma.StringWithAggregatesFilter<"Branch"> | string
+  subscriptionEndDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Branch"> | Date | string | null
+  isActive?: Prisma.BoolWithAggregatesFilter<"Branch"> | boolean
 }
 
 export type BranchCreateInput = {
@@ -289,6 +331,9 @@ export type BranchCreateInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -304,6 +349,8 @@ export type BranchCreateInput = {
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateInput = {
@@ -313,6 +360,9 @@ export type BranchUncheckedCreateInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -328,6 +378,8 @@ export type BranchUncheckedCreateInput = {
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeUncheckedCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUpdateInput = {
@@ -337,6 +389,9 @@ export type BranchUpdateInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -352,6 +407,8 @@ export type BranchUpdateInput = {
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateInput = {
@@ -361,6 +418,9 @@ export type BranchUncheckedUpdateInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -376,6 +436,8 @@ export type BranchUncheckedUpdateInput = {
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUncheckedUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateManyInput = {
@@ -385,6 +447,9 @@ export type BranchCreateManyInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
 }
 
 export type BranchUpdateManyMutationInput = {
@@ -394,6 +459,9 @@ export type BranchUpdateManyMutationInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type BranchUncheckedUpdateManyInput = {
@@ -403,6 +471,9 @@ export type BranchUncheckedUpdateManyInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type BranchCountOrderByAggregateInput = {
@@ -412,6 +483,9 @@ export type BranchCountOrderByAggregateInput = {
   businessType?: Prisma.SortOrder
   isTrial?: Prisma.SortOrder
   trialExpiresAt?: Prisma.SortOrder
+  subscriptionPlan?: Prisma.SortOrder
+  subscriptionEndDate?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
 }
 
 export type BranchMaxOrderByAggregateInput = {
@@ -421,6 +495,9 @@ export type BranchMaxOrderByAggregateInput = {
   businessType?: Prisma.SortOrder
   isTrial?: Prisma.SortOrder
   trialExpiresAt?: Prisma.SortOrder
+  subscriptionPlan?: Prisma.SortOrder
+  subscriptionEndDate?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
 }
 
 export type BranchMinOrderByAggregateInput = {
@@ -430,6 +507,9 @@ export type BranchMinOrderByAggregateInput = {
   businessType?: Prisma.SortOrder
   isTrial?: Prisma.SortOrder
   trialExpiresAt?: Prisma.SortOrder
+  subscriptionPlan?: Prisma.SortOrder
+  subscriptionEndDate?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
 }
 
 export type BranchScalarRelationFilter = {
@@ -670,6 +750,36 @@ export type BranchUpdateOneRequiredWithoutChargingTicketsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BranchUpdateToOneWithWhereWithoutChargingTicketsInput, Prisma.BranchUpdateWithoutChargingTicketsInput>, Prisma.BranchUncheckedUpdateWithoutChargingTicketsInput>
 }
 
+export type BranchCreateNestedOneWithoutActivationCodesInput = {
+  create?: Prisma.XOR<Prisma.BranchCreateWithoutActivationCodesInput, Prisma.BranchUncheckedCreateWithoutActivationCodesInput>
+  connectOrCreate?: Prisma.BranchCreateOrConnectWithoutActivationCodesInput
+  connect?: Prisma.BranchWhereUniqueInput
+}
+
+export type BranchUpdateOneWithoutActivationCodesNestedInput = {
+  create?: Prisma.XOR<Prisma.BranchCreateWithoutActivationCodesInput, Prisma.BranchUncheckedCreateWithoutActivationCodesInput>
+  connectOrCreate?: Prisma.BranchCreateOrConnectWithoutActivationCodesInput
+  upsert?: Prisma.BranchUpsertWithoutActivationCodesInput
+  disconnect?: Prisma.BranchWhereInput | boolean
+  delete?: Prisma.BranchWhereInput | boolean
+  connect?: Prisma.BranchWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BranchUpdateToOneWithWhereWithoutActivationCodesInput, Prisma.BranchUpdateWithoutActivationCodesInput>, Prisma.BranchUncheckedUpdateWithoutActivationCodesInput>
+}
+
+export type BranchCreateNestedOneWithoutPaymentRequestsInput = {
+  create?: Prisma.XOR<Prisma.BranchCreateWithoutPaymentRequestsInput, Prisma.BranchUncheckedCreateWithoutPaymentRequestsInput>
+  connectOrCreate?: Prisma.BranchCreateOrConnectWithoutPaymentRequestsInput
+  connect?: Prisma.BranchWhereUniqueInput
+}
+
+export type BranchUpdateOneRequiredWithoutPaymentRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.BranchCreateWithoutPaymentRequestsInput, Prisma.BranchUncheckedCreateWithoutPaymentRequestsInput>
+  connectOrCreate?: Prisma.BranchCreateOrConnectWithoutPaymentRequestsInput
+  upsert?: Prisma.BranchUpsertWithoutPaymentRequestsInput
+  connect?: Prisma.BranchWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BranchUpdateToOneWithWhereWithoutPaymentRequestsInput, Prisma.BranchUpdateWithoutPaymentRequestsInput>, Prisma.BranchUncheckedUpdateWithoutPaymentRequestsInput>
+}
+
 export type BranchCreateWithoutUsersInput = {
   id?: string
   name: string
@@ -677,6 +787,9 @@ export type BranchCreateWithoutUsersInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
   settings?: Prisma.SettingCreateNestedManyWithoutBranchInput
@@ -691,6 +804,8 @@ export type BranchCreateWithoutUsersInput = {
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutUsersInput = {
@@ -700,6 +815,9 @@ export type BranchUncheckedCreateWithoutUsersInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
   settings?: Prisma.SettingUncheckedCreateNestedManyWithoutBranchInput
@@ -714,6 +832,8 @@ export type BranchUncheckedCreateWithoutUsersInput = {
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeUncheckedCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutUsersInput = {
@@ -739,6 +859,9 @@ export type BranchUpdateWithoutUsersInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
   settings?: Prisma.SettingUpdateManyWithoutBranchNestedInput
@@ -753,6 +876,8 @@ export type BranchUpdateWithoutUsersInput = {
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutUsersInput = {
@@ -762,6 +887,9 @@ export type BranchUncheckedUpdateWithoutUsersInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
   settings?: Prisma.SettingUncheckedUpdateManyWithoutBranchNestedInput
@@ -776,6 +904,8 @@ export type BranchUncheckedUpdateWithoutUsersInput = {
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUncheckedUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutTablesInput = {
@@ -785,6 +915,9 @@ export type BranchCreateWithoutTablesInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
   settings?: Prisma.SettingCreateNestedManyWithoutBranchInput
@@ -799,6 +932,8 @@ export type BranchCreateWithoutTablesInput = {
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutTablesInput = {
@@ -808,6 +943,9 @@ export type BranchUncheckedCreateWithoutTablesInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
   settings?: Prisma.SettingUncheckedCreateNestedManyWithoutBranchInput
@@ -822,6 +960,8 @@ export type BranchUncheckedCreateWithoutTablesInput = {
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeUncheckedCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutTablesInput = {
@@ -847,6 +987,9 @@ export type BranchUpdateWithoutTablesInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
   settings?: Prisma.SettingUpdateManyWithoutBranchNestedInput
@@ -861,6 +1004,8 @@ export type BranchUpdateWithoutTablesInput = {
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutTablesInput = {
@@ -870,6 +1015,9 @@ export type BranchUncheckedUpdateWithoutTablesInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
   settings?: Prisma.SettingUncheckedUpdateManyWithoutBranchNestedInput
@@ -884,6 +1032,8 @@ export type BranchUncheckedUpdateWithoutTablesInput = {
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUncheckedUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutCategoriesInput = {
@@ -893,6 +1043,9 @@ export type BranchCreateWithoutCategoriesInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -907,6 +1060,8 @@ export type BranchCreateWithoutCategoriesInput = {
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutCategoriesInput = {
@@ -916,6 +1071,9 @@ export type BranchUncheckedCreateWithoutCategoriesInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -930,6 +1088,8 @@ export type BranchUncheckedCreateWithoutCategoriesInput = {
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeUncheckedCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutCategoriesInput = {
@@ -955,6 +1115,9 @@ export type BranchUpdateWithoutCategoriesInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -969,6 +1132,8 @@ export type BranchUpdateWithoutCategoriesInput = {
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutCategoriesInput = {
@@ -978,6 +1143,9 @@ export type BranchUncheckedUpdateWithoutCategoriesInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -992,6 +1160,8 @@ export type BranchUncheckedUpdateWithoutCategoriesInput = {
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUncheckedUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutProductsInput = {
@@ -1001,6 +1171,9 @@ export type BranchCreateWithoutProductsInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   settings?: Prisma.SettingCreateNestedManyWithoutBranchInput
@@ -1015,6 +1188,8 @@ export type BranchCreateWithoutProductsInput = {
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutProductsInput = {
@@ -1024,6 +1199,9 @@ export type BranchUncheckedCreateWithoutProductsInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   settings?: Prisma.SettingUncheckedCreateNestedManyWithoutBranchInput
@@ -1038,6 +1216,8 @@ export type BranchUncheckedCreateWithoutProductsInput = {
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeUncheckedCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutProductsInput = {
@@ -1063,6 +1243,9 @@ export type BranchUpdateWithoutProductsInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   settings?: Prisma.SettingUpdateManyWithoutBranchNestedInput
@@ -1077,6 +1260,8 @@ export type BranchUpdateWithoutProductsInput = {
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutProductsInput = {
@@ -1086,6 +1271,9 @@ export type BranchUncheckedUpdateWithoutProductsInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   settings?: Prisma.SettingUncheckedUpdateManyWithoutBranchNestedInput
@@ -1100,6 +1288,8 @@ export type BranchUncheckedUpdateWithoutProductsInput = {
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUncheckedUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutOrdersInput = {
@@ -1109,6 +1299,9 @@ export type BranchCreateWithoutOrdersInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1123,6 +1316,8 @@ export type BranchCreateWithoutOrdersInput = {
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutOrdersInput = {
@@ -1132,6 +1327,9 @@ export type BranchUncheckedCreateWithoutOrdersInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -1146,6 +1344,8 @@ export type BranchUncheckedCreateWithoutOrdersInput = {
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeUncheckedCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutOrdersInput = {
@@ -1171,6 +1371,9 @@ export type BranchUpdateWithoutOrdersInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -1185,6 +1388,8 @@ export type BranchUpdateWithoutOrdersInput = {
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutOrdersInput = {
@@ -1194,6 +1399,9 @@ export type BranchUncheckedUpdateWithoutOrdersInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -1208,6 +1416,8 @@ export type BranchUncheckedUpdateWithoutOrdersInput = {
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUncheckedUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutInvoicesInput = {
@@ -1217,6 +1427,9 @@ export type BranchCreateWithoutInvoicesInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1231,6 +1444,8 @@ export type BranchCreateWithoutInvoicesInput = {
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutInvoicesInput = {
@@ -1240,6 +1455,9 @@ export type BranchUncheckedCreateWithoutInvoicesInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -1254,6 +1472,8 @@ export type BranchUncheckedCreateWithoutInvoicesInput = {
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeUncheckedCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutInvoicesInput = {
@@ -1279,6 +1499,9 @@ export type BranchUpdateWithoutInvoicesInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -1293,6 +1516,8 @@ export type BranchUpdateWithoutInvoicesInput = {
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutInvoicesInput = {
@@ -1302,6 +1527,9 @@ export type BranchUncheckedUpdateWithoutInvoicesInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -1316,6 +1544,8 @@ export type BranchUncheckedUpdateWithoutInvoicesInput = {
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUncheckedUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutSuppliersInput = {
@@ -1325,6 +1555,9 @@ export type BranchCreateWithoutSuppliersInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1339,6 +1572,8 @@ export type BranchCreateWithoutSuppliersInput = {
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutSuppliersInput = {
@@ -1348,6 +1583,9 @@ export type BranchUncheckedCreateWithoutSuppliersInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -1362,6 +1600,8 @@ export type BranchUncheckedCreateWithoutSuppliersInput = {
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeUncheckedCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutSuppliersInput = {
@@ -1387,6 +1627,9 @@ export type BranchUpdateWithoutSuppliersInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -1401,6 +1644,8 @@ export type BranchUpdateWithoutSuppliersInput = {
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutSuppliersInput = {
@@ -1410,6 +1655,9 @@ export type BranchUncheckedUpdateWithoutSuppliersInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -1424,6 +1672,8 @@ export type BranchUncheckedUpdateWithoutSuppliersInput = {
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUncheckedUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutPurchasesInput = {
@@ -1433,6 +1683,9 @@ export type BranchCreateWithoutPurchasesInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1447,6 +1700,8 @@ export type BranchCreateWithoutPurchasesInput = {
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutPurchasesInput = {
@@ -1456,6 +1711,9 @@ export type BranchUncheckedCreateWithoutPurchasesInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -1470,6 +1728,8 @@ export type BranchUncheckedCreateWithoutPurchasesInput = {
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeUncheckedCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutPurchasesInput = {
@@ -1495,6 +1755,9 @@ export type BranchUpdateWithoutPurchasesInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -1509,6 +1772,8 @@ export type BranchUpdateWithoutPurchasesInput = {
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutPurchasesInput = {
@@ -1518,6 +1783,9 @@ export type BranchUncheckedUpdateWithoutPurchasesInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -1532,6 +1800,8 @@ export type BranchUncheckedUpdateWithoutPurchasesInput = {
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUncheckedUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutMovementsInput = {
@@ -1541,6 +1811,9 @@ export type BranchCreateWithoutMovementsInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1555,6 +1828,8 @@ export type BranchCreateWithoutMovementsInput = {
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutMovementsInput = {
@@ -1564,6 +1839,9 @@ export type BranchUncheckedCreateWithoutMovementsInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -1578,6 +1856,8 @@ export type BranchUncheckedCreateWithoutMovementsInput = {
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeUncheckedCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutMovementsInput = {
@@ -1603,6 +1883,9 @@ export type BranchUpdateWithoutMovementsInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -1617,6 +1900,8 @@ export type BranchUpdateWithoutMovementsInput = {
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutMovementsInput = {
@@ -1626,6 +1911,9 @@ export type BranchUncheckedUpdateWithoutMovementsInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -1640,6 +1928,8 @@ export type BranchUncheckedUpdateWithoutMovementsInput = {
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUncheckedUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutExpensesInput = {
@@ -1649,6 +1939,9 @@ export type BranchCreateWithoutExpensesInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1663,6 +1956,8 @@ export type BranchCreateWithoutExpensesInput = {
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutExpensesInput = {
@@ -1672,6 +1967,9 @@ export type BranchUncheckedCreateWithoutExpensesInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -1686,6 +1984,8 @@ export type BranchUncheckedCreateWithoutExpensesInput = {
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeUncheckedCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutExpensesInput = {
@@ -1711,6 +2011,9 @@ export type BranchUpdateWithoutExpensesInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -1725,6 +2028,8 @@ export type BranchUpdateWithoutExpensesInput = {
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutExpensesInput = {
@@ -1734,6 +2039,9 @@ export type BranchUncheckedUpdateWithoutExpensesInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -1748,6 +2056,8 @@ export type BranchUncheckedUpdateWithoutExpensesInput = {
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUncheckedUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutSettingsInput = {
@@ -1757,6 +2067,9 @@ export type BranchCreateWithoutSettingsInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1771,6 +2084,8 @@ export type BranchCreateWithoutSettingsInput = {
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutSettingsInput = {
@@ -1780,6 +2095,9 @@ export type BranchUncheckedCreateWithoutSettingsInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -1794,6 +2112,8 @@ export type BranchUncheckedCreateWithoutSettingsInput = {
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeUncheckedCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutSettingsInput = {
@@ -1819,6 +2139,9 @@ export type BranchUpdateWithoutSettingsInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -1833,6 +2156,8 @@ export type BranchUpdateWithoutSettingsInput = {
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutSettingsInput = {
@@ -1842,6 +2167,9 @@ export type BranchUncheckedUpdateWithoutSettingsInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -1856,6 +2184,8 @@ export type BranchUncheckedUpdateWithoutSettingsInput = {
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUncheckedUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutLogsInput = {
@@ -1865,6 +2195,9 @@ export type BranchCreateWithoutLogsInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1879,6 +2212,8 @@ export type BranchCreateWithoutLogsInput = {
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutLogsInput = {
@@ -1888,6 +2223,9 @@ export type BranchUncheckedCreateWithoutLogsInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -1902,6 +2240,8 @@ export type BranchUncheckedCreateWithoutLogsInput = {
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeUncheckedCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutLogsInput = {
@@ -1927,6 +2267,9 @@ export type BranchUpdateWithoutLogsInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -1941,6 +2284,8 @@ export type BranchUpdateWithoutLogsInput = {
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutLogsInput = {
@@ -1950,6 +2295,9 @@ export type BranchUncheckedUpdateWithoutLogsInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -1964,6 +2312,8 @@ export type BranchUncheckedUpdateWithoutLogsInput = {
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUncheckedUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutDebtorsInput = {
@@ -1973,6 +2323,9 @@ export type BranchCreateWithoutDebtorsInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -1987,6 +2340,8 @@ export type BranchCreateWithoutDebtorsInput = {
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutDebtorsInput = {
@@ -1996,6 +2351,9 @@ export type BranchUncheckedCreateWithoutDebtorsInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -2010,6 +2368,8 @@ export type BranchUncheckedCreateWithoutDebtorsInput = {
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeUncheckedCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutDebtorsInput = {
@@ -2035,6 +2395,9 @@ export type BranchUpdateWithoutDebtorsInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -2049,6 +2412,8 @@ export type BranchUpdateWithoutDebtorsInput = {
   movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutDebtorsInput = {
@@ -2058,6 +2423,9 @@ export type BranchUncheckedUpdateWithoutDebtorsInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -2072,6 +2440,8 @@ export type BranchUncheckedUpdateWithoutDebtorsInput = {
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUncheckedUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutDebtEntriesInput = {
@@ -2081,6 +2451,9 @@ export type BranchCreateWithoutDebtEntriesInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -2095,6 +2468,8 @@ export type BranchCreateWithoutDebtEntriesInput = {
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutDebtEntriesInput = {
@@ -2104,6 +2479,9 @@ export type BranchUncheckedCreateWithoutDebtEntriesInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -2118,6 +2496,8 @@ export type BranchUncheckedCreateWithoutDebtEntriesInput = {
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeUncheckedCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutDebtEntriesInput = {
@@ -2143,6 +2523,9 @@ export type BranchUpdateWithoutDebtEntriesInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -2157,6 +2540,8 @@ export type BranchUpdateWithoutDebtEntriesInput = {
   movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutDebtEntriesInput = {
@@ -2166,6 +2551,9 @@ export type BranchUncheckedUpdateWithoutDebtEntriesInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -2180,6 +2568,8 @@ export type BranchUncheckedUpdateWithoutDebtEntriesInput = {
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUncheckedUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutChargingTicketsInput = {
@@ -2189,6 +2579,9 @@ export type BranchCreateWithoutChargingTicketsInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductCreateNestedManyWithoutBranchInput
@@ -2203,6 +2596,8 @@ export type BranchCreateWithoutChargingTicketsInput = {
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutChargingTicketsInput = {
@@ -2212,6 +2607,9 @@ export type BranchUncheckedCreateWithoutChargingTicketsInput = {
   businessType?: $Enums.BusinessType
   isTrial?: boolean
   trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
   tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
@@ -2226,6 +2624,8 @@ export type BranchUncheckedCreateWithoutChargingTicketsInput = {
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
   debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
   debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeUncheckedCreateNestedManyWithoutUsedByBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutChargingTicketsInput = {
@@ -2251,6 +2651,9 @@ export type BranchUpdateWithoutChargingTicketsInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
@@ -2265,6 +2668,8 @@ export type BranchUpdateWithoutChargingTicketsInput = {
   movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutChargingTicketsInput = {
@@ -2274,6 +2679,9 @@ export type BranchUncheckedUpdateWithoutChargingTicketsInput = {
   businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
   isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
   tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
@@ -2288,6 +2696,264 @@ export type BranchUncheckedUpdateWithoutChargingTicketsInput = {
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
   debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
   debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUncheckedUpdateManyWithoutUsedByBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchNestedInput
+}
+
+export type BranchCreateWithoutActivationCodesInput = {
+  id?: string
+  name: string
+  currency?: string
+  businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
+  users?: Prisma.UserCreateNestedManyWithoutBranchInput
+  tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
+  products?: Prisma.ProductCreateNestedManyWithoutBranchInput
+  settings?: Prisma.SettingCreateNestedManyWithoutBranchInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutBranchInput
+  orders?: Prisma.OrderCreateNestedManyWithoutBranchInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutBranchInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutBranchInput
+  purchases?: Prisma.PurchaseCreateNestedManyWithoutBranchInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
+  logs?: Prisma.ActivityLogCreateNestedManyWithoutBranchInput
+  movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
+  debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
+  debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestCreateNestedManyWithoutBranchInput
+}
+
+export type BranchUncheckedCreateWithoutActivationCodesInput = {
+  id?: string
+  name: string
+  currency?: string
+  businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
+  tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
+  settings?: Prisma.SettingUncheckedCreateNestedManyWithoutBranchInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutBranchInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutBranchInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBranchInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutBranchInput
+  purchases?: Prisma.PurchaseUncheckedCreateNestedManyWithoutBranchInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
+  logs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutBranchInput
+  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
+  debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
+  debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedCreateNestedManyWithoutBranchInput
+}
+
+export type BranchCreateOrConnectWithoutActivationCodesInput = {
+  where: Prisma.BranchWhereUniqueInput
+  create: Prisma.XOR<Prisma.BranchCreateWithoutActivationCodesInput, Prisma.BranchUncheckedCreateWithoutActivationCodesInput>
+}
+
+export type BranchUpsertWithoutActivationCodesInput = {
+  update: Prisma.XOR<Prisma.BranchUpdateWithoutActivationCodesInput, Prisma.BranchUncheckedUpdateWithoutActivationCodesInput>
+  create: Prisma.XOR<Prisma.BranchCreateWithoutActivationCodesInput, Prisma.BranchUncheckedCreateWithoutActivationCodesInput>
+  where?: Prisma.BranchWhereInput
+}
+
+export type BranchUpdateToOneWithWhereWithoutActivationCodesInput = {
+  where?: Prisma.BranchWhereInput
+  data: Prisma.XOR<Prisma.BranchUpdateWithoutActivationCodesInput, Prisma.BranchUncheckedUpdateWithoutActivationCodesInput>
+}
+
+export type BranchUpdateWithoutActivationCodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  users?: Prisma.UserUpdateManyWithoutBranchNestedInput
+  tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
+  products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
+  settings?: Prisma.SettingUpdateManyWithoutBranchNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutBranchNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutBranchNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutBranchNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutBranchNestedInput
+  purchases?: Prisma.PurchaseUpdateManyWithoutBranchNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
+  logs?: Prisma.ActivityLogUpdateManyWithoutBranchNestedInput
+  movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
+  debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
+  debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUpdateManyWithoutBranchNestedInput
+}
+
+export type BranchUncheckedUpdateWithoutActivationCodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
+  tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
+  settings?: Prisma.SettingUncheckedUpdateManyWithoutBranchNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutBranchNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutBranchNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBranchNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutBranchNestedInput
+  purchases?: Prisma.PurchaseUncheckedUpdateManyWithoutBranchNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutBranchNestedInput
+  logs?: Prisma.ActivityLogUncheckedUpdateManyWithoutBranchNestedInput
+  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
+  debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
+  debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
+  paymentRequests?: Prisma.SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchNestedInput
+}
+
+export type BranchCreateWithoutPaymentRequestsInput = {
+  id?: string
+  name: string
+  currency?: string
+  businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
+  users?: Prisma.UserCreateNestedManyWithoutBranchInput
+  tables?: Prisma.DiningTableCreateNestedManyWithoutBranchInput
+  products?: Prisma.ProductCreateNestedManyWithoutBranchInput
+  settings?: Prisma.SettingCreateNestedManyWithoutBranchInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutBranchInput
+  orders?: Prisma.OrderCreateNestedManyWithoutBranchInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutBranchInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutBranchInput
+  purchases?: Prisma.PurchaseCreateNestedManyWithoutBranchInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
+  logs?: Prisma.ActivityLogCreateNestedManyWithoutBranchInput
+  movements?: Prisma.InventoryMovementCreateNestedManyWithoutBranchInput
+  debtors?: Prisma.DebtorCreateNestedManyWithoutBranchInput
+  debtEntries?: Prisma.DebtEntryCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeCreateNestedManyWithoutUsedByBranchInput
+}
+
+export type BranchUncheckedCreateWithoutPaymentRequestsInput = {
+  id?: string
+  name: string
+  currency?: string
+  businessType?: $Enums.BusinessType
+  isTrial?: boolean
+  trialExpiresAt?: Date | string | null
+  subscriptionPlan?: string
+  subscriptionEndDate?: Date | string | null
+  isActive?: boolean
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
+  tables?: Prisma.DiningTableUncheckedCreateNestedManyWithoutBranchInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
+  settings?: Prisma.SettingUncheckedCreateNestedManyWithoutBranchInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutBranchInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutBranchInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBranchInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutBranchInput
+  purchases?: Prisma.PurchaseUncheckedCreateNestedManyWithoutBranchInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
+  logs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutBranchInput
+  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutBranchInput
+  debtors?: Prisma.DebtorUncheckedCreateNestedManyWithoutBranchInput
+  debtEntries?: Prisma.DebtEntryUncheckedCreateNestedManyWithoutBranchInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedCreateNestedManyWithoutBranchInput
+  activationCodes?: Prisma.ActivationCodeUncheckedCreateNestedManyWithoutUsedByBranchInput
+}
+
+export type BranchCreateOrConnectWithoutPaymentRequestsInput = {
+  where: Prisma.BranchWhereUniqueInput
+  create: Prisma.XOR<Prisma.BranchCreateWithoutPaymentRequestsInput, Prisma.BranchUncheckedCreateWithoutPaymentRequestsInput>
+}
+
+export type BranchUpsertWithoutPaymentRequestsInput = {
+  update: Prisma.XOR<Prisma.BranchUpdateWithoutPaymentRequestsInput, Prisma.BranchUncheckedUpdateWithoutPaymentRequestsInput>
+  create: Prisma.XOR<Prisma.BranchCreateWithoutPaymentRequestsInput, Prisma.BranchUncheckedCreateWithoutPaymentRequestsInput>
+  where?: Prisma.BranchWhereInput
+}
+
+export type BranchUpdateToOneWithWhereWithoutPaymentRequestsInput = {
+  where?: Prisma.BranchWhereInput
+  data: Prisma.XOR<Prisma.BranchUpdateWithoutPaymentRequestsInput, Prisma.BranchUncheckedUpdateWithoutPaymentRequestsInput>
+}
+
+export type BranchUpdateWithoutPaymentRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  users?: Prisma.UserUpdateManyWithoutBranchNestedInput
+  tables?: Prisma.DiningTableUpdateManyWithoutBranchNestedInput
+  products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
+  settings?: Prisma.SettingUpdateManyWithoutBranchNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutBranchNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutBranchNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutBranchNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutBranchNestedInput
+  purchases?: Prisma.PurchaseUpdateManyWithoutBranchNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
+  logs?: Prisma.ActivityLogUpdateManyWithoutBranchNestedInput
+  movements?: Prisma.InventoryMovementUpdateManyWithoutBranchNestedInput
+  debtors?: Prisma.DebtorUpdateManyWithoutBranchNestedInput
+  debtEntries?: Prisma.DebtEntryUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUpdateManyWithoutUsedByBranchNestedInput
+}
+
+export type BranchUncheckedUpdateWithoutPaymentRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  businessType?: Prisma.EnumBusinessTypeFieldUpdateOperationsInput | $Enums.BusinessType
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trialExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionPlan?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
+  tables?: Prisma.DiningTableUncheckedUpdateManyWithoutBranchNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
+  settings?: Prisma.SettingUncheckedUpdateManyWithoutBranchNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutBranchNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutBranchNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBranchNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutBranchNestedInput
+  purchases?: Prisma.PurchaseUncheckedUpdateManyWithoutBranchNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutBranchNestedInput
+  logs?: Prisma.ActivityLogUncheckedUpdateManyWithoutBranchNestedInput
+  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutBranchNestedInput
+  debtors?: Prisma.DebtorUncheckedUpdateManyWithoutBranchNestedInput
+  debtEntries?: Prisma.DebtEntryUncheckedUpdateManyWithoutBranchNestedInput
+  chargingTickets?: Prisma.ChargingTicketUncheckedUpdateManyWithoutBranchNestedInput
+  activationCodes?: Prisma.ActivationCodeUncheckedUpdateManyWithoutUsedByBranchNestedInput
 }
 
 
@@ -2311,6 +2977,8 @@ export type BranchCountOutputType = {
   debtors: number
   debtEntries: number
   chargingTickets: number
+  activationCodes: number
+  paymentRequests: number
 }
 
 export type BranchCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2329,6 +2997,8 @@ export type BranchCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   debtors?: boolean | BranchCountOutputTypeCountDebtorsArgs
   debtEntries?: boolean | BranchCountOutputTypeCountDebtEntriesArgs
   chargingTickets?: boolean | BranchCountOutputTypeCountChargingTicketsArgs
+  activationCodes?: boolean | BranchCountOutputTypeCountActivationCodesArgs
+  paymentRequests?: boolean | BranchCountOutputTypeCountPaymentRequestsArgs
 }
 
 /**
@@ -2446,6 +3116,20 @@ export type BranchCountOutputTypeCountChargingTicketsArgs<ExtArgs extends runtim
   where?: Prisma.ChargingTicketWhereInput
 }
 
+/**
+ * BranchCountOutputType without action
+ */
+export type BranchCountOutputTypeCountActivationCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ActivationCodeWhereInput
+}
+
+/**
+ * BranchCountOutputType without action
+ */
+export type BranchCountOutputTypeCountPaymentRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SubscriptionPaymentRequestWhereInput
+}
+
 
 export type BranchSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2454,6 +3138,9 @@ export type BranchSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   businessType?: boolean
   isTrial?: boolean
   trialExpiresAt?: boolean
+  subscriptionPlan?: boolean
+  subscriptionEndDate?: boolean
+  isActive?: boolean
   users?: boolean | Prisma.Branch$usersArgs<ExtArgs>
   tables?: boolean | Prisma.Branch$tablesArgs<ExtArgs>
   products?: boolean | Prisma.Branch$productsArgs<ExtArgs>
@@ -2469,6 +3156,8 @@ export type BranchSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   debtors?: boolean | Prisma.Branch$debtorsArgs<ExtArgs>
   debtEntries?: boolean | Prisma.Branch$debtEntriesArgs<ExtArgs>
   chargingTickets?: boolean | Prisma.Branch$chargingTicketsArgs<ExtArgs>
+  activationCodes?: boolean | Prisma.Branch$activationCodesArgs<ExtArgs>
+  paymentRequests?: boolean | Prisma.Branch$paymentRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.BranchCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["branch"]>
 
@@ -2479,6 +3168,9 @@ export type BranchSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   businessType?: boolean
   isTrial?: boolean
   trialExpiresAt?: boolean
+  subscriptionPlan?: boolean
+  subscriptionEndDate?: boolean
+  isActive?: boolean
 }, ExtArgs["result"]["branch"]>
 
 export type BranchSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2488,6 +3180,9 @@ export type BranchSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   businessType?: boolean
   isTrial?: boolean
   trialExpiresAt?: boolean
+  subscriptionPlan?: boolean
+  subscriptionEndDate?: boolean
+  isActive?: boolean
 }, ExtArgs["result"]["branch"]>
 
 export type BranchSelectScalar = {
@@ -2497,9 +3192,12 @@ export type BranchSelectScalar = {
   businessType?: boolean
   isTrial?: boolean
   trialExpiresAt?: boolean
+  subscriptionPlan?: boolean
+  subscriptionEndDate?: boolean
+  isActive?: boolean
 }
 
-export type BranchOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "currency" | "businessType" | "isTrial" | "trialExpiresAt", ExtArgs["result"]["branch"]>
+export type BranchOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "currency" | "businessType" | "isTrial" | "trialExpiresAt" | "subscriptionPlan" | "subscriptionEndDate" | "isActive", ExtArgs["result"]["branch"]>
 export type BranchInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   users?: boolean | Prisma.Branch$usersArgs<ExtArgs>
   tables?: boolean | Prisma.Branch$tablesArgs<ExtArgs>
@@ -2516,6 +3214,8 @@ export type BranchInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   debtors?: boolean | Prisma.Branch$debtorsArgs<ExtArgs>
   debtEntries?: boolean | Prisma.Branch$debtEntriesArgs<ExtArgs>
   chargingTickets?: boolean | Prisma.Branch$chargingTicketsArgs<ExtArgs>
+  activationCodes?: boolean | Prisma.Branch$activationCodesArgs<ExtArgs>
+  paymentRequests?: boolean | Prisma.Branch$paymentRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.BranchCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BranchIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2539,6 +3239,8 @@ export type $BranchPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     debtors: Prisma.$DebtorPayload<ExtArgs>[]
     debtEntries: Prisma.$DebtEntryPayload<ExtArgs>[]
     chargingTickets: Prisma.$ChargingTicketPayload<ExtArgs>[]
+    activationCodes: Prisma.$ActivationCodePayload<ExtArgs>[]
+    paymentRequests: Prisma.$SubscriptionPaymentRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2547,6 +3249,9 @@ export type $BranchPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     businessType: $Enums.BusinessType
     isTrial: boolean
     trialExpiresAt: Date | null
+    subscriptionPlan: string
+    subscriptionEndDate: Date | null
+    isActive: boolean
   }, ExtArgs["result"]["branch"]>
   composites: {}
 }
@@ -2956,6 +3661,8 @@ export interface Prisma__BranchClient<T, Null = never, ExtArgs extends runtime.T
   debtors<T extends Prisma.Branch$debtorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Branch$debtorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebtorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   debtEntries<T extends Prisma.Branch$debtEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Branch$debtEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebtEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   chargingTickets<T extends Prisma.Branch$chargingTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Branch$chargingTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChargingTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  activationCodes<T extends Prisma.Branch$activationCodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Branch$activationCodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivationCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  paymentRequests<T extends Prisma.Branch$paymentRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Branch$paymentRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionPaymentRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2991,6 +3698,9 @@ export interface BranchFieldRefs {
   readonly businessType: Prisma.FieldRef<"Branch", 'BusinessType'>
   readonly isTrial: Prisma.FieldRef<"Branch", 'Boolean'>
   readonly trialExpiresAt: Prisma.FieldRef<"Branch", 'DateTime'>
+  readonly subscriptionPlan: Prisma.FieldRef<"Branch", 'String'>
+  readonly subscriptionEndDate: Prisma.FieldRef<"Branch", 'DateTime'>
+  readonly isActive: Prisma.FieldRef<"Branch", 'Boolean'>
 }
     
 
@@ -3741,6 +4451,54 @@ export type Branch$chargingTicketsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.ChargingTicketScalarFieldEnum | Prisma.ChargingTicketScalarFieldEnum[]
+}
+
+/**
+ * Branch.activationCodes
+ */
+export type Branch$activationCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ActivationCode
+   */
+  select?: Prisma.ActivationCodeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ActivationCode
+   */
+  omit?: Prisma.ActivationCodeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ActivationCodeInclude<ExtArgs> | null
+  where?: Prisma.ActivationCodeWhereInput
+  orderBy?: Prisma.ActivationCodeOrderByWithRelationInput | Prisma.ActivationCodeOrderByWithRelationInput[]
+  cursor?: Prisma.ActivationCodeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ActivationCodeScalarFieldEnum | Prisma.ActivationCodeScalarFieldEnum[]
+}
+
+/**
+ * Branch.paymentRequests
+ */
+export type Branch$paymentRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SubscriptionPaymentRequest
+   */
+  select?: Prisma.SubscriptionPaymentRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SubscriptionPaymentRequest
+   */
+  omit?: Prisma.SubscriptionPaymentRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SubscriptionPaymentRequestInclude<ExtArgs> | null
+  where?: Prisma.SubscriptionPaymentRequestWhereInput
+  orderBy?: Prisma.SubscriptionPaymentRequestOrderByWithRelationInput | Prisma.SubscriptionPaymentRequestOrderByWithRelationInput[]
+  cursor?: Prisma.SubscriptionPaymentRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SubscriptionPaymentRequestScalarFieldEnum | Prisma.SubscriptionPaymentRequestScalarFieldEnum[]
 }
 
 /**

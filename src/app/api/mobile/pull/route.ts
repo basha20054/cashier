@@ -20,6 +20,10 @@ export async function GET(req: Request) {
       currency: auth.currency,
       isTrial: auth.isTrial,
       trialExpiresAt: auth.trialExpiresAt,
+      subscriptionPlan: auth.subscriptionPlan,
+      subscriptionEndDate: auth.subscriptionEndDate,
+      isActive: auth.isActive,
+      subscriptionSig: auth.subscriptionSig,
     },
     snapshot,
   });

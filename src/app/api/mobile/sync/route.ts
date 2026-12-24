@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { getPaymentProvider } from "@/lib/payment-providers";
 import { recordDebtCharge } from "@/lib/debt";
 import { authenticateMobileBearer, mobileJson, mobileOptions } from "@/lib/mobile-auth";
+import { computeSubscriptionStatus } from "@/lib/subscription";
 
 const isUnique = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
 
@@ -45,6 +46,16 @@ export async function POST(req: Request) {
 
   try {
     if (kind === "SALE") {
+      const sub = computeSubscriptionStatus({
+        isActive: user.isActive,
+        isTrial: user.isTrial,
+        trialExpiresAt: user.trialExpiresAt,
+        subscriptionPlan: user.subscriptionPlan,
+        subscriptionEndDate: user.subscriptionEndDate,
+      });
+      if (!sub.canCreateInvoices) {
+        return mobileJson({ error: "الحساب في وضع القراءة فقط. يرجى تجديد الاشتراك لإصدار فواتير جديدة.", code: "READ_ONLY" }, 403);
+      }
       const parsed = saleSchema.safeParse(payload);
       if (!parsed.success) return mobileJson({ error: "بيانات الفاتورة غير صالحة" }, 400);
       const data = parsed.data;

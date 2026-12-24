@@ -151,3 +151,13 @@ export type TrialClaim = Prisma.TrialClaimModel
  * 
  */
 export type ChargingTicket = Prisma.ChargingTicketModel
+/**
+ * Model ActivationCode
+ * 
+ */
+export type ActivationCode = Prisma.ActivationCodeModel
+/**
+ * Model SubscriptionPaymentRequest
+ * 
+ */
+export type SubscriptionPaymentRequest = Prisma.SubscriptionPaymentRequestModel

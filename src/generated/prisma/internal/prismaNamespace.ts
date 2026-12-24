@@ -418,7 +418,9 @@ export const ModelName = {
   Debtor: 'Debtor',
   DebtEntry: 'DebtEntry',
   TrialClaim: 'TrialClaim',
-  ChargingTicket: 'ChargingTicket'
+  ChargingTicket: 'ChargingTicket',
+  ActivationCode: 'ActivationCode',
+  SubscriptionPaymentRequest: 'SubscriptionPaymentRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -434,7 +436,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "branch" | "user" | "session" | "diningTable" | "category" | "product" | "order" | "orderItem" | "invoice" | "invoiceItem" | "payment" | "supplier" | "purchase" | "purchaseItem" | "inventoryMovement" | "expense" | "setting" | "activityLog" | "debtor" | "debtEntry" | "trialClaim" | "chargingTicket"
+    modelProps: "branch" | "user" | "session" | "diningTable" | "category" | "product" | "order" | "orderItem" | "invoice" | "invoiceItem" | "payment" | "supplier" | "purchase" | "purchaseItem" | "inventoryMovement" | "expense" | "setting" | "activityLog" | "debtor" | "debtEntry" | "trialClaim" | "chargingTicket" | "activationCode" | "subscriptionPaymentRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2066,6 +2068,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ActivationCode: {
+      payload: Prisma.$ActivationCodePayload<ExtArgs>
+      fields: Prisma.ActivationCodeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ActivationCodeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivationCodePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ActivationCodeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivationCodePayload>
+        }
+        findFirst: {
+          args: Prisma.ActivationCodeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivationCodePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ActivationCodeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivationCodePayload>
+        }
+        findMany: {
+          args: Prisma.ActivationCodeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivationCodePayload>[]
+        }
+        create: {
+          args: Prisma.ActivationCodeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivationCodePayload>
+        }
+        createMany: {
+          args: Prisma.ActivationCodeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ActivationCodeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivationCodePayload>[]
+        }
+        delete: {
+          args: Prisma.ActivationCodeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivationCodePayload>
+        }
+        update: {
+          args: Prisma.ActivationCodeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivationCodePayload>
+        }
+        deleteMany: {
+          args: Prisma.ActivationCodeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ActivationCodeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ActivationCodeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivationCodePayload>[]
+        }
+        upsert: {
+          args: Prisma.ActivationCodeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivationCodePayload>
+        }
+        aggregate: {
+          args: Prisma.ActivationCodeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateActivationCode>
+        }
+        groupBy: {
+          args: Prisma.ActivationCodeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ActivationCodeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ActivationCodeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ActivationCodeCountAggregateOutputType> | number
+        }
+      }
+    }
+    SubscriptionPaymentRequest: {
+      payload: Prisma.$SubscriptionPaymentRequestPayload<ExtArgs>
+      fields: Prisma.SubscriptionPaymentRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SubscriptionPaymentRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionPaymentRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SubscriptionPaymentRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionPaymentRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.SubscriptionPaymentRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionPaymentRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SubscriptionPaymentRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionPaymentRequestPayload>
+        }
+        findMany: {
+          args: Prisma.SubscriptionPaymentRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionPaymentRequestPayload>[]
+        }
+        create: {
+          args: Prisma.SubscriptionPaymentRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionPaymentRequestPayload>
+        }
+        createMany: {
+          args: Prisma.SubscriptionPaymentRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SubscriptionPaymentRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionPaymentRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.SubscriptionPaymentRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionPaymentRequestPayload>
+        }
+        update: {
+          args: Prisma.SubscriptionPaymentRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionPaymentRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.SubscriptionPaymentRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SubscriptionPaymentRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SubscriptionPaymentRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionPaymentRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.SubscriptionPaymentRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SubscriptionPaymentRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.SubscriptionPaymentRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSubscriptionPaymentRequest>
+        }
+        groupBy: {
+          args: Prisma.SubscriptionPaymentRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SubscriptionPaymentRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SubscriptionPaymentRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SubscriptionPaymentRequestCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2111,7 +2261,10 @@ export const BranchScalarFieldEnum = {
   currency: 'currency',
   businessType: 'businessType',
   isTrial: 'isTrial',
-  trialExpiresAt: 'trialExpiresAt'
+  trialExpiresAt: 'trialExpiresAt',
+  subscriptionPlan: 'subscriptionPlan',
+  subscriptionEndDate: 'subscriptionEndDate',
+  isActive: 'isActive'
 } as const
 
 export type BranchScalarFieldEnum = (typeof BranchScalarFieldEnum)[keyof typeof BranchScalarFieldEnum]
@@ -2403,6 +2556,37 @@ export const ChargingTicketScalarFieldEnum = {
 } as const
 
 export type ChargingTicketScalarFieldEnum = (typeof ChargingTicketScalarFieldEnum)[keyof typeof ChargingTicketScalarFieldEnum]
+
+
+export const ActivationCodeScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  plan: 'plan',
+  durationDays: 'durationDays',
+  maxDevices: 'maxDevices',
+  usedByBranchId: 'usedByBranchId',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ActivationCodeScalarFieldEnum = (typeof ActivationCodeScalarFieldEnum)[keyof typeof ActivationCodeScalarFieldEnum]
+
+
+export const SubscriptionPaymentRequestScalarFieldEnum = {
+  id: 'id',
+  branchId: 'branchId',
+  plan: 'plan',
+  billingCycle: 'billingCycle',
+  paymentMethod: 'paymentMethod',
+  amountCents: 'amountCents',
+  receiptImageUrl: 'receiptImageUrl',
+  note: 'note',
+  status: 'status',
+  createdAt: 'createdAt',
+  reviewedAt: 'reviewedAt'
+} as const
+
+export type SubscriptionPaymentRequestScalarFieldEnum = (typeof SubscriptionPaymentRequestScalarFieldEnum)[keyof typeof SubscriptionPaymentRequestScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2820,6 +3004,8 @@ export type GlobalOmitConfig = {
   debtEntry?: Prisma.DebtEntryOmit
   trialClaim?: Prisma.TrialClaimOmit
   chargingTicket?: Prisma.ChargingTicketOmit
+  activationCode?: Prisma.ActivationCodeOmit
+  subscriptionPaymentRequest?: Prisma.SubscriptionPaymentRequestOmit
 }
 
 /* Types for Logging */
