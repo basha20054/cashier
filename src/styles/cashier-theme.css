@@ -127,6 +127,9 @@ html, body {
   user-select: text;
   -webkit-user-select: text;
   font-size: max(16px, 0.875rem);
+  background: var(--ck-surface);
+  color: var(--ck-text);
+  font-family: inherit;
 }
 .cashier-app *,
 .cashier-app *::before,
@@ -183,7 +186,8 @@ html, body {
    ========================================================================== */
 .ck-header {
   position: relative;
-  overflow: hidden;
+  overflow: visible;
+  z-index: 20;
   color: var(--ck-on-dark);
   background:
     radial-gradient(120% 80% at 100% 0%, rgba(255, 255, 255, 0.10), transparent 60%),
@@ -196,7 +200,7 @@ html, body {
 
 .ck-header__top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--ck-space-3);
 }
@@ -382,6 +386,11 @@ html, body {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--ck-space-2);
+}
+.ck-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ck-space-3);
 }
 .ck-tile {
   --tile-bg: var(--ck-emerald-700);

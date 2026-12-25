@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import type { LocalAccount } from "../types";
 import { API_BASE } from "../store";
+import { MANAGER_TRANSFER_ACCOUNTS, type TransferMethodId } from "../paymentConfig";
 
 const PLANS = [
   { id: "BASIC" as const, name: "الباقة الأساسية", desc: "محل واحد · جهاز واحد", monthly: 149, yearly: 799 },
@@ -32,7 +33,8 @@ export function SubscriptionModal({
   const [code, setCode] = useState("");
   const [plan, setPlan] = useState<"BASIC" | "PRO">("BASIC");
   const [cycle, setCycle] = useState<"MONTHLY" | "YEARLY">("MONTHLY");
-  const [method, setMethod] = useState<"PALPAY" | "JAWWAL_PAY" | "BANK_TRANSFER" | "IBURAQ">("PALPAY");
+  const [method, setMethod] = useState<TransferMethodId>("PALPAY");
+  const [copied, setCopied] = useState(false);
   const [receiptUrl, setReceiptUrl] = useState("");
   const [shopInput, setShopInput] = useState(account?.shopName ?? "");
   const [note, setNote] = useState("");
@@ -41,7 +43,18 @@ export function SubscriptionModal({
 
   const selectedPlan = PLANS.find((p) => p.id === plan)!;
   const selectedChannel = CHANNELS.find((c) => c.id === method)!;
+  const transferInfo = MANAGER_TRANSFER_ACCOUNTS[method];
   const price = cycle === "YEARLY" ? selectedPlan.yearly : selectedPlan.monthly;
+
+  const handleCopyNumber = async (num: string) => {
+    try {
+      await navigator.clipboard?.writeText(num);
+    } catch {
+      // fallback ignored
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
 
   const openWhatsAppWithReceipt = (requestId?: string) => {
     const shopLabel = account?.shopName || shopInput.trim() || "عميل جديد";
@@ -313,7 +326,10 @@ export function SubscriptionModal({
                 <button
                   key={ch.id}
                   type="button"
-                  onClick={() => setMethod(ch.id)}
+                  onClick={() => {
+                    setMethod(ch.id);
+                    setCopied(false);
+                  }}
                   style={{
                     padding: 8,
                     borderRadius: 10,
@@ -327,6 +343,91 @@ export function SubscriptionModal({
                   {ch.label}
                 </button>
               ))}
+            </div>
+
+            <div
+              style={{
+                borderRadius: 14,
+                padding: 12,
+                background: "var(--ck-emerald-50)",
+                border: "1.5px solid var(--ck-emerald-600)",
+                display: "flex",
+                flexDirection: "column",
+                gap: 8,
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                <b style={{ fontSize: 12, color: "var(--ck-emerald-900)" }}>حوّل المبلغ على حساب المدير</b>
+                <span style={{ fontSize: 13, fontWeight: 900, color: "var(--ck-emerald-700)" }}>
+                  المبلغ المطلوب: ₪{price}
+                </span>
+              </div>
+
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ck-text-muted)" }}>
+                {transferInfo.label}
+                {transferInfo.subtitle ? ` (${transferInfo.subtitle})` : ""}
+              </div>
+
+              {transferInfo.accountNumber ? (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                    padding: "8px 10px",
+                    borderRadius: 10,
+                    background: "var(--ck-surface)",
+                    border: "1px solid var(--ck-border)",
+                  }}
+                >
+                  <span
+                    dir="ltr"
+                    style={{
+                      fontFamily: "monospace",
+                      fontSize: 14,
+                      fontWeight: 900,
+                      color: "var(--ck-text)",
+                      overflowWrap: "anywhere",
+                      wordBreak: "break-all",
+                      lineHeight: 1.4,
+                    }}
+                  >
+                    {transferInfo.accountNumber}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyNumber(transferInfo.accountNumber!)}
+                    style={{
+                      flexShrink: 0,
+                      border: 0,
+                      borderRadius: 8,
+                      padding: "6px 12px",
+                      background: copied ? "var(--ck-success)" : "var(--ck-emerald-700)",
+                      color: "#fff",
+                      fontSize: 11,
+                      fontWeight: 800,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {copied ? "تم النسخ" : "نسخ"}
+                  </button>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    padding: "8px 10px",
+                    borderRadius: 10,
+                    background: "var(--ck-surface)",
+                    border: "1px solid var(--ck-border)",
+                    fontSize: 12,
+                    fontWeight: 800,
+                    color: "var(--ck-text)",
+                  }}
+                >
+                  {transferInfo.emptyMessage}
+                </div>
+              )}
             </div>
 
             <label className="ck-label">صورة إيصال التحويل</label>

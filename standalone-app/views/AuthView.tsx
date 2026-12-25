@@ -209,7 +209,7 @@ export function AuthView({
           </div>
           <div>
             <h1 style={{ margin: 0, fontSize: 24, fontWeight: 900, color: "var(--ck-text)" }}>كاشير</h1>
-            <p style={{ margin: "4px 0 0", fontSize: 12, color: "var(--ck-muted)", lineHeight: 1.5 }}>
+            <p style={{ margin: "4px 0 0", fontSize: 12, color: "var(--ck-text-muted)", lineHeight: 1.5 }}>
               سجّل الدخول بحسابك الصادر من الإدارة أو جرّب النظام مجاناً لمدة شهر
             </p>
           </div>
@@ -259,7 +259,7 @@ export function AuthView({
                 fontSize: 13,
                 cursor: "pointer",
                 background: mode === "LOGIN" ? "var(--ck-surface)" : "transparent",
-                color: mode === "LOGIN" ? "var(--ck-emerald-700)" : "var(--ck-muted)",
+                color: mode === "LOGIN" ? "var(--ck-emerald-700)" : "var(--ck-text-muted)",
                 boxShadow: mode === "LOGIN" ? "0 2px 8px rgba(0,0,0,0.06)" : "none",
               }}
             >
@@ -279,7 +279,7 @@ export function AuthView({
                 fontSize: 13,
                 cursor: "pointer",
                 background: mode === "TRIAL" ? "linear-gradient(90deg, #f59e0b, #ea580c)" : "transparent",
-                color: mode === "TRIAL" ? "#fff" : "var(--ck-muted)",
+                color: mode === "TRIAL" ? "#fff" : "var(--ck-text-muted)",
                 boxShadow: mode === "TRIAL" ? "0 4px 12px rgba(234, 88, 12, 0.25)" : "none",
               }}
             >
@@ -344,7 +344,7 @@ export function AuthView({
                 {loading ? "جاري التحقق..." : "دخول إلى حسابي"}
               </button>
 
-              <p style={{ margin: 0, textAlign: "center", fontSize: 11, color: "var(--ck-muted)" }}>
+              <p style={{ margin: 0, textAlign: "center", fontSize: 11, color: "var(--ck-text-muted)" }}>
                 بعد تسجيل الدخول، يعمل التطبيق بكامل ميزاته حتى عند انقطاع الإنترنت.
               </p>
             </form>
@@ -399,7 +399,7 @@ export function AuthView({
                         }}
                       >
                         <div style={{ fontSize: 12, fontWeight: 900, color: "var(--ck-text)" }}>{b.label}</div>
-                        <div style={{ fontSize: 10, color: "var(--ck-muted)", marginTop: 2 }}>{b.shortLabel}</div>
+                        <div style={{ fontSize: 10, color: "var(--ck-text-muted)", marginTop: 2 }}>{b.shortLabel}</div>
                       </button>
                     );
                   })}

@@ -410,7 +410,34 @@ export default function App() {
           </div>
         </header>
 
-        <main className="ck-container" style={{ flex: 1, paddingTop: 16 }}>
+        <main
+          className="ck-container"
+          style={{
+            flex: 1,
+            paddingTop: 16,
+            paddingBottom: "calc(var(--ck-nav-height) + var(--ck-safe-bottom) + 28px)",
+          }}
+        >
+          {account.isTrial && subStatus.state === "ACTIVE" && (
+            <div
+              style={{
+                marginBottom: 12,
+                padding: "10px 14px",
+                borderRadius: 14,
+                background: "linear-gradient(90deg, #f59e0b, #ea580c)",
+                color: "#fff",
+                fontSize: 12,
+                fontWeight: 800,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 8,
+              }}
+            >
+              <span>حساب تجريبي · الشهر المجاني</span>
+              <span>متبقي {subStatus.daysRemaining} يوم</span>
+            </div>
+          )}
           {subStatus.state === "EXPIRING_SOON" && (
             <div
               style={{

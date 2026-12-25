@@ -42,12 +42,41 @@ export async function POST(req: Request) {
   const expiresAt = new Date(Date.now() + TRIAL_DURATION_MS);
   const deviceId = parsed.data.deviceId || `mob-${randomBytes(8).toString("hex")}`;
 
-  let result: { userId: string; branchId: string; username: string; createdAt: string };
+  let result: {
+    userId: string;
+    branchId: string;
+    branchName: string;
+    businessType: "RESTAURANT" | "SHOP" | "PRODUCE" | "PHARMACY" | "DEBT_BOOK" | "CHARGING_POINT";
+    currency: string;
+    username: string;
+    expiresAt: Date;
+    createdAt: string;
+  };
   try {
     result = await db.$transaction(async (tx) => {
       const existing = await tx.trialClaim.findUnique({ where: { ipHash } });
       if (existing) {
-        throw new Error("TRIAL_ALREADY_USED");
+        if (existing.expiresAt.getTime() <= Date.now()) {
+          throw new Error("TRIAL_EXPIRED");
+        }
+        const existingBranch = await tx.branch.findUnique({
+          where: { id: existing.branchId },
+          include: { users: { where: { deleted: false, active: true }, take: 1 } },
+        });
+        const existingUser = existingBranch?.users[0];
+        if (!existingBranch || !existingUser) {
+          throw new Error("TRIAL_ALREADY_USED");
+        }
+        return {
+          userId: existingUser.id,
+          branchId: existingBranch.id,
+          branchName: existingBranch.name,
+          businessType: existingBranch.businessType,
+          currency: existingBranch.currency,
+          username: existingUser.username,
+          expiresAt: existingBranch.trialExpiresAt ?? existing.expiresAt,
+          createdAt: existingUser.createdAt.toISOString(),
+        };
       }
 
       const branch = await tx.branch.create({
@@ -94,11 +123,21 @@ export async function POST(req: Request) {
       return {
         userId: user.id,
         branchId: branch.id,
+        branchName,
+        businessType,
+        currency: "ILS",
         username,
+        expiresAt,
         createdAt: user.createdAt.toISOString(),
       };
     });
   } catch (e) {
+    if (e instanceof Error && e.message === "TRIAL_EXPIRED") {
+      return mobileJson(
+        { error: "انتهت مدة الشهر المجاني لهذا الجهاز أو الشبكة. تواصل معنا لتفعيل اشتراك دائم." },
+        403,
+      );
+    }
     if ((e instanceof Error && e.message === "TRIAL_ALREADY_USED") || isUnique(e)) {
       return mobileJson(
         { error: "تم استخدام الشهر المجاني مسبقاً من هذا الجهاز أو الشبكة، ولا يمكن فتح حساب تجريبي جديد." },
@@ -109,6 +148,7 @@ export async function POST(req: Request) {
   }
 
   const token = randomBytes(32).toString("base64url");
+  await db.session.deleteMany({ where: { userId: result.userId } });
   await db.session.create({
     data: {
       userId: result.userId,
@@ -126,19 +166,19 @@ export async function POST(req: Request) {
     account: {
       id: result.branchId,
       userId: result.userId,
-      shopName: branchName,
+      shopName: result.branchName,
       ownerName: "مستخدم تجريبي",
       phone: null,
       username: result.username,
       role: "ADMIN",
-      businessType,
-      currency: "ILS",
+      businessType: result.businessType,
+      currency: result.currency,
       isTrial: true,
-      trialExpiresAt: expiresAt.toISOString(),
+      trialExpiresAt: result.expiresAt.toISOString(),
       subscriptionPlan: "TRIAL",
-      subscriptionEndDate: expiresAt.toISOString(),
+      subscriptionEndDate: result.expiresAt.toISOString(),
       isActive: true,
-      subscriptionSig: signSubscriptionPayload(result.branchId, "TRIAL", expiresAt.toISOString(), true),
+      subscriptionSig: signSubscriptionPayload(result.branchId, "TRIAL", result.expiresAt.toISOString(), true),
       createdAt: result.createdAt,
     },
     snapshot,
