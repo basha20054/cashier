@@ -269,7 +269,6 @@ export function MoreView({
   onOpenPurchases,
   onOpenDebts,
   onOpenSubscription,
-  onChangePin,
   onExportBackup,
   onImportBackup,
 }: {
@@ -281,7 +280,6 @@ export function MoreView({
   onOpenPurchases?: () => void;
   onOpenDebts?: () => void;
   onOpenSubscription?: () => void;
-  onChangePin?: () => void;
   onExportBackup: () => void;
   onImportBackup: (rawJson: string) => void;
 }) {
@@ -352,18 +350,6 @@ export function MoreView({
         >
           <span>تجديد الاشتراك (كود تفعيل / إيصال)</span>
           <span>‹</span>
-        </button>
-      )}
-
-      {onChangePin && (
-        <button
-          type="button"
-          onClick={onChangePin}
-          className="ck-card ck-card--interactive"
-          style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", textAlign: "start", fontWeight: 800 }}
-        >
-          <span>تغيير رمز PIN الخاص بالحساب</span>
-          <span>🔒</span>
         </button>
       )}
 

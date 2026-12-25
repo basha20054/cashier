@@ -15,7 +15,9 @@ export async function GET(req: Request) {
       userId: auth.id,
       shopName: auth.branchName,
       ownerName: auth.name,
+      phone: auth.phone,
       username: auth.username,
+      role: auth.role,
       businessType: auth.businessType,
       currency: auth.currency,
       isTrial: auth.isTrial,
@@ -24,6 +26,7 @@ export async function GET(req: Request) {
       subscriptionEndDate: auth.subscriptionEndDate,
       isActive: auth.isActive,
       subscriptionSig: auth.subscriptionSig,
+      createdAt: auth.createdAt,
     },
     snapshot,
   });

@@ -28,6 +28,14 @@ export function AuthView({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showPlans, setShowPlans] = useState(false);
+  const [successShop, setSuccessShop] = useState<string | null>(null);
+
+  const triggerSuccessTransition = (nextDb: LocalDB, shopName: string) => {
+    setSuccessShop(shopName);
+    window.setTimeout(() => {
+      onAuthSuccess(nextDb);
+    }, 1150);
+  };
 
   const ensureDeviceId = () => db.deviceId || `mob-${newId()}`;
 
@@ -63,7 +71,7 @@ export function AuthView({
         authToken: data.token,
         deviceId: data.deviceId || deviceId,
       });
-      onAuthSuccess(nextDb);
+      triggerSuccessTransition(nextDb, data.account.shopName);
     } catch {
       setError("تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت وحاول مرة أخرى.");
     } finally {
@@ -99,13 +107,77 @@ export function AuthView({
         authToken: data.token,
         deviceId: data.deviceId || deviceId,
       });
-      onAuthSuccess(nextDb);
+      triggerSuccessTransition(nextDb, data.account.shopName);
     } catch {
       setError("تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت وحاول مرة أخرى.");
     } finally {
       setLoading(false);
     }
   };
+
+  if (successShop !== null) {
+    return (
+      <div
+        style={{
+          minHeight: "100dvh",
+          background: "var(--ck-bg)",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 24,
+          textAlign: "center",
+          animation: "ckFadeIn 280ms ease forwards",
+        }}
+      >
+        <style>{`
+          @keyframes ckFadeIn {
+            from { opacity: 0; transform: scale(0.94); }
+            to { opacity: 1; transform: scale(1); }
+          }
+          @keyframes ckPopCircle {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+          }
+          @keyframes ckDrawCheck {
+            from { stroke-dashoffset: 48; }
+            to { stroke-dashoffset: 0; }
+          }
+        `}</style>
+        <div
+          style={{
+            width: 96,
+            height: 96,
+            borderRadius: 999,
+            background: "linear-gradient(135deg, #10b981, #059669)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            boxShadow: "0 16px 36px rgba(16, 185, 129, 0.35)",
+            animation: "ckPopCircle 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards",
+          }}
+        >
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <path
+              d="M5 13l4 4L19 7"
+              style={{
+                strokeDasharray: 48,
+                strokeDashoffset: 48,
+                animation: "ckDrawCheck 420ms 180ms ease forwards",
+              }}
+            />
+          </svg>
+        </div>
+        <h2 style={{ margin: "20px 0 6px", fontSize: 22, fontWeight: 900, color: "#059669" }}>
+          تم تسجيل الدخول بنجاح
+        </h2>
+        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "var(--ck-text-muted)" }}>
+          جاري فتح حساب {successShop}...
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div

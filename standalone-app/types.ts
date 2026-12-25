@@ -16,7 +16,9 @@ export type LocalAccount = {
   id: string;
   shopName: string;
   ownerName: string;
+  phone?: string | null;
   username?: string;
+  role?: "ADMIN" | "WAITER";
   businessType: BusinessType;
   currency: CurrencyCode;
   isTrial?: boolean;
@@ -25,7 +27,6 @@ export type LocalAccount = {
   subscriptionEndDate?: string | null;
   isActive?: boolean;
   subscriptionSig?: string;
-  pin?: string;
   createdAt: string;
 };
 

@@ -4,9 +4,9 @@ import { getBusinessConfig } from "@/lib/business";
 import { getLang } from "@/lib/i18n-server";
 import { tDict } from "@/lib/i18n";
 import type { SessionUser } from "@/lib/session";
-import { logout } from "@/app/login/actions";
 import BottomNav, { type NavItem } from "./BottomNav";
 import OfflineProvider from "./OfflineProvider";
+import UserAccountMenu from "./UserAccountMenu";
 
 export default async function AppShell({
   user,
@@ -51,14 +51,17 @@ export default async function AppShell({
                   <p className="ck-header__subtitle truncate">{t.superAdminSub} · {user.name}</p>
                 </div>
               </div>
-              <form action={logout}>
-                <button
-                  type="submit"
-                  className="shrink-0 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-white/25"
-                >
-                  {t.logout}
-                </button>
-              </form>
+              <UserAccountMenu
+                user={{
+                  name: user.name,
+                  username: user.username,
+                  phone: user.phone,
+                  branchName: user.branchName,
+                  businessLabel: "الإدارة العامة",
+                  role: user.role,
+                  createdAt: user.createdAt,
+                }}
+              />
             </div>
           </div>
         </header>
@@ -154,12 +157,17 @@ export default async function AppShell({
                 </p>
               </div>
             </div>
-            <Link
-              href="/more"
-              className="shrink-0 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/20"
-            >
-              {user.name}
-            </Link>
+            <UserAccountMenu
+              user={{
+                name: user.name,
+                username: user.username,
+                phone: user.phone,
+                branchName: user.branchName,
+                businessLabel: biz.shortLabel,
+                role: user.role,
+                createdAt: user.createdAt,
+              }}
+            />
           </div>
           {hero}
         </div>

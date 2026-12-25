@@ -79,6 +79,7 @@ model User {
   id           String   @id @default(uuid())
   branchId     String
   name         String
+  phone        String?
   username     String   @unique
   passwordHash String
   role         Role     @default(WAITER)

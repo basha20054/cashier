@@ -24,6 +24,7 @@ export function mobileOptions() {
 export type MobileAuthUser = {
   id: string;
   name: string;
+  phone: string | null;
   username: string;
   role: Role;
   branchId: string;
@@ -36,6 +37,7 @@ export type MobileAuthUser = {
   subscriptionEndDate: string | null;
   isActive: boolean;
   subscriptionSig: string;
+  createdAt: string;
 };
 
 export async function authenticateMobileBearer(req: Request): Promise<MobileAuthUser | Response> {
@@ -80,6 +82,7 @@ export async function authenticateMobileBearer(req: Request): Promise<MobileAuth
   return {
     id: s.user.id,
     name: s.user.name,
+    phone: s.user.phone ?? null,
     username: s.user.username,
     role: s.user.role,
     branchId: s.user.branchId,
@@ -92,6 +95,7 @@ export async function authenticateMobileBearer(req: Request): Promise<MobileAuth
     subscriptionEndDate: subEndIso,
     isActive,
     subscriptionSig: signSubscriptionPayload(s.user.branchId, subPlan, subEndIso, isActive),
+    createdAt: s.user.createdAt.toISOString(),
   };
 }
 

@@ -52,6 +52,7 @@ export async function createSession(userId: string, deviceId?: string) {
 export type SessionUser = {
   id: string;
   name: string;
+  phone: string | null;
   username: string;
   role: Role;
   branchId: string;
@@ -61,6 +62,7 @@ export type SessionUser = {
   grants: string[];
   isTrial: boolean;
   trialExpiresAt: string | null;
+  createdAt: string;
 };
 
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
@@ -81,10 +83,11 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   if (s.user.branch.isTrial && (!s.user.branch.trialExpiresAt || s.user.branch.trialExpiresAt <= now)) {
     return null;
   }
-  const { id, name, username, role, branchId, grants, branch } = s.user;
+  const { id, name, phone, username, role, branchId, grants, createdAt, branch } = s.user;
   return {
     id,
     name,
+    phone: phone ?? null,
     username,
     role,
     branchId,
@@ -94,6 +97,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     grants,
     isTrial: branch.isTrial,
     trialExpiresAt: branch.trialExpiresAt ? branch.trialExpiresAt.toISOString() : null,
+    createdAt: createdAt.toISOString(),
   };
 });
 
