@@ -329,9 +329,14 @@ export default function App() {
   const today = todayYmd();
   const todayPaid = accInvoices.filter((i) => i.createdAt.slice(0, 10) === today && i.method !== "DEBT");
   const todaySales = todayPaid.reduce((s, i) => s + i.totalCents, 0);
+  const todayCogs = todayPaid.reduce((s, i) => s + i.cogsCents, 0);
+  const todayExpenses = accExpenses.filter((e) => e.spentAt.slice(0, 10) === today).reduce((s, e) => s + e.amountCents, 0);
+  const todayProfit = todaySales - todayCogs - todayExpenses;
   const todayCash = todayPaid.filter((i) => i.method === "CASH").reduce((s, i) => s + i.totalCents, 0);
   const todayDigital = todayPaid.filter((i) => i.method === "DIGITAL").reduce((s, i) => s + i.totalCents, 0);
+  const cashInDrawer = Math.max(0, todayCash - todayExpenses);
   const totalDebtDue = accDebtors.reduce((s, d) => s + (d.balanceCents < 0 ? Math.abs(d.balanceCents) : 0), 0);
+  const isHomeHero = tab === "home" && !isRestaurant && !isLedgerOnly;
 
   const pageTitle =
     tab === "menu" ? (isRestaurant ? "المنيو" : "الأصناف")
@@ -345,25 +350,65 @@ export default function App() {
                     : isDebtBook ? "دفتر الديون"
                       : account.shopName;
 
-  const navItems: { id: Tab; label: string; icon: string }[] = isLedgerOnly
+  type NavIconId = "home" | "items" | "sell" | "invoices" | "tables" | "more";
+  const renderNavSvg = (icon: NavIconId) => {
+    switch (icon) {
+      case "home":
+        return (
+          <>
+            <path d="M3 10.5L12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+          </>
+        );
+      case "items":
+        return (
+          <>
+            <rect x="3" y="4" width="7" height="7" rx="1.5" />
+            <rect x="14" y="4" width="7" height="7" rx="1.5" />
+            <rect x="3" y="13" width="7" height="7" rx="1.5" />
+            <path d="M14 16.5h7M17.5 13v7" />
+          </>
+        );
+      case "sell":
+        return <path d="M12 5v14M5 12h14" />;
+      case "invoices":
+        return (
+          <>
+            <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
+            <path d="M9 8h6M9 12h6" />
+          </>
+        );
+      case "tables":
+        return (
+          <>
+            <rect x="4" y="5" width="16" height="4" rx="1" />
+            <path d="M7 9v10M17 9v10M4 14h16" />
+          </>
+        );
+      case "more":
+        return <path d="M4 7h16M4 12h16M4 17h16" />;
+    }
+  };
+
+  const navItems: { id: Tab; label: string; icon: NavIconId; isFab?: boolean }[] = isLedgerOnly
     ? [
-        { id: "home", label: isCharging ? "نقطة الشحن" : "دفتر الديون", icon: "⚡" },
-        { id: "invoices", label: "الفواتير", icon: "🧾" },
-        { id: "more", label: "المزيد", icon: "☰" },
+        { id: "home", label: isCharging ? "نقطة الشحن" : "دفتر الديون", icon: "invoices" },
+        { id: "invoices", label: "الفواتير", icon: "invoices" },
+        { id: "more", label: "المزيد", icon: "more" },
       ]
     : isRestaurant
       ? [
-          { id: "home", label: "الطاولات", icon: "🪑" },
-          { id: "menu", label: "المنيو", icon: "📋" },
-          { id: "invoices", label: "الفواتير", icon: "🧾" },
-          { id: "more", label: "المزيد", icon: "☰" },
+          { id: "home", label: "الطاولات", icon: "tables" },
+          { id: "menu", label: "المنيو", icon: "items" },
+          { id: "invoices", label: "الفواتير", icon: "invoices" },
+          { id: "more", label: "المزيد", icon: "more" },
         ]
       : [
-          { id: "home", label: "الرئيسية", icon: "🏠" },
-          { id: "menu", label: "الأصناف", icon: "📦" },
-          { id: "sell", label: "بيع سريع", icon: "+" },
-          { id: "invoices", label: "الفواتير", icon: "🧾" },
-          { id: "more", label: "المزيد", icon: "☰" },
+          { id: "home", label: "الرئيسية", icon: "home" },
+          { id: "menu", label: account.businessType === "PHARMACY" ? "الأدوية" : "الأصناف", icon: "items" },
+          { id: "sell", label: "بيع", icon: "sell", isFab: true },
+          { id: "invoices", label: "الفواتير", icon: "invoices" },
+          { id: "more", label: "المزيد", icon: "more" },
         ];
 
   return (
@@ -372,12 +417,16 @@ export default function App() {
       <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
         <header
           className="ck-header"
-          style={{
-            paddingBlockStart: "calc(var(--ck-safe-top) + 14px)",
-            paddingBlockEnd: "18px",
-            borderEndStartRadius: 18,
-            borderEndEndRadius: 18,
-          }}
+          style={
+            isHomeHero
+              ? undefined
+              : {
+                  paddingBlockStart: "calc(var(--ck-safe-top) + 14px)",
+                  paddingBlockEnd: "18px",
+                  borderEndStartRadius: 18,
+                  borderEndEndRadius: 18,
+                }
+          }
         >
           <div className="ck-container">
             <div className="ck-header__top">
@@ -386,7 +435,7 @@ export default function App() {
                   <img src="./logo.png" alt="كاشير" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 </div>
                 <div className="ck-header__shop">
-                  <h1 className="ck-header__title ck-truncate" style={{ fontSize: 19 }}>{pageTitle}</h1>
+                  <h1 className="ck-header__title ck-truncate" style={isHomeHero ? undefined : { fontSize: 19 }}>{pageTitle}</h1>
                   <p className="ck-header__subtitle ck-truncate">{account.shopName} · {biz.shortLabel}</p>
                 </div>
               </div>
@@ -407,6 +456,29 @@ export default function App() {
                 }}
               />
             </div>
+
+            {isHomeHero && (
+              <>
+                <div className="ck-hero">
+                  <p className="ck-hero__label">مبيعات اليوم</p>
+                  <div className="ck-hero__amount">{formatMoney(todaySales, account.currency)}</div>
+                </div>
+                <div className="ck-stats">
+                  <div className="ck-stat">
+                    <span className="ck-stat__label">نقدي</span>
+                    <span className="ck-stat__value ck-num">{formatMoney(todayCash, account.currency)}</span>
+                  </div>
+                  <div className="ck-stat">
+                    <span className="ck-stat__label">إلكتروني</span>
+                    <span className="ck-stat__value ck-num">{formatMoney(todayDigital, account.currency)}</span>
+                  </div>
+                  <div className="ck-stat ck-stat--profit">
+                    <span className="ck-stat__label">صافي الربح</span>
+                    <span className="ck-stat__value ck-num">{formatMoney(todayProfit, account.currency)}</span>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </header>
 
@@ -725,46 +797,75 @@ export default function App() {
 
           {tab === "home" && !isRestaurant && !isLedgerOnly && (
             <div className="ck-stack">
-              <div
-                style={{
-                  padding: 18,
-                  borderRadius: 20,
-                  background: "linear-gradient(170deg, var(--ck-emerald-700), var(--ck-emerald-900))",
-                  color: "#fff",
-                }}
-              >
-                <div style={{ fontSize: 12, opacity: 0.85 }}>مبيعات اليوم</div>
-                <div className="ck-num" style={{ fontSize: 34, fontWeight: 800 }}>{formatMoney(todaySales, account.currency)}</div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 12 }}>
-                  <div style={{ padding: 10, borderRadius: 12, background: "rgba(255,255,255,0.12)" }}>
-                    <div style={{ fontSize: 11, opacity: 0.85 }}>نقدي</div>
-                    <b className="ck-num">{formatMoney(todayCash, account.currency)}</b>
-                  </div>
-                  <div style={{ padding: 10, borderRadius: 12, background: "rgba(255,255,255,0.12)" }}>
-                    <div style={{ fontSize: 11, opacity: 0.85 }}>إلكتروني</div>
-                    <b className="ck-num">{formatMoney(todayDigital, account.currency)}</b>
-                  </div>
-                </div>
+              <div className="ck-overlap">
+                <button
+                  type="button"
+                  onClick={() => setTab("invoices")}
+                  className="ck-card ck-card--cash"
+                  style={{ width: "100%", border: 0 }}
+                >
+                  <span className="ck-card__label">
+                    <span className="ck-card__icon" aria-hidden="true">{account.currency === "EUR" ? "€" : "₪"}</span>
+                    النقدية في الصندوق
+                  </span>
+                  <strong className="ck-card__value ck-num">{formatMoney(cashInDrawer, account.currency)}</strong>
+                </button>
               </div>
 
-              <div className="ck-tiles">
-                <button type="button" onClick={() => setTab("sell")} className="ck-tile ck-tile--sale" style={{ border: 0 }}>
-                  <h3 className="ck-tile__title">بيع سريع</h3>
-                  <p className="ck-tile__hint">إصدار فاتورة فورية</p>
-                </button>
-                <button type="button" onClick={() => setTab("purchases")} className="ck-tile ck-tile--purchase" style={{ border: 0 }}>
-                  <h3 className="ck-tile__title">المشتريات</h3>
-                  <p className="ck-tile__hint">موردين ومصاريف</p>
-                </button>
-                <button type="button" onClick={() => setTab("debts")} className="ck-tile ck-tile--menu" style={{ border: 0 }}>
-                  <h3 className="ck-tile__title">دفتر الديون</h3>
-                  <p className="ck-tile__hint">ديون: {formatMoney(totalDebtDue, account.currency)}</p>
-                </button>
-                <button type="button" onClick={() => setTab("invoices")} className="ck-tile ck-tile--debts" style={{ border: 0 }}>
-                  <h3 className="ck-tile__title">الفواتير</h3>
-                  <p className="ck-tile__hint">{accInvoices.length} فاتورة</p>
-                </button>
-              </div>
+              <section>
+                <div className="ck-section-head">
+                  <h2 className="ck-section-title">إجراءات سريعة</h2>
+                  <button type="button" onClick={() => setTab("invoices")} className="ck-section-link" style={{ border: 0, background: "none" }}>
+                    الفواتير ‹
+                  </button>
+                </div>
+                <div className="ck-quick-actions">
+                  <button type="button" onClick={() => setTab("sell")} className="ck-tile ck-tile--sale">
+                    <span className="ck-tile__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 5v14M5 12h14" />
+                      </svg>
+                    </span>
+                    <span className="ck-tile__title">{account.businessType === "PHARMACY" ? "صرف وبيع" : "بيع سريع"}</span>
+                    <span className="ck-tile__hint">فاتورة فورية</span>
+                  </button>
+
+                  <button type="button" onClick={() => setTab("purchases")} className="ck-tile ck-tile--purchase">
+                    <span className="ck-tile__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="9" cy="20" r="1.5" />
+                        <circle cx="18" cy="20" r="1.5" />
+                        <path d="M3 4h2l2.4 11h11l2-8H6.5" />
+                      </svg>
+                    </span>
+                    <span className="ck-tile__title">المشتريات</span>
+                    <span className="ck-tile__hint">موردين ومصاريف</span>
+                  </button>
+
+                  <button type="button" onClick={() => setTab("debts")} className="ck-tile ck-tile--menu">
+                    <span className="ck-tile__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                        <path d="M9 8h6M9 12h4" />
+                      </svg>
+                    </span>
+                    <span className="ck-tile__title">دفتر الديون</span>
+                    <span className="ck-tile__hint">{formatMoney(totalDebtDue, account.currency)}</span>
+                  </button>
+
+                  <button type="button" onClick={() => setTab("invoices")} className="ck-tile ck-tile--debts">
+                    <span className="ck-tile__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
+                        <path d="M9 8h6M9 12h6" />
+                      </svg>
+                    </span>
+                    <span className="ck-tile__title">الفواتير</span>
+                    <span className="ck-tile__hint">{accInvoices.length} فاتورة</span>
+                  </button>
+                </div>
+              </section>
             </div>
           )}
 
@@ -1096,10 +1197,31 @@ export default function App() {
         <nav className="ck-bottom-nav">
           <div
             className="ck-bottom-nav__inner"
-            style={{ gridTemplateColumns: `repeat(${navItems.length}, 1fr)` }}
+            style={
+              navItems.some((it) => it.isFab)
+                ? undefined
+                : { gridTemplateColumns: `repeat(${navItems.length}, 1fr)` }
+            }
           >
             {navItems.map((it) => {
               const active = tab === it.id;
+              if (it.isFab) {
+                return (
+                  <div key={it.id} className="ck-nav-fab-slot">
+                    <button
+                      type="button"
+                      onClick={() => setTab(it.id)}
+                      className="ck-nav-fab"
+                      aria-current={active ? "page" : undefined}
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        {renderNavSvg(it.icon)}
+                      </svg>
+                      <span>{it.label}</span>
+                    </button>
+                  </div>
+                );
+              }
               return (
                 <button
                   key={it.id}
@@ -1107,7 +1229,9 @@ export default function App() {
                   onClick={() => setTab(it.id)}
                   className={`ck-nav-item ${active ? "is-active" : ""}`}
                 >
-                  <span style={{ fontSize: 18, lineHeight: 1 }}>{it.icon}</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    {renderNavSvg(it.icon)}
+                  </svg>
                   <span>{it.label}</span>
                 </button>
               );
