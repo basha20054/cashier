@@ -12,6 +12,7 @@ import {
 } from "../types";
 import { fmtDateTime, formatMoney, parseMoneyToCents } from "../store";
 import { WhatsAppSupportCard } from "../components/SharedUI";
+import { BarcodeScanButton } from "../components/BarcodeScanner";
 
 export function MenuView({
   businessType,
@@ -20,6 +21,7 @@ export function MenuView({
   currency,
   onAddCategory,
   onAddProduct,
+  onUpdateProduct,
   onDeleteProduct,
 }: {
   businessType: BusinessType;
@@ -28,9 +30,11 @@ export function MenuView({
   currency: CurrencyCode;
   onAddCategory: (name: string) => string;
   onAddProduct: (input: Omit<Product, "id" | "accountId">) => void;
+  onUpdateProduct: (id: string, input: Omit<Product, "id" | "accountId">) => void;
   onDeleteProduct: (id: string) => void;
 }) {
   const isPharmacy = businessType === "PHARMACY";
+  const isRestaurant = businessType === "RESTAURANT";
   const biz = BUSINESS_OPTIONS.find((b) => b.value === businessType);
   const [catName, setCatName] = useState("");
   const [name, setName] = useState("");
@@ -39,6 +43,26 @@ export function MenuView({
   const [cost, setCost] = useState("0");
   const [barcode, setBarcode] = useState("");
   const [strips, setStrips] = useState("1");
+
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editCatId, setEditCatId] = useState("");
+  const [editPrice, setEditPrice] = useState("");
+  const [editCost, setEditCost] = useState("");
+  const [editBarcode, setEditBarcode] = useState("");
+  const [editStrips, setEditStrips] = useState("1");
+  const [saveNotice, setSaveNotice] = useState("");
+
+  const startEdit = (p: Product) => {
+    setSaveNotice("");
+    setEditingId(p.id);
+    setEditName(p.name);
+    setEditCatId(p.categoryId);
+    setEditPrice((p.priceCents / 100).toFixed(2));
+    setEditCost((p.costCents / 100).toFixed(2));
+    setEditBarcode(p.barcode ?? "");
+    setEditStrips(String(p.stripsPerBox ?? 1));
+  };
 
   return (
     <div className="ck-stack">
@@ -117,23 +141,33 @@ export function MenuView({
             style={{ flex: 1, minWidth: 0, minHeight: 42, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 12px", textAlign: "left" }}
           />
         </div>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           {categories.length > 0 && (
             <select
               value={catId || categories[0]?.id}
               onChange={(e) => setCatId(e.target.value)}
-              style={{ flex: 1, minHeight: 42, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 8px" }}
+              style={{ flex: 1, minWidth: 0, minHeight: 42, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 8px" }}
             >
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           )}
-          <input
-            dir="ltr"
-            value={barcode}
-            onChange={(e) => setBarcode(e.target.value)}
-            placeholder="باركود (اختياري)"
-            style={{ flex: 1, minWidth: 0, minHeight: 42, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 12px", textAlign: "left" }}
-          />
+          {!isRestaurant && (
+            <div style={{ flex: 1, minWidth: 0, display: "flex", gap: 6, alignItems: "center" }}>
+              <input
+                dir="ltr"
+                value={barcode}
+                onChange={(e) => setBarcode(e.target.value)}
+                placeholder="باركود (اختياري)"
+                style={{ flex: 1, minWidth: 0, minHeight: 42, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 10px", textAlign: "left" }}
+              />
+              <BarcodeScanButton
+                compact
+                label=""
+                title="مسح باركود الصنف"
+                onDetected={(code) => setBarcode(code)}
+              />
+            </div>
+          )}
         </div>
         {isPharmacy && (
           <input
@@ -150,22 +184,152 @@ export function MenuView({
         </button>
       </form>
 
+      {saveNotice && (
+        <div style={{ padding: 10, borderRadius: 12, background: "var(--ck-success-bg)", color: "var(--ck-success)", fontWeight: 800, fontSize: 13, textAlign: "center" }}>
+          {saveNotice}
+        </div>
+      )}
+
       <div className="ck-list">
-        {products.map((p) => (
-          <div key={p.id} className="ck-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div>
-              <b style={{ fontSize: 14 }}>{p.name}</b>
-              <div className="ck-num" style={{ fontSize: 12, color: "var(--ck-emerald-700)" }}>{formatMoney(p.priceCents, currency)}</div>
+        {products.map((p) => {
+          const isEditing = editingId === p.id;
+          if (isEditing) {
+            return (
+              <form
+                key={p.id}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const pCents = parseMoneyToCents(editPrice);
+                  const cCents = parseMoneyToCents(editCost) ?? 0;
+                  if (!editName.trim() || !pCents || pCents <= 0) return;
+                  onUpdateProduct(p.id, {
+                    categoryId: editCatId || p.categoryId,
+                    name: editName.trim(),
+                    unit: p.unit,
+                    priceCents: pCents,
+                    costCents: cCents,
+                    stockQty: p.stockQty,
+                    tracksStock: p.tracksStock,
+                    barcode: isRestaurant ? p.barcode : (editBarcode.trim() || undefined),
+                    activeIngredient: p.activeIngredient,
+                    stripsPerBox: isPharmacy ? Math.max(1, Number(editStrips) || 1) : p.stripsPerBox,
+                    stripPriceCents: p.stripPriceCents,
+                    expiryDate: p.expiryDate,
+                    imageUrl: p.imageUrl,
+                    available: p.available,
+                  });
+                  setEditingId(null);
+                  setSaveNotice("تم تعديل الصنف بنجاح");
+                  window.setTimeout(() => setSaveNotice(""), 2400);
+                }}
+                className="ck-card ck-stack ck-stack-sm"
+                style={{ borderColor: "var(--ck-emerald-600)", borderWidth: 1.5 }}
+              >
+                <b style={{ fontSize: 13, color: "var(--ck-emerald-700)" }}>تعديل الصنف</b>
+                <input
+                  required
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  placeholder="اسم الصنف"
+                  style={{ minHeight: 42, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 12px" }}
+                />
+                <div style={{ display: "flex", gap: 8 }}>
+                  <input
+                    required
+                    inputMode="decimal"
+                    dir="ltr"
+                    value={editPrice}
+                    onChange={(e) => setEditPrice(e.target.value)}
+                    placeholder="سعر البيع"
+                    style={{ flex: 1, minWidth: 0, minHeight: 42, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 12px", textAlign: "left" }}
+                  />
+                  <input
+                    inputMode="decimal"
+                    dir="ltr"
+                    value={editCost}
+                    onChange={(e) => setEditCost(e.target.value)}
+                    placeholder="التكلفة"
+                    style={{ flex: 1, minWidth: 0, minHeight: 42, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 12px", textAlign: "left" }}
+                  />
+                </div>
+                {categories.length > 0 && (
+                  <select
+                    value={editCatId}
+                    onChange={(e) => setEditCatId(e.target.value)}
+                    style={{ minHeight: 42, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 8px" }}
+                  >
+                    {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                )}
+                {!isRestaurant && (
+                  <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                    <input
+                      dir="ltr"
+                      value={editBarcode}
+                      onChange={(e) => setEditBarcode(e.target.value)}
+                      placeholder="باركود (اختياري)"
+                      style={{ flex: 1, minWidth: 0, minHeight: 42, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 10px", textAlign: "left" }}
+                    />
+                    <BarcodeScanButton
+                      compact
+                      label=""
+                      title="مسح باركود الصنف"
+                      onDetected={(code) => setEditBarcode(code)}
+                    />
+                  </div>
+                )}
+                {isPharmacy && (
+                  <input
+                    type="number"
+                    min={1}
+                    value={editStrips}
+                    onChange={(e) => setEditStrips(e.target.value)}
+                    placeholder="عدد الأشرطة في العلبة"
+                    style={{ minHeight: 42, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 12px" }}
+                  />
+                )}
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                  <button type="submit" style={{ minHeight: 40, borderRadius: 10, border: 0, background: "var(--ck-emerald-700)", color: "#fff", fontWeight: 800, fontSize: 13 }}>
+                    حفظ التعديلات
+                  </button>
+                  <button type="button" onClick={() => setEditingId(null)} style={{ minHeight: 40, borderRadius: 10, border: "1px solid var(--ck-border)", background: "var(--ck-surface)", color: "var(--ck-text)", fontWeight: 800, fontSize: 13 }}>
+                    إلغاء
+                  </button>
+                </div>
+              </form>
+            );
+          }
+
+          return (
+            <div key={p.id} className="ck-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <div style={{ minWidth: 0 }}>
+                <b style={{ fontSize: 14 }}>{p.name}</b>
+                <div className="ck-num" style={{ fontSize: 12, color: "var(--ck-emerald-700)" }}>
+                  {formatMoney(p.priceCents, currency)}
+                </div>
+                {p.barcode && !isRestaurant && (
+                  <div dir="ltr" style={{ fontSize: 11, color: "var(--ck-text-muted)" }}>{p.barcode}</div>
+                )}
+              </div>
+              <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                <button
+                  type="button"
+                  onClick={() => startEdit(p)}
+                  style={{ minHeight: 34, padding: "0 12px", borderRadius: 8, border: 0, background: "var(--ck-emerald-50)", color: "var(--ck-emerald-700)", fontWeight: 800, fontSize: 12 }}
+                >
+                  تعديل
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDeleteProduct(p.id)}
+                  style={{ minHeight: 34, padding: "0 10px", borderRadius: 8, border: 0, background: "var(--ck-danger-bg)", color: "var(--ck-danger)", fontWeight: 700, fontSize: 12 }}
+                >
+                  حذف
+                </button>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => onDeleteProduct(p.id)}
-              style={{ minHeight: 34, padding: "0 10px", borderRadius: 8, border: 0, background: "var(--ck-danger-bg)", color: "var(--ck-danger)", fontWeight: 700, fontSize: 12 }}
-            >
-              حذف
-            </button>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

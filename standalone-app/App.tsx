@@ -1064,6 +1064,35 @@ export default function App() {
                   };
                 })
               }
+              onUpdateProduct={(id, input) =>
+                updateDb((prev) => {
+                  const target = prev.products.find((p) => p.id === id);
+                  const cat = prev.categories.find((c) => c.id === input.categoryId);
+                  return {
+                    ...prev,
+                    products: prev.products.map((p) => (p.id === id ? { ...input, id, accountId: accId } : p)),
+                    pendingSync: [
+                      ...(prev.pendingSync ?? []),
+                      {
+                        id: newId(),
+                        accountId: accId,
+                        kind: "PRODUCT_UPDATE",
+                        payload: {
+                          previousName: target?.name ?? input.name,
+                          name: input.name,
+                          categoryName: cat?.name,
+                          unit: input.unit,
+                          priceCents: input.priceCents,
+                          costCents: input.costCents,
+                          barcode: input.barcode ?? null,
+                          stripsPerBox: input.stripsPerBox ?? 1,
+                          available: input.available,
+                        },
+                      },
+                    ],
+                  };
+                })
+              }
               onDeleteProduct={(id) =>
                 updateDb((prev) => {
                   const target = prev.products.find((p) => p.id === id);

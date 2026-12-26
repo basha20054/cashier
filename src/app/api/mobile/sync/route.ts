@@ -327,6 +327,66 @@ export async function POST(req: Request) {
       return mobileJson({ ok: true });
     }
 
+    if (kind === "PRODUCT_UPDATE") {
+      const p = z.object({
+        previousName: z.string().trim().min(1).max(120).optional(),
+        name: z.string().trim().min(1).max(120),
+        categoryName: z.string().trim().max(60).optional(),
+        unit: z.string().trim().max(30).default("حبة"),
+        priceCents: z.number().int().min(0),
+        costCents: z.number().int().min(0).default(0),
+        barcode: z.string().trim().max(60).optional().nullable(),
+        stripsPerBox: z.number().int().min(1).default(1),
+        available: z.boolean().default(true),
+      }).safeParse(payload);
+      if (!p.success) return mobileJson({ error: "بيانات الصنف غير صالحة" }, 400);
+      const d = p.data;
+      let cat = d.categoryName
+        ? await db.category.findFirst({ where: { branchId: user.branchId, name: d.categoryName } })
+        : null;
+      if (!cat) {
+        cat =
+          (await db.category.findFirst({ where: { branchId: user.branchId } })) ??
+          (await db.category.create({ data: { branchId: user.branchId, name: d.categoryName || "عام", sortOrder: 0 } }));
+      }
+      const lookupName = d.previousName || d.name;
+      const existing = await db.product.findFirst({
+        where: { branchId: user.branchId, name: lookupName, deleted: false },
+      });
+      if (existing) {
+        await db.product.update({
+          where: { id: existing.id },
+          data: {
+            categoryId: cat.id,
+            name: d.name,
+            unit: d.unit,
+            priceCents: d.priceCents,
+            costCents: d.costCents,
+            barcode: d.barcode ? d.barcode : null,
+            stripsPerBox: d.stripsPerBox,
+            available: d.available,
+          },
+        });
+      } else {
+        await db.product.create({
+          data: {
+            branchId: user.branchId,
+            categoryId: cat.id,
+            name: d.name,
+            unit: d.unit,
+            priceCents: d.priceCents,
+            costCents: d.costCents,
+            stockQty: 0,
+            tracksStock: false,
+            barcode: d.barcode ? d.barcode : null,
+            stripsPerBox: d.stripsPerBox,
+            available: d.available,
+          },
+        });
+      }
+      return mobileJson({ ok: true });
+    }
+
     if (kind === "PRODUCT_DELETE") {
       const p = z.object({ name: z.string().trim().min(1).max(120) }).safeParse(payload);
       if (!p.success) return mobileJson({ ok: true });

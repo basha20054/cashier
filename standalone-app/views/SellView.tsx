@@ -10,6 +10,7 @@ import type {
 } from "../types";
 import { formatMoney, parseMoneyToCents } from "../store";
 import { BankProviderPicker } from "../components/SharedUI";
+import { BarcodeScanButton } from "../components/BarcodeScanner";
 
 type CartLine = {
   key: string;
@@ -152,6 +153,23 @@ export default function SellView({
           placeholder="ابحث بالاسم أو امسح الباركود..."
           style={{ flex: 1, minWidth: 0, minHeight: 44, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 12px" }}
         />
+        {businessType !== "RESTAURANT" && (
+          <BarcodeScanButton
+            continuous
+            label=""
+            title="مسح الباركود (متواصل)"
+            onDetected={(code) => {
+              const found = products.find(
+                (p) => p.available && p.barcode && p.barcode.toLowerCase() === code.toLowerCase(),
+              );
+              if (found) {
+                addProduct(found);
+                return { ok: true, text: `تمت إضافة: ${found.name}` };
+              }
+              return { ok: false, text: `لا يوجد صنف للباركود: ${code}` };
+            }}
+          />
+        )}
         <button
           type="button"
           onClick={() => setShowCustom((v) => !v)}
