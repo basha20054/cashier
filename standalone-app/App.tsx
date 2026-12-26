@@ -1018,6 +1018,39 @@ export default function App() {
                 }));
                 return id;
               }}
+              onUpdateCategory={(id, name) =>
+                updateDb((prev) => {
+                  const target = prev.categories.find((c) => c.id === id);
+                  return {
+                    ...prev,
+                    categories: prev.categories.map((c) => (c.id === id ? { ...c, name } : c)),
+                    pendingSync: [
+                      ...(prev.pendingSync ?? []),
+                      {
+                        id: newId(),
+                        accountId: accId,
+                        kind: "CATEGORY_UPDATE",
+                        payload: { previousName: target?.name ?? name, name },
+                      },
+                    ],
+                  };
+                })
+              }
+              onDeleteCategory={(id) =>
+                updateDb((prev) => {
+                  const target = prev.categories.find((c) => c.id === id);
+                  return {
+                    ...prev,
+                    categories: prev.categories.filter((c) => c.id !== id),
+                    pendingSync: target
+                      ? [
+                          ...(prev.pendingSync ?? []),
+                          { id: newId(), accountId: accId, kind: "CATEGORY_DELETE", payload: { name: target.name } },
+                        ]
+                      : prev.pendingSync,
+                  };
+                })
+              }
               onAddProduct={(input) =>
                 updateDb((prev) => {
                   const cat = prev.categories.find((c) => c.id === input.categoryId);

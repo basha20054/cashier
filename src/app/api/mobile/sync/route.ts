@@ -271,7 +271,47 @@ export async function POST(req: Request) {
         await db.category.create({
           data: { branchId: user.branchId, name: p.data.name, sortOrder: 0 },
         });
+      } else if (existing.deleted) {
+        await db.category.update({
+          where: { id: existing.id },
+          data: { deleted: false },
+        });
       }
+      return mobileJson({ ok: true });
+    }
+
+    if (kind === "CATEGORY_UPDATE") {
+      const p = z.object({
+        previousName: z.string().trim().min(1).max(60),
+        name: z.string().trim().min(1).max(60),
+      }).safeParse(payload);
+      if (!p.success) return mobileJson({ error: "بيانات القسم غير صالحة" }, 400);
+      const existing = await db.category.findFirst({
+        where: { branchId: user.branchId, name: p.data.previousName, deleted: false },
+      });
+      if (existing) {
+        await db.category.update({
+          where: { id: existing.id },
+          data: { name: p.data.name },
+        });
+      } else {
+        const byNew = await db.category.findFirst({ where: { branchId: user.branchId, name: p.data.name } });
+        if (!byNew) {
+          await db.category.create({ data: { branchId: user.branchId, name: p.data.name, sortOrder: 0 } });
+        } else if (byNew.deleted) {
+          await db.category.update({ where: { id: byNew.id }, data: { deleted: false } });
+        }
+      }
+      return mobileJson({ ok: true });
+    }
+
+    if (kind === "CATEGORY_DELETE") {
+      const p = z.object({ name: z.string().trim().min(1).max(60) }).safeParse(payload);
+      if (!p.success) return mobileJson({ ok: true });
+      await db.category.updateMany({
+        where: { branchId: user.branchId, name: p.data.name, deleted: false },
+        data: { deleted: true },
+      });
       return mobileJson({ ok: true });
     }
 
