@@ -40,6 +40,8 @@ export type PendingSyncItem = {
     | "EXPENSE"
     | "PURCHASE"
     | "CATEGORY_CREATE"
+    | "CATEGORY_UPDATE"
+    | "CATEGORY_DELETE"
     | "PRODUCT_CREATE"
     | "PRODUCT_UPDATE"
     | "PRODUCT_DELETE"

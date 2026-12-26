@@ -20,6 +20,8 @@ export function MenuView({
   products,
   currency,
   onAddCategory,
+  onUpdateCategory,
+  onDeleteCategory,
   onAddProduct,
   onUpdateProduct,
   onDeleteProduct,
@@ -29,6 +31,8 @@ export function MenuView({
   products: Product[];
   currency: CurrencyCode;
   onAddCategory: (name: string) => string;
+  onUpdateCategory: (id: string, name: string) => void;
+  onDeleteCategory: (id: string) => void;
   onAddProduct: (input: Omit<Product, "id" | "accountId">) => void;
   onUpdateProduct: (id: string, input: Omit<Product, "id" | "accountId">) => void;
   onDeleteProduct: (id: string) => void;
@@ -37,6 +41,9 @@ export function MenuView({
   const isRestaurant = businessType === "RESTAURANT";
   const biz = BUSINESS_OPTIONS.find((b) => b.value === businessType);
   const [catName, setCatName] = useState("");
+  const [editingCatId, setEditingCatId] = useState<string | null>(null);
+  const [editCatName, setEditCatName] = useState("");
+  const [catNotice, setCatNotice] = useState("");
   const [name, setName] = useState("");
   const [catId, setCatId] = useState(categories[0]?.id ?? "");
   const [price, setPrice] = useState("");
@@ -69,10 +76,13 @@ export function MenuView({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (!catName.trim()) return;
-          const id = onAddCategory(catName.trim());
+          const clean = catName.trim();
+          if (!clean) return;
+          const id = onAddCategory(clean);
           setCatId(id);
           setCatName("");
+          setCatNotice(`تم إضافة قسم "${clean}"`);
+          window.setTimeout(() => setCatNotice(""), 2400);
         }}
         className="ck-card"
         style={{ display: "flex", gap: 8 }}
@@ -88,6 +98,113 @@ export function MenuView({
           إضافة قسم
         </button>
       </form>
+
+      {catNotice && (
+        <div style={{ padding: 10, borderRadius: 12, background: "var(--ck-success-bg)", color: "var(--ck-success)", fontWeight: 800, fontSize: 13, textAlign: "center" }}>
+          {catNotice}
+        </div>
+      )}
+
+      {categories.length > 0 && (
+        <div className="ck-card ck-stack ck-stack-sm">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <b style={{ fontSize: 14 }}>الأقسام ({categories.length})</b>
+          </div>
+          <div className="ck-stack ck-stack-sm">
+            {categories.map((c) => {
+              const count = products.filter((p) => p.categoryId === c.id).length;
+              const isEditingCat = editingCatId === c.id;
+              if (isEditingCat) {
+                return (
+                  <form
+                    key={c.id}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const clean = editCatName.trim();
+                      if (!clean) return;
+                      onUpdateCategory(c.id, clean);
+                      setEditingCatId(null);
+                      setCatNotice("تم تعديل القسم بنجاح");
+                      window.setTimeout(() => setCatNotice(""), 2400);
+                    }}
+                    style={{ display: "flex", gap: 6, alignItems: "center" }}
+                  >
+                    <input
+                      required
+                      autoFocus
+                      value={editCatName}
+                      onChange={(e) => setEditCatName(e.target.value)}
+                      placeholder="اسم القسم"
+                      style={{ flex: 1, minWidth: 0, minHeight: 38, borderRadius: 10, border: "1.5px solid var(--ck-emerald-600)", padding: "0 10px" }}
+                    />
+                    <button
+                      type="submit"
+                      style={{ minHeight: 38, padding: "0 12px", borderRadius: 10, border: 0, background: "var(--ck-emerald-700)", color: "#fff", fontWeight: 800, fontSize: 12 }}
+                    >
+                      حفظ
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingCatId(null)}
+                      style={{ minHeight: 38, padding: "0 10px", borderRadius: 10, border: "1px solid var(--ck-border)", background: "var(--ck-surface)", color: "var(--ck-text)", fontWeight: 700, fontSize: 12 }}
+                    >
+                      إلغاء
+                    </button>
+                  </form>
+                );
+              }
+              return (
+                <div
+                  key={c.id}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: 8,
+                    padding: "8px 10px",
+                    borderRadius: 12,
+                    background: "var(--ck-bg)",
+                    border: "1px solid var(--ck-border)",
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <b style={{ fontSize: 13 }}>{c.name}</b>
+                    <span style={{ marginInlineStart: 8, fontSize: 11, color: "var(--ck-text-muted)" }}>
+                      ({count} صنف)
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCatNotice("");
+                        setEditingCatId(c.id);
+                        setEditCatName(c.name);
+                      }}
+                      style={{ minHeight: 32, padding: "0 10px", borderRadius: 8, border: 0, background: "var(--ck-emerald-50)", color: "var(--ck-emerald-700)", fontWeight: 800, fontSize: 12 }}
+                    >
+                      تعديل
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (count > 0 && !window.confirm(`هذا القسم يحتوي على ${count} صنف. هل تريد حذفه؟`)) return;
+                        onDeleteCategory(c.id);
+                        if (catId === c.id) setCatId("");
+                        setCatNotice(`تم حذف قسم "${c.name}"`);
+                        window.setTimeout(() => setCatNotice(""), 2400);
+                      }}
+                      style={{ minHeight: 32, padding: "0 10px", borderRadius: 8, border: 0, background: "var(--ck-danger-bg)", color: "var(--ck-danger)", fontWeight: 700, fontSize: 12 }}
+                    >
+                      حذف
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <form
         onSubmit={(e) => {
