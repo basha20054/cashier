@@ -772,10 +772,12 @@ export type BranchCreateNestedOneWithoutPaymentRequestsInput = {
   connect?: Prisma.BranchWhereUniqueInput
 }
 
-export type BranchUpdateOneRequiredWithoutPaymentRequestsNestedInput = {
+export type BranchUpdateOneWithoutPaymentRequestsNestedInput = {
   create?: Prisma.XOR<Prisma.BranchCreateWithoutPaymentRequestsInput, Prisma.BranchUncheckedCreateWithoutPaymentRequestsInput>
   connectOrCreate?: Prisma.BranchCreateOrConnectWithoutPaymentRequestsInput
   upsert?: Prisma.BranchUpsertWithoutPaymentRequestsInput
+  disconnect?: Prisma.BranchWhereInput | boolean
+  delete?: Prisma.BranchWhereInput | boolean
   connect?: Prisma.BranchWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.BranchUpdateToOneWithWhereWithoutPaymentRequestsInput, Prisma.BranchUpdateWithoutPaymentRequestsInput>, Prisma.BranchUncheckedUpdateWithoutPaymentRequestsInput>
 }

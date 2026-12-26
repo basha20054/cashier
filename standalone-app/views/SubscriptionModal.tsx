@@ -111,9 +111,27 @@ export function SubscriptionModal({
   const handlePickReceipt = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setMsg(null);
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === "string") setReceiptUrl(reader.result);
+      if (typeof reader.result !== "string") return;
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 1280;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          setReceiptUrl(reader.result as string);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        setReceiptUrl(canvas.toDataURL("image/jpeg", 0.72));
+      };
+      img.onerror = () => setReceiptUrl(reader.result as string);
+      img.src = reader.result;
     };
     reader.readAsDataURL(file);
   };
@@ -125,21 +143,19 @@ export function SubscriptionModal({
       setMsg({ type: "err", text: "أرفق صورة إيصال التحويل أولاً" });
       return;
     }
-    if (!isLoggedIn || !authToken) {
-      openWhatsAppWithReceipt();
-      setMsg({ type: "ok", text: "تم فتح واتساب لإرسال صورة الإيصال وتفعيل حسابك!" });
-      return;
-    }
     setLoading(true);
     try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (authToken) headers.Authorization = `Bearer ${authToken}`;
       const res = await fetch(`${API_BASE}/api/mobile/subscription/receipt`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${authToken}` },
+        headers,
         body: JSON.stringify({
           plan,
           billingCycle: cycle,
           paymentMethod: method,
           receiptImageUrl: receiptUrl,
+          shopName: account?.shopName || shopInput.trim() || "عميل جديد",
           note: note.trim() || undefined,
         }),
       });
@@ -149,7 +165,7 @@ export function SubscriptionModal({
         return;
       }
       openWhatsAppWithReceipt(data.requestId);
-      setMsg({ type: "ok", text: "تم حفظ الإيصال وإرسال تفاصيله للواتساب لتفعيل حسابك فوراً!" });
+      setMsg({ type: "ok", text: "تم إرسال الإيصال لصفحة المدير وتوجيهك للواتساب بنجاح!" });
       setReceiptUrl("");
       setNote("");
     } catch {
@@ -432,6 +448,13 @@ export function SubscriptionModal({
 
             <label className="ck-label">صورة إيصال التحويل</label>
             <input type="file" accept="image/*" onChange={handlePickReceipt} style={{ fontSize: 12 }} />
+            {receiptUrl && (
+              <img
+                src={receiptUrl}
+                alt="معاينة الإيصال"
+                style={{ maxHeight: 140, borderRadius: 12, objectFit: "contain", border: "1px solid var(--ck-border)", background: "var(--ck-bg)" }}
+              />
+            )}
             <input
               className="ck-input"
               value={note}

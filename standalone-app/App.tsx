@@ -61,7 +61,9 @@ export default function App() {
       }
       const navRect = inner.getBoundingClientRect();
       const btnRect = activeBtn.getBoundingClientRect();
-      const pillW = Math.max(66, Math.min(88, btnRect.width - 2));
+      const labelEl = activeBtn.querySelector("span");
+      const labelW = labelEl ? labelEl.getBoundingClientRect().width : 44;
+      const pillW = Math.max(70, Math.min(btnRect.width - 4, Math.ceil(labelW + 30)));
       const pillH = 50;
       const x = btnRect.left - navRect.left + btnRect.width / 2 - pillW / 2;
       const y = btnRect.top - navRect.top + btnRect.height / 2 - pillH / 2;
@@ -463,6 +465,29 @@ export default function App() {
           <div className="ck-container">
             <div className="ck-header__top">
               <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                {tab !== "home" && (
+                  <button
+                    type="button"
+                    onClick={() => setTab("home")}
+                    aria-label="رجوع"
+                    className="ck-header__icon-btn"
+                    style={{ flexShrink: 0 }}
+                  >
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M9 18l6-6-6-6" />
+                    </svg>
+                  </button>
+                )}
                 <div style={{ width: 40, height: 40, borderRadius: 12, overflow: "hidden", flexShrink: 0 }}>
                   <img src="./logo.png" alt="كاشير" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 </div>

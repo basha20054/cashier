@@ -253,32 +253,35 @@ export async function approvePaymentRequest(fd: FormData) {
     const reqRow = await tx.subscriptionPaymentRequest.findUnique({ where: { id } });
     if (!reqRow || reqRow.status !== "PENDING") return;
 
-    const branch = await tx.branch.findUnique({
-      where: { id: reqRow.branchId },
-      select: { subscriptionEndDate: true, trialExpiresAt: true },
-    });
-    const days = reqRow.billingCycle === "YEARLY" ? 365 : 30;
-    const baseMs = Math.max(now.getTime(), (branch?.subscriptionEndDate ?? branch?.trialExpiresAt ?? now).getTime());
-    const newEnd = new Date(baseMs + days * 86_400_000);
-    const planKey = reqRow.plan === "PRO" ? "PRO" : "BASIC";
-
     await tx.subscriptionPaymentRequest.update({
       where: { id: reqRow.id },
       data: { status: "APPROVED", reviewedAt: now },
     });
-    await tx.branch.update({
-      where: { id: reqRow.branchId },
-      data: {
-        isTrial: false,
-        subscriptionPlan: planKey,
-        subscriptionEndDate: newEnd,
-        isActive: true,
-      },
-    });
-    await tx.user.updateMany({
-      where: { branchId: reqRow.branchId, deleted: false },
-      data: { maxDevices: SUBSCRIPTION_PLANS[planKey].maxDevices, active: true },
-    });
+
+    if (reqRow.branchId) {
+      const branch = await tx.branch.findUnique({
+        where: { id: reqRow.branchId },
+        select: { subscriptionEndDate: true, trialExpiresAt: true },
+      });
+      const days = reqRow.billingCycle === "YEARLY" ? 365 : 30;
+      const baseMs = Math.max(now.getTime(), (branch?.subscriptionEndDate ?? branch?.trialExpiresAt ?? now).getTime());
+      const newEnd = new Date(baseMs + days * 86_400_000);
+      const planKey = reqRow.plan === "PRO" ? "PRO" : "BASIC";
+
+      await tx.branch.update({
+        where: { id: reqRow.branchId },
+        data: {
+          isTrial: false,
+          subscriptionPlan: planKey,
+          subscriptionEndDate: newEnd,
+          isActive: true,
+        },
+      });
+      await tx.user.updateMany({
+        where: { branchId: reqRow.branchId, deleted: false },
+        data: { maxDevices: SUBSCRIPTION_PLANS[planKey].maxDevices, active: true },
+      });
+    }
   });
 
   revalidatePath("/admin/users");

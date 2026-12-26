@@ -7,6 +7,7 @@ import type { SessionUser } from "@/lib/session";
 import BottomNav, { type NavItem } from "./BottomNav";
 import OfflineProvider from "./OfflineProvider";
 import UserAccountMenu from "./UserAccountMenu";
+import HeaderBackButton from "./HeaderBackButton";
 
 export default async function AppShell({
   user,
@@ -137,6 +138,7 @@ export default async function AppShell({
         <div className="ck-container">
           <div className="ck-header__top">
             <div className="flex items-center gap-2.5 min-w-0">
+              <HeaderBackButton />
               <Link href="/more" aria-label="القائمة والمزيد" className="ck-header__icon-btn shrink-0">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
                   <path d="M4 7h16M4 12h16M4 17h16" />

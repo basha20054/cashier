@@ -131,11 +131,11 @@ export default function UserAccountMenu({ user }: { user: AccountMenuUser }) {
         <>
           <div
             onClick={() => setOpen(false)}
-            className="fixed inset-0 z-[110] bg-black/45 sm:bg-transparent"
+            className="fixed inset-0 z-[110] bg-black/20"
           />
 
           <div
-            className="fixed inset-x-0 bottom-0 z-[120] max-h-[90dvh] overflow-y-auto rounded-t-3xl border border-[#d7ece7] bg-white p-5 pb-8 text-[#0b2a2e] shadow-2xl dark:border-[#1a434d] dark:bg-[#092228] dark:text-[#e6f5f2] sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:mt-2 sm:w-96 sm:rounded-2xl sm:pb-5"
+            className="ck-account-popover fixed left-3 top-[calc(env(safe-area-inset-top,0px)+66px)] z-[120] max-h-[75dvh] w-[min(296px,calc(100vw-24px))] overflow-y-auto rounded-2xl p-4 sm:absolute sm:left-0 sm:top-full sm:mt-2 sm:w-80"
           >
             <div className="mb-3 flex items-center justify-between border-b border-[#d7ece7] pb-3 dark:border-[#1a434d]">
               <div className="flex items-center gap-2.5 min-w-0">

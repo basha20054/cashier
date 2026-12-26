@@ -23,7 +23,7 @@ const field = "min-h-10 rounded-xl border border-[#d7ece7] bg-white px-3 text-xs
 export default async function UsersPage() {
   const admin = await requirePermission("users:manage");
   const lang = await getLang();
-  const [subscribers, codes, pendingRequests] = await Promise.all([
+  const [subscribers, codes, paymentRequests] = await Promise.all([
     db.user.findMany({
       where: { role: { not: "SUPER_ADMIN" }, deleted: false },
       include: {
@@ -52,11 +52,18 @@ export default async function UsersPage() {
       include: { usedByBranch: { select: { name: true } } },
     }),
     db.subscriptionPaymentRequest.findMany({
-      where: { status: "PENDING" },
       orderBy: { createdAt: "desc" },
+      take: 30,
       include: { branch: { select: { name: true } } },
     }),
   ]);
+  const pendingRequests = paymentRequests.filter((r) => r.status === "PENDING");
+  const reviewedRequests = paymentRequests.filter((r) => r.status !== "PENDING");
+  const methodLabel = (m: string) =>
+    m === "PALPAY" ? "PalPay محفظتي"
+      : m === "JAWWAL_PAY" ? "Jawwal Pay"
+        : m === "IBURAQ" ? "iBuraq"
+          : "حساب بنكي";
   const nowMs = subscribers.reduce((m) => m, 0) || new Date().getTime();
   const nowDate = new Date(nowMs);
 
@@ -83,38 +90,112 @@ export default async function UsersPage() {
         </div>
       </div>
 
-      <UserForm />
-
-      {pendingRequests.length > 0 && (
-        <div className="ck-card flex flex-col gap-3 border-[#f59e0b]/40 bg-[#fffbeb]">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-black text-[#b45309]">طلبات التفعيل بالإيصال ({pendingRequests.length})</h2>
+      {/* Dedicated section: إيصالات المشتركين */}
+      <section className="ck-card flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h2 className="text-base font-black text-[#0b2a2e]">إيصالات المشتركين</h2>
+            {pendingRequests.length > 0 && (
+              <span className="ck-count">{pendingRequests.length}</span>
+            )}
           </div>
-          {pendingRequests.map((req) => (
-            <div key={req.id} className="rounded-xl border border-[#fde68a] bg-white p-3 flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <b className="text-[#0b2a2e]">{req.branch.name}</b>
-                <span className="font-bold text-[#0b888f]">
-                  {req.plan === "PRO" ? "متقدمة" : "أساسية"} · {req.billingCycle === "YEARLY" ? "سنوي" : "شهري"} · {req.paymentMethod}
-                </span>
-              </div>
-              {req.note && <p className="text-xs text-[#547276]">{req.note}</p>}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={req.receiptImageUrl} alt="إيصال" className="max-h-48 w-auto rounded-lg border border-[#d7ece7] object-contain" />
-              <div className="flex gap-2">
-                <form action={approvePaymentRequest}>
-                  <input type="hidden" name="id" value={req.id} />
-                  <button className="min-h-9 rounded-xl bg-[#1c8a5f] px-4 text-xs font-bold text-white">تفعيل الاشتراك الآن</button>
-                </form>
-                <form action={rejectPaymentRequest}>
-                  <input type="hidden" name="id" value={req.id} />
-                  <button className="min-h-9 rounded-xl bg-[#fdeaea] px-4 text-xs font-bold text-[#d64545]">رفض</button>
-                </form>
-              </div>
-            </div>
-          ))}
+          <span className="text-xs font-bold text-[#547276]">
+            {pendingRequests.length > 0 ? `${pendingRequests.length} بانتظار المراجعة` : "لا توجد طلبات معلّقة"}
+          </span>
         </div>
-      )}
+
+        {pendingRequests.length === 0 && reviewedRequests.length === 0 ? (
+          <div className="rounded-xl border border-[#d7ece7] bg-[#f2fbf8]/60 p-4 text-center text-xs font-bold text-[#547276]">
+            لا توجد إيصالات دفع مرسلة حتى الآن.
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {pendingRequests.map((req) => (
+              <div key={req.id} className="rounded-2xl border border-[#ffd5a8] bg-[#fff3e4]/60 p-3.5 flex flex-col gap-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <b className="text-sm text-[#0b2a2e]">{req.branch?.name ?? req.senderShopName ?? "عميل جديد"}</b>
+                    <span className="ck-badge ck-badge--awaiting">بانتظار التفعيل</span>
+                    {!req.branchId && (
+                      <span className="ck-badge ck-badge--info">مشترك جديد</span>
+                    )}
+                  </div>
+                  <span className="text-[11px] font-bold text-[#547276]" dir="ltr">
+                    {fmtDateTime(req.createdAt)}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-2 text-xs">
+                  <span className="rounded-lg bg-white px-2.5 py-1 font-bold text-[#0b888f] border border-[#d7ece7]">
+                    {req.plan === "PRO" ? "الباقة المتقدمة" : "الباقة الأساسية"} ({req.billingCycle === "YEARLY" ? "سنوي" : "شهري"})
+                  </span>
+                  <span className="rounded-lg bg-white px-2.5 py-1 font-bold text-[#1c8a5f] border border-[#d7ece7]">
+                    ₪{(req.amountCents / 100).toFixed(0)}
+                  </span>
+                  <span className="rounded-lg bg-white px-2.5 py-1 font-bold text-[#0b2a2e] border border-[#d7ece7]">
+                    {methodLabel(req.paymentMethod)}
+                  </span>
+                </div>
+
+                {req.note && (
+                  <div className="rounded-xl border border-[#d7ece7] bg-white px-3 py-2 text-xs text-[#0b2a2e] whitespace-pre-wrap">
+                    <b className="text-[#547276]">الرسالة: </b>{req.note}
+                  </div>
+                )}
+
+                <a href={req.receiptImageUrl} target="_blank" rel="noreferrer" className="block w-fit">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={req.receiptImageUrl}
+                    alt="إيصال الدفع"
+                    className="max-h-56 w-auto rounded-xl border border-[#d7ece7] bg-white object-contain"
+                  />
+                </a>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <form action={approvePaymentRequest}>
+                    <input type="hidden" name="id" value={req.id} />
+                    <button className="min-h-9 rounded-xl bg-[#1c8a5f] px-4 text-xs font-bold text-white">
+                      {req.branchId ? "تفعيل الاشتراك الآن" : "تأكيد استلام الإيصال"}
+                    </button>
+                  </form>
+                  <form action={rejectPaymentRequest}>
+                    <input type="hidden" name="id" value={req.id} />
+                    <button className="min-h-9 rounded-xl bg-[#fdeaea] px-4 text-xs font-bold text-[#d64545]">
+                      رفض
+                    </button>
+                  </form>
+                </div>
+              </div>
+            ))}
+
+            {reviewedRequests.length > 0 && (
+              <details className="rounded-xl border border-[#d7ece7] bg-[#f2fbf8]/60 px-3 py-2">
+                <summary className="cursor-pointer text-xs font-bold text-[#547276]">
+                  سجل الإيصالات السابقة ({reviewedRequests.length})
+                </summary>
+                <div className="mt-2 flex flex-col gap-2">
+                  {reviewedRequests.slice(0, 10).map((req) => (
+                    <div key={req.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d7ece7] bg-white px-3 py-2 text-xs">
+                      <div>
+                        <b className="text-[#0b2a2e]">{req.branch?.name ?? req.senderShopName ?? "عميل"}</b>
+                        <span className="ms-2 text-[#547276]">
+                          {req.plan === "PRO" ? "متقدمة" : "أساسية"} · {req.billingCycle === "YEARLY" ? "سنوي" : "شهري"} · ₪{(req.amountCents / 100).toFixed(0)} · {methodLabel(req.paymentMethod)}
+                        </span>
+                      </div>
+                      <span className={`ck-badge ${req.status === "APPROVED" ? "ck-badge--paid" : "ck-badge--unpaid"}`}>
+                        {req.status === "APPROVED" ? "تم التفعيل" : "مرفوض"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            )}
+          </div>
+        )}
+      </section>
+
+      <UserForm />
 
       <div className="ck-card flex flex-col gap-3">
         <h2 className="text-sm font-black text-[#0b2a2e]">توليد أكواد التفعيل (غزة / كاش أو تحويل)</h2>

@@ -2576,6 +2576,7 @@ export type ActivationCodeScalarFieldEnum = (typeof ActivationCodeScalarFieldEnu
 export const SubscriptionPaymentRequestScalarFieldEnum = {
   id: 'id',
   branchId: 'branchId',
+  senderShopName: 'senderShopName',
   plan: 'plan',
   billingCycle: 'billingCycle',
   paymentMethod: 'paymentMethod',

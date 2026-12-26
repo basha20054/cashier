@@ -7,8 +7,9 @@ const schema = z.object({
   plan: z.enum(["BASIC", "PRO"]),
   billingCycle: z.enum(["MONTHLY", "YEARLY"]),
   paymentMethod: z.enum(["PALPAY", "JAWWAL_PAY", "BANK_TRANSFER", "IBURAQ"]),
-  receiptImageUrl: z.string().min(20).max(2_500_000),
-  note: z.string().trim().max(200).optional(),
+  receiptImageUrl: z.string().min(20).max(3_500_000),
+  shopName: z.string().trim().max(80).optional(),
+  note: z.string().trim().max(400).optional(),
 });
 
 export function OPTIONS() {
@@ -16,8 +17,17 @@ export function OPTIONS() {
 }
 
 export async function POST(req: Request) {
-  const auth = await authenticateMobileBearer(req);
-  if (auth instanceof Response) return auth;
+  let branchId: string | null = null;
+  let defaultShopName: string | null = null;
+
+  const hasAuthHeader = Boolean(req.headers.get("authorization"));
+  if (hasAuthHeader) {
+    const auth = await authenticateMobileBearer(req);
+    if (!(auth instanceof Response)) {
+      branchId = auth.branchId;
+      defaultShopName = auth.branchName;
+    }
+  }
 
   let body: unknown;
   try {
@@ -31,22 +41,27 @@ export async function POST(req: Request) {
     return mobileJson({ error: "أكمل بيانات التحويل وأرفق صورة الإيصال" }, 400);
   }
 
-  const { plan, billingCycle, paymentMethod, receiptImageUrl, note } = parsed.data;
+  const { plan, billingCycle, paymentMethod, receiptImageUrl, shopName, note } = parsed.data;
   const planCfg = SUBSCRIPTION_PLANS[plan];
   const amountCents = billingCycle === "YEARLY" ? planCfg.yearlyCents : planCfg.monthlyCents;
 
-  const created = await db.subscriptionPaymentRequest.create({
-    data: {
-      branchId: auth.branchId,
-      plan,
-      billingCycle,
-      paymentMethod,
-      amountCents,
-      receiptImageUrl,
-      note: note || null,
-      status: "PENDING",
-    },
-  });
-
-  return mobileJson({ ok: true, requestId: created.id });
+  try {
+    const created = await db.subscriptionPaymentRequest.create({
+      data: {
+        branchId,
+        senderShopName: shopName?.trim() || defaultShopName || "عميل جديد",
+        plan,
+        billingCycle,
+        paymentMethod,
+        amountCents,
+        receiptImageUrl,
+        note: note || null,
+        status: "PENDING",
+      },
+    });
+    return mobileJson({ ok: true, requestId: created.id });
+  } catch (err) {
+    console.error("receipt upload error", err);
+    return mobileJson({ error: "تعذر حفظ الإيصال على الخادم. حاول مرة أخرى." }, 500);
+  }
 }

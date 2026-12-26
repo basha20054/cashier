@@ -391,7 +391,8 @@ model ActivationCode {
 
 model SubscriptionPaymentRequest {
   id              String    @id @default(uuid())
-  branchId        String
+  branchId        String?
+  senderShopName  String?
   plan            String    // BASIC | PRO
   billingCycle    String    // MONTHLY | YEARLY
   paymentMethod   String    // PALPAY | JAWWAL_PAY | BANK_TRANSFER | IBURAQ
@@ -401,6 +402,6 @@ model SubscriptionPaymentRequest {
   status          String    @default("PENDING") // PENDING | APPROVED | REJECTED
   createdAt       DateTime  @default(now())
   reviewedAt      DateTime?
-  branch          Branch    @relation(fields: [branchId], references: [id])
+  branch          Branch?   @relation(fields: [branchId], references: [id])
   @@index([branchId, status, createdAt])
 }

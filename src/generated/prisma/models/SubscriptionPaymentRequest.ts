@@ -37,6 +37,7 @@ export type SubscriptionPaymentRequestSumAggregateOutputType = {
 export type SubscriptionPaymentRequestMinAggregateOutputType = {
   id: string | null
   branchId: string | null
+  senderShopName: string | null
   plan: string | null
   billingCycle: string | null
   paymentMethod: string | null
@@ -51,6 +52,7 @@ export type SubscriptionPaymentRequestMinAggregateOutputType = {
 export type SubscriptionPaymentRequestMaxAggregateOutputType = {
   id: string | null
   branchId: string | null
+  senderShopName: string | null
   plan: string | null
   billingCycle: string | null
   paymentMethod: string | null
@@ -65,6 +67,7 @@ export type SubscriptionPaymentRequestMaxAggregateOutputType = {
 export type SubscriptionPaymentRequestCountAggregateOutputType = {
   id: number
   branchId: number
+  senderShopName: number
   plan: number
   billingCycle: number
   paymentMethod: number
@@ -89,6 +92,7 @@ export type SubscriptionPaymentRequestSumAggregateInputType = {
 export type SubscriptionPaymentRequestMinAggregateInputType = {
   id?: true
   branchId?: true
+  senderShopName?: true
   plan?: true
   billingCycle?: true
   paymentMethod?: true
@@ -103,6 +107,7 @@ export type SubscriptionPaymentRequestMinAggregateInputType = {
 export type SubscriptionPaymentRequestMaxAggregateInputType = {
   id?: true
   branchId?: true
+  senderShopName?: true
   plan?: true
   billingCycle?: true
   paymentMethod?: true
@@ -117,6 +122,7 @@ export type SubscriptionPaymentRequestMaxAggregateInputType = {
 export type SubscriptionPaymentRequestCountAggregateInputType = {
   id?: true
   branchId?: true
+  senderShopName?: true
   plan?: true
   billingCycle?: true
   paymentMethod?: true
@@ -217,7 +223,8 @@ export type SubscriptionPaymentRequestGroupByArgs<ExtArgs extends runtime.Types.
 
 export type SubscriptionPaymentRequestGroupByOutputType = {
   id: string
-  branchId: string
+  branchId: string | null
+  senderShopName: string | null
   plan: string
   billingCycle: string
   paymentMethod: string
@@ -254,7 +261,8 @@ export type SubscriptionPaymentRequestWhereInput = {
   OR?: Prisma.SubscriptionPaymentRequestWhereInput[]
   NOT?: Prisma.SubscriptionPaymentRequestWhereInput | Prisma.SubscriptionPaymentRequestWhereInput[]
   id?: Prisma.StringFilter<"SubscriptionPaymentRequest"> | string
-  branchId?: Prisma.StringFilter<"SubscriptionPaymentRequest"> | string
+  branchId?: Prisma.StringNullableFilter<"SubscriptionPaymentRequest"> | string | null
+  senderShopName?: Prisma.StringNullableFilter<"SubscriptionPaymentRequest"> | string | null
   plan?: Prisma.StringFilter<"SubscriptionPaymentRequest"> | string
   billingCycle?: Prisma.StringFilter<"SubscriptionPaymentRequest"> | string
   paymentMethod?: Prisma.StringFilter<"SubscriptionPaymentRequest"> | string
@@ -264,12 +272,13 @@ export type SubscriptionPaymentRequestWhereInput = {
   status?: Prisma.StringFilter<"SubscriptionPaymentRequest"> | string
   createdAt?: Prisma.DateTimeFilter<"SubscriptionPaymentRequest"> | Date | string
   reviewedAt?: Prisma.DateTimeNullableFilter<"SubscriptionPaymentRequest"> | Date | string | null
-  branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
+  branch?: Prisma.XOR<Prisma.BranchNullableScalarRelationFilter, Prisma.BranchWhereInput> | null
 }
 
 export type SubscriptionPaymentRequestOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  branchId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrderInput | Prisma.SortOrder
+  senderShopName?: Prisma.SortOrderInput | Prisma.SortOrder
   plan?: Prisma.SortOrder
   billingCycle?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
@@ -287,7 +296,8 @@ export type SubscriptionPaymentRequestWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.SubscriptionPaymentRequestWhereInput | Prisma.SubscriptionPaymentRequestWhereInput[]
   OR?: Prisma.SubscriptionPaymentRequestWhereInput[]
   NOT?: Prisma.SubscriptionPaymentRequestWhereInput | Prisma.SubscriptionPaymentRequestWhereInput[]
-  branchId?: Prisma.StringFilter<"SubscriptionPaymentRequest"> | string
+  branchId?: Prisma.StringNullableFilter<"SubscriptionPaymentRequest"> | string | null
+  senderShopName?: Prisma.StringNullableFilter<"SubscriptionPaymentRequest"> | string | null
   plan?: Prisma.StringFilter<"SubscriptionPaymentRequest"> | string
   billingCycle?: Prisma.StringFilter<"SubscriptionPaymentRequest"> | string
   paymentMethod?: Prisma.StringFilter<"SubscriptionPaymentRequest"> | string
@@ -297,12 +307,13 @@ export type SubscriptionPaymentRequestWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.StringFilter<"SubscriptionPaymentRequest"> | string
   createdAt?: Prisma.DateTimeFilter<"SubscriptionPaymentRequest"> | Date | string
   reviewedAt?: Prisma.DateTimeNullableFilter<"SubscriptionPaymentRequest"> | Date | string | null
-  branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
+  branch?: Prisma.XOR<Prisma.BranchNullableScalarRelationFilter, Prisma.BranchWhereInput> | null
 }, "id">
 
 export type SubscriptionPaymentRequestOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  branchId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrderInput | Prisma.SortOrder
+  senderShopName?: Prisma.SortOrderInput | Prisma.SortOrder
   plan?: Prisma.SortOrder
   billingCycle?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
@@ -324,7 +335,8 @@ export type SubscriptionPaymentRequestScalarWhereWithAggregatesInput = {
   OR?: Prisma.SubscriptionPaymentRequestScalarWhereWithAggregatesInput[]
   NOT?: Prisma.SubscriptionPaymentRequestScalarWhereWithAggregatesInput | Prisma.SubscriptionPaymentRequestScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"SubscriptionPaymentRequest"> | string
-  branchId?: Prisma.StringWithAggregatesFilter<"SubscriptionPaymentRequest"> | string
+  branchId?: Prisma.StringNullableWithAggregatesFilter<"SubscriptionPaymentRequest"> | string | null
+  senderShopName?: Prisma.StringNullableWithAggregatesFilter<"SubscriptionPaymentRequest"> | string | null
   plan?: Prisma.StringWithAggregatesFilter<"SubscriptionPaymentRequest"> | string
   billingCycle?: Prisma.StringWithAggregatesFilter<"SubscriptionPaymentRequest"> | string
   paymentMethod?: Prisma.StringWithAggregatesFilter<"SubscriptionPaymentRequest"> | string
@@ -338,6 +350,7 @@ export type SubscriptionPaymentRequestScalarWhereWithAggregatesInput = {
 
 export type SubscriptionPaymentRequestCreateInput = {
   id?: string
+  senderShopName?: string | null
   plan: string
   billingCycle: string
   paymentMethod: string
@@ -347,12 +360,13 @@ export type SubscriptionPaymentRequestCreateInput = {
   status?: string
   createdAt?: Date | string
   reviewedAt?: Date | string | null
-  branch: Prisma.BranchCreateNestedOneWithoutPaymentRequestsInput
+  branch?: Prisma.BranchCreateNestedOneWithoutPaymentRequestsInput
 }
 
 export type SubscriptionPaymentRequestUncheckedCreateInput = {
   id?: string
-  branchId: string
+  branchId?: string | null
+  senderShopName?: string | null
   plan: string
   billingCycle: string
   paymentMethod: string
@@ -366,6 +380,7 @@ export type SubscriptionPaymentRequestUncheckedCreateInput = {
 
 export type SubscriptionPaymentRequestUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  senderShopName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   plan?: Prisma.StringFieldUpdateOperationsInput | string
   billingCycle?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.StringFieldUpdateOperationsInput | string
@@ -375,12 +390,13 @@ export type SubscriptionPaymentRequestUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  branch?: Prisma.BranchUpdateOneRequiredWithoutPaymentRequestsNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutPaymentRequestsNestedInput
 }
 
 export type SubscriptionPaymentRequestUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  senderShopName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   plan?: Prisma.StringFieldUpdateOperationsInput | string
   billingCycle?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.StringFieldUpdateOperationsInput | string
@@ -394,7 +410,8 @@ export type SubscriptionPaymentRequestUncheckedUpdateInput = {
 
 export type SubscriptionPaymentRequestCreateManyInput = {
   id?: string
-  branchId: string
+  branchId?: string | null
+  senderShopName?: string | null
   plan: string
   billingCycle: string
   paymentMethod: string
@@ -408,6 +425,7 @@ export type SubscriptionPaymentRequestCreateManyInput = {
 
 export type SubscriptionPaymentRequestUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  senderShopName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   plan?: Prisma.StringFieldUpdateOperationsInput | string
   billingCycle?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.StringFieldUpdateOperationsInput | string
@@ -421,7 +439,8 @@ export type SubscriptionPaymentRequestUpdateManyMutationInput = {
 
 export type SubscriptionPaymentRequestUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  senderShopName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   plan?: Prisma.StringFieldUpdateOperationsInput | string
   billingCycle?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.StringFieldUpdateOperationsInput | string
@@ -446,6 +465,7 @@ export type SubscriptionPaymentRequestOrderByRelationAggregateInput = {
 export type SubscriptionPaymentRequestCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
+  senderShopName?: Prisma.SortOrder
   plan?: Prisma.SortOrder
   billingCycle?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
@@ -464,6 +484,7 @@ export type SubscriptionPaymentRequestAvgOrderByAggregateInput = {
 export type SubscriptionPaymentRequestMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
+  senderShopName?: Prisma.SortOrder
   plan?: Prisma.SortOrder
   billingCycle?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
@@ -478,6 +499,7 @@ export type SubscriptionPaymentRequestMaxOrderByAggregateInput = {
 export type SubscriptionPaymentRequestMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   branchId?: Prisma.SortOrder
+  senderShopName?: Prisma.SortOrder
   plan?: Prisma.SortOrder
   billingCycle?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
@@ -537,6 +559,7 @@ export type SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchNestedInpu
 
 export type SubscriptionPaymentRequestCreateWithoutBranchInput = {
   id?: string
+  senderShopName?: string | null
   plan: string
   billingCycle: string
   paymentMethod: string
@@ -550,6 +573,7 @@ export type SubscriptionPaymentRequestCreateWithoutBranchInput = {
 
 export type SubscriptionPaymentRequestUncheckedCreateWithoutBranchInput = {
   id?: string
+  senderShopName?: string | null
   plan: string
   billingCycle: string
   paymentMethod: string
@@ -592,7 +616,8 @@ export type SubscriptionPaymentRequestScalarWhereInput = {
   OR?: Prisma.SubscriptionPaymentRequestScalarWhereInput[]
   NOT?: Prisma.SubscriptionPaymentRequestScalarWhereInput | Prisma.SubscriptionPaymentRequestScalarWhereInput[]
   id?: Prisma.StringFilter<"SubscriptionPaymentRequest"> | string
-  branchId?: Prisma.StringFilter<"SubscriptionPaymentRequest"> | string
+  branchId?: Prisma.StringNullableFilter<"SubscriptionPaymentRequest"> | string | null
+  senderShopName?: Prisma.StringNullableFilter<"SubscriptionPaymentRequest"> | string | null
   plan?: Prisma.StringFilter<"SubscriptionPaymentRequest"> | string
   billingCycle?: Prisma.StringFilter<"SubscriptionPaymentRequest"> | string
   paymentMethod?: Prisma.StringFilter<"SubscriptionPaymentRequest"> | string
@@ -606,6 +631,7 @@ export type SubscriptionPaymentRequestScalarWhereInput = {
 
 export type SubscriptionPaymentRequestCreateManyBranchInput = {
   id?: string
+  senderShopName?: string | null
   plan: string
   billingCycle: string
   paymentMethod: string
@@ -619,6 +645,7 @@ export type SubscriptionPaymentRequestCreateManyBranchInput = {
 
 export type SubscriptionPaymentRequestUpdateWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  senderShopName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   plan?: Prisma.StringFieldUpdateOperationsInput | string
   billingCycle?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.StringFieldUpdateOperationsInput | string
@@ -632,6 +659,7 @@ export type SubscriptionPaymentRequestUpdateWithoutBranchInput = {
 
 export type SubscriptionPaymentRequestUncheckedUpdateWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  senderShopName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   plan?: Prisma.StringFieldUpdateOperationsInput | string
   billingCycle?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.StringFieldUpdateOperationsInput | string
@@ -645,6 +673,7 @@ export type SubscriptionPaymentRequestUncheckedUpdateWithoutBranchInput = {
 
 export type SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  senderShopName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   plan?: Prisma.StringFieldUpdateOperationsInput | string
   billingCycle?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.StringFieldUpdateOperationsInput | string
@@ -661,6 +690,7 @@ export type SubscriptionPaymentRequestUncheckedUpdateManyWithoutBranchInput = {
 export type SubscriptionPaymentRequestSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   branchId?: boolean
+  senderShopName?: boolean
   plan?: boolean
   billingCycle?: boolean
   paymentMethod?: boolean
@@ -670,12 +700,13 @@ export type SubscriptionPaymentRequestSelect<ExtArgs extends runtime.Types.Exten
   status?: boolean
   createdAt?: boolean
   reviewedAt?: boolean
-  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.SubscriptionPaymentRequest$branchArgs<ExtArgs>
 }, ExtArgs["result"]["subscriptionPaymentRequest"]>
 
 export type SubscriptionPaymentRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   branchId?: boolean
+  senderShopName?: boolean
   plan?: boolean
   billingCycle?: boolean
   paymentMethod?: boolean
@@ -685,12 +716,13 @@ export type SubscriptionPaymentRequestSelectCreateManyAndReturn<ExtArgs extends 
   status?: boolean
   createdAt?: boolean
   reviewedAt?: boolean
-  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.SubscriptionPaymentRequest$branchArgs<ExtArgs>
 }, ExtArgs["result"]["subscriptionPaymentRequest"]>
 
 export type SubscriptionPaymentRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   branchId?: boolean
+  senderShopName?: boolean
   plan?: boolean
   billingCycle?: boolean
   paymentMethod?: boolean
@@ -700,12 +732,13 @@ export type SubscriptionPaymentRequestSelectUpdateManyAndReturn<ExtArgs extends 
   status?: boolean
   createdAt?: boolean
   reviewedAt?: boolean
-  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.SubscriptionPaymentRequest$branchArgs<ExtArgs>
 }, ExtArgs["result"]["subscriptionPaymentRequest"]>
 
 export type SubscriptionPaymentRequestSelectScalar = {
   id?: boolean
   branchId?: boolean
+  senderShopName?: boolean
   plan?: boolean
   billingCycle?: boolean
   paymentMethod?: boolean
@@ -717,25 +750,26 @@ export type SubscriptionPaymentRequestSelectScalar = {
   reviewedAt?: boolean
 }
 
-export type SubscriptionPaymentRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "plan" | "billingCycle" | "paymentMethod" | "amountCents" | "receiptImageUrl" | "note" | "status" | "createdAt" | "reviewedAt", ExtArgs["result"]["subscriptionPaymentRequest"]>
+export type SubscriptionPaymentRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "branchId" | "senderShopName" | "plan" | "billingCycle" | "paymentMethod" | "amountCents" | "receiptImageUrl" | "note" | "status" | "createdAt" | "reviewedAt", ExtArgs["result"]["subscriptionPaymentRequest"]>
 export type SubscriptionPaymentRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.SubscriptionPaymentRequest$branchArgs<ExtArgs>
 }
 export type SubscriptionPaymentRequestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.SubscriptionPaymentRequest$branchArgs<ExtArgs>
 }
 export type SubscriptionPaymentRequestIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.SubscriptionPaymentRequest$branchArgs<ExtArgs>
 }
 
 export type $SubscriptionPaymentRequestPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SubscriptionPaymentRequest"
   objects: {
-    branch: Prisma.$BranchPayload<ExtArgs>
+    branch: Prisma.$BranchPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    branchId: string
+    branchId: string | null
+    senderShopName: string | null
     plan: string
     billingCycle: string
     paymentMethod: string
@@ -1139,7 +1173,7 @@ readonly fields: SubscriptionPaymentRequestFieldRefs;
  */
 export interface Prisma__SubscriptionPaymentRequestClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  branch<T extends Prisma.BranchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BranchDefaultArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  branch<T extends Prisma.SubscriptionPaymentRequest$branchArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SubscriptionPaymentRequest$branchArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1171,6 +1205,7 @@ export interface Prisma__SubscriptionPaymentRequestClient<T, Null = never, ExtAr
 export interface SubscriptionPaymentRequestFieldRefs {
   readonly id: Prisma.FieldRef<"SubscriptionPaymentRequest", 'String'>
   readonly branchId: Prisma.FieldRef<"SubscriptionPaymentRequest", 'String'>
+  readonly senderShopName: Prisma.FieldRef<"SubscriptionPaymentRequest", 'String'>
   readonly plan: Prisma.FieldRef<"SubscriptionPaymentRequest", 'String'>
   readonly billingCycle: Prisma.FieldRef<"SubscriptionPaymentRequest", 'String'>
   readonly paymentMethod: Prisma.FieldRef<"SubscriptionPaymentRequest", 'String'>
@@ -1578,6 +1613,25 @@ export type SubscriptionPaymentRequestDeleteManyArgs<ExtArgs extends runtime.Typ
    * Limit how many SubscriptionPaymentRequests to delete.
    */
   limit?: number
+}
+
+/**
+ * SubscriptionPaymentRequest.branch
+ */
+export type SubscriptionPaymentRequest$branchArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Branch
+   */
+  select?: Prisma.BranchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Branch
+   */
+  omit?: Prisma.BranchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BranchInclude<ExtArgs> | null
+  where?: Prisma.BranchWhereInput
 }
 
 /**

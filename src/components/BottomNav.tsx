@@ -72,7 +72,9 @@ export default function BottomNav({
       }
       const navRect = inner.getBoundingClientRect();
       const btnRect = activeEl.getBoundingClientRect();
-      const pillW = Math.max(66, Math.min(88, btnRect.width - 2));
+      const labelEl = activeEl.querySelector("span");
+      const labelW = labelEl ? labelEl.getBoundingClientRect().width : 44;
+      const pillW = Math.max(70, Math.min(btnRect.width - 4, Math.ceil(labelW + 30)));
       const pillH = 50;
       const x = btnRect.left - navRect.left + btnRect.width / 2 - pillW / 2;
       const y = btnRect.top - navRect.top + btnRect.height / 2 - pillH / 2;

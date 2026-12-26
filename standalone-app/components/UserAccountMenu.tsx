@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { LocalAccount } from "../types";
 import { API_BASE } from "../store";
@@ -17,6 +17,8 @@ export function UserAccountMenu({
   onLogout: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [anchorPos, setAnchorPos] = useState<{ top: number; left: number }>({ top: 72, left: 12 });
+  const btnRef = useRef<HTMLButtonElement | null>(null);
   const [view, setView] = useState<"INFO" | "EDIT" | "PASSWORD" | "LOGOUT">("INFO");
 
   const [name, setName] = useState(account.ownerName);
@@ -144,9 +146,17 @@ export function UserAccountMenu({
   return (
     <div style={{ position: "relative", flexShrink: 0 }}>
       <button
+        ref={btnRef}
         type="button"
         onClick={() => {
           resetPanel();
+          if (btnRef.current) {
+            const r = btnRef.current.getBoundingClientRect();
+            setAnchorPos({
+              top: Math.round(r.bottom + 8),
+              left: Math.max(12, Math.round(r.left)),
+            });
+          }
           setOpen((o) => !o);
         }}
         style={{
@@ -194,41 +204,23 @@ export function UserAccountMenu({
                 position: "fixed",
                 inset: 0,
                 zIndex: 110,
-                background: "rgba(0,0,0,0.48)",
+                background: "rgba(0,0,0,0.18)",
               }}
             />
 
             <div
-              className="ck-card"
-              style={
-                isWide
-                  ? {
-                      position: "fixed",
-                      left: 24,
-                      top: 76,
-                      width: 380,
-                      zIndex: 120,
-                      padding: 20,
-                      borderRadius: 22,
-                      maxHeight: "85dvh",
-                      overflowY: "auto",
-                      boxShadow: "0 16px 36px rgba(0,0,0,0.24)",
-                      color: "var(--ck-text)",
-                    }
-                  : {
-                      position: "fixed",
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      zIndex: 120,
-                      padding: "18px 16px calc(var(--ck-safe-bottom) + 28px)",
-                      borderRadius: "24px 24px 0 0",
-                      maxHeight: "90dvh",
-                      overflowY: "auto",
-                      boxShadow: "0 -12px 32px rgba(0,0,0,0.28)",
-                      color: "var(--ck-text)",
-                    }
-              }
+              className="ck-account-popover"
+              style={{
+                position: "fixed",
+                left: anchorPos.left,
+                top: anchorPos.top,
+                width: isWide ? 320 : "min(296px, calc(100vw - 24px))",
+                zIndex: 120,
+                padding: 15,
+                borderRadius: 20,
+                maxHeight: `calc(100dvh - ${anchorPos.top + 20}px)`,
+                overflowY: "auto",
+              }}
             >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingBottom: 12, marginBottom: 12, borderBottom: "1px solid var(--ck-border)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
