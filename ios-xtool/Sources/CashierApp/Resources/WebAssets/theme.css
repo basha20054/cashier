@@ -187,7 +187,6 @@ html, body {
 .ck-header {
   position: relative;
   overflow: visible;
-  z-index: 20;
   color: var(--ck-on-dark);
   background:
     radial-gradient(120% 80% at 100% 0%, rgba(255, 255, 255, 0.10), transparent 60%),
@@ -317,11 +316,21 @@ html, body {
   border: 1px solid var(--ck-border);
   border-radius: var(--ck-radius-md);
   padding: var(--ck-space-4);
-  box-shadow: var(--ck-shadow-sm);
+  box-shadow: var(--ck-shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 .ck-card--elevated    { box-shadow: var(--ck-shadow-md); border-color: transparent; }
-.ck-card--interactive { transition: transform var(--ck-transition), box-shadow var(--ck-transition); }
-.ck-card--interactive:hover { transform: translateY(-2px); box-shadow: var(--ck-shadow-md); }
+.ck-card--interactive {
+  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.ck-card--interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ck-shadow-md), 0 8px 20px -8px rgba(11, 136, 143, 0.25);
+}
+.ck-card--interactive:active {
+  transform: scale(0.96);
+}
 
 .ck-card__label { margin: 0; font-size: var(--ck-fs-sm); color: var(--ck-text-muted); font-weight: 600; }
 .ck-card__value { margin: var(--ck-space-1) 0 0; font-size: var(--ck-fs-xl); font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -394,6 +403,8 @@ html, body {
 }
 .ck-tile {
   --tile-bg: var(--ck-emerald-700);
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -403,14 +414,38 @@ html, body {
   padding: var(--ck-space-3) var(--ck-space-1);
   background: var(--tile-bg);
   color: #ffffff !important;
-  border: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: var(--ck-radius-md);
   text-align: center;
-  box-shadow: 0 6px 14px color-mix(in srgb, var(--tile-bg) 35%, transparent);
-  transition: transform var(--ck-transition), box-shadow var(--ck-transition);
+  box-shadow:
+    0 10px 24px -6px color-mix(in srgb, var(--tile-bg) 48%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  transition:
+    transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.32s ease;
 }
-.ck-tile:hover  { transform: translateY(-2px); }
-.ck-tile:active { transform: scale(0.97); }
+.ck-tile::after {
+  content: "";
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  width: 72%;
+  height: 24px;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.38) 0%, transparent 72%);
+  filter: blur(8px);
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.ck-tile:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow:
+    0 14px 30px -6px color-mix(in srgb, var(--tile-bg) 62%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.ck-tile:hover::after { opacity: 0.85; transform: translateX(-50%) scale(1.1); }
+.ck-tile:active { transform: scale(0.94); }
 
 .ck-tile__icon { display: inline-grid; place-items: center; width: 34px; height: 34px; color: #ffffff !important; }
 .ck-tile__icon svg { width: 30px; height: 30px; }
@@ -605,68 +640,137 @@ html, body {
 }
 
 
-/* 12. BOTTOM NAV + CENTERED ACTION BUTTON
+/* 12. LIQUID GLASS FLOATING BOTTOM NAV + SLIDING GLOWING RING
    DOM order (RTL, right → left): Home · Items · [Sell] · Debts · More
    ========================================================================== */
 .ck-bottom-nav {
   position: fixed;
-  inset-inline: 0;
-  inset-block-end: 0;
+  inset-inline: 12px;
+  inset-block-end: calc(var(--ck-safe-bottom) + 10px);
   z-index: 50;
-  height: calc(var(--ck-nav-height) + var(--ck-safe-bottom));
-  padding-block-end: var(--ck-safe-bottom);
-  background: var(--ck-white);
-  border-start-start-radius: var(--ck-radius-lg);
-  border-start-end-radius: var(--ck-radius-lg);
-  box-shadow: 0 -6px 20px rgba(46, 53, 117, 0.10);
+  max-width: var(--ck-max-width);
+  margin-inline: auto;
+  height: var(--ck-nav-height);
+  padding-block-end: 0;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(11, 136, 143, 0.14);
+  border-radius: 999px;
+  box-shadow:
+    0 12px 32px rgba(11, 42, 46, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 .ck-bottom-nav__inner {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr calc(var(--ck-fab-size) + 8px) 1fr 1fr;
   align-items: center;
-  height: var(--ck-nav-height);
-  max-width: var(--ck-max-width);
-  margin-inline: auto;
+  height: 100%;
+  width: 100%;
   padding-inline: var(--ck-space-2);
+  overflow: visible;
+  border-radius: 999px;
+}
+
+.ck-nav-spotlight {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), rgba(11, 136, 143, 0.14), transparent 65%);
+  z-index: 1;
+}
+.ck-bottom-nav:hover .ck-nav-spotlight { opacity: 1; }
+
+.ck-nav-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 72px;
+  height: 50px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pill-color, #0b888f) 11%, rgba(255, 255, 255, 0.75));
+  border: 1.5px solid color-mix(in srgb, var(--pill-color, #0b888f) 34%, rgba(255, 255, 255, 0.8));
+  box-shadow:
+    0 2px 12px color-mix(in srgb, var(--pill-color, #0b888f) 18%, transparent),
+    inset 0 1px 2px rgba(255, 255, 255, 0.95);
+  transition:
+    transform 0.46s cubic-bezier(0.34, 1.56, 0.64, 1),
+    width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    opacity 0.2s ease;
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform;
 }
 
 .ck-nav-item {
+  position: relative;
+  z-index: 3;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px;
-  height: calc(100% - 12px);
+  height: calc(100% - 10px);
   margin-inline: 2px;
   background: none; border: 0;
-  border-radius: 16px;
+  border-radius: 22px;
   color: var(--ck-text-muted);
-  font-size: 11px; font-weight: 700;
-  transition: color var(--ck-transition), background var(--ck-transition);
+  font-size: 10px; font-weight: 700;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s ease;
 }
-.ck-nav-item svg { width: 22px; height: 22px; }
+.ck-nav-item svg {
+  width: 21px;
+  height: 21px;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease, color 0.3s ease;
+}
+.ck-nav-item:active { transform: scale(0.9); }
 .ck-nav-item:hover { color: var(--ck-emerald-700); }
 
-/* Active = filled emerald rounded tile with white content */
 .ck-nav-item[aria-current="page"],
 .ck-nav-item.is-active {
-  background: var(--ck-emerald-700);
-  color: #ffffff !important;
-  box-shadow: 0 4px 12px rgba(11, 136, 143, 0.35);
+  background: transparent;
+  color: var(--nc, var(--ck-emerald-700)) !important;
+  box-shadow: none;
+}
+.ck-nav-item[aria-current="page"] svg,
+.ck-nav-item.is-active svg {
+  color: var(--nc, var(--ck-emerald-700));
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--nc, #0b888f) 65%, transparent));
+  transform: translateY(-1px) scale(1.08);
 }
 
-/* Centered raised "Sell" button – Logo Coral Orange with crisp white icon/text */
-.ck-nav-fab-slot { position: relative; display: grid; place-items: center; height: 100%; }
+/* Centered raised "Sell" button – Logo Coral Orange nestled in curved cradle */
+.ck-nav-fab-slot { position: relative; z-index: 4; display: grid; place-items: center; height: 100%; }
+.ck-nav-fab-slot::before {
+  content: "";
+  position: absolute;
+  inset-block-end: 6px;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: var(--ck-bg);
+  z-index: -1;
+  pointer-events: none;
+}
 .ck-nav-fab {
   position: absolute;
   inset-block-end: 14px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 1px;
-  width: var(--ck-fab-size); height: var(--ck-fab-size);
-  border: 5px solid var(--ck-white);
+  width: 62px; height: 62px;
+  border: 0;
   border-radius: 50%;
-  background: linear-gradient(145deg, #ff9665, #e5723e);
+  background: linear-gradient(155deg, #ff865a, #f45e36);
   color: #ffffff !important;
-  box-shadow: 0 10px 24px rgba(229, 114, 62, 0.38);
+  box-shadow:
+    0 10px 22px rgba(244, 94, 54, 0.38),
+    inset 0 2px 4px rgba(255, 255, 255, 0.32);
   font-size: 11px; font-weight: 800;
-  transition: transform var(--ck-transition), box-shadow var(--ck-transition);
+  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
 }
 .ck-nav-fab svg { width: 24px; height: 24px; }
 .ck-nav-fab:hover  { transform: translateY(-2px) scale(1.03); }
@@ -779,12 +883,25 @@ html, body {
   .ck-badge--partial   { --b-color: #fcd34d; }
   .ck-badge--info      { --b-color: #5eead4; }
   .ck-bottom-nav {
-    background: #092228;
-    border-top: 1px solid #1a434d;
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.48);
+    background: rgba(9, 34, 40, 0.78);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    box-shadow:
+      0 18px 40px rgba(0, 0, 0, 0.62),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+  .ck-nav-pill {
+    background: color-mix(in srgb, var(--pill-color, #38bdf8) 18%, rgba(255, 255, 255, 0.08));
+    box-shadow:
+      0 0 18px color-mix(in srgb, var(--pill-color, #38bdf8) 65%, transparent),
+      inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  }
+  .ck-nav-spotlight {
+    background: radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.14), transparent 65%);
   }
   .ck-nav-fab {
-    border-color: #092228;
+    box-shadow:
+      0 10px 24px rgba(244, 94, 54, 0.45),
+      inset 0 2px 4px rgba(255, 255, 255, 0.25);
   }
 }
 

@@ -93,6 +93,10 @@ export function WhatsAppSupportCard() {
 
 export function AnimatedSplash({ onDone }: { onDone: () => void }) {
   const [fading, setFading] = useState(false);
+  const onDoneRef = useRef(onDone);
+  useEffect(() => {
+    onDoneRef.current = onDone;
+  }, [onDone]);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const gridRef = useRef<SVGGElement | null>(null);
   const consRef = useRef<SVGGElement | null>(null);
@@ -268,13 +272,13 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
       if (t < 3.4) {
         rafId = requestAnimationFrame(loop);
       } else {
-        onDone();
+        onDoneRef.current();
       }
     };
 
     rafId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(rafId);
-  }, [onDone]);
+  }, []);
 
   return (
     <div

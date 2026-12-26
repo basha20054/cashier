@@ -154,16 +154,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
     ...(canReadAll ? {} : { createdById: user.id }),
   };
 
-  const [salesAgg, byMethod, latestInvoices, expensesAgg, cashPurchasesAgg, lowStock, expiringDrugs, openTables] = await Promise.all([
+  const [salesAgg, byMethod, latestInvoices, expensesAgg, lowStock, expiringDrugs, openTables] = await Promise.all([
     db.invoice.aggregate({ where: invoiceScope, _count: true, _sum: { totalCents: true, cogsCents: true } }),
     db.payment.groupBy({ by: ["method"], where: { invoice: invoiceScope }, _sum: { amountCents: true } }),
     db.invoice.findMany({ where: invoiceScope, orderBy: { number: "desc" }, take: 5, include: { payments: true } }),
     canReadAll
       ? db.expense.aggregate({ where: { branchId: user.branchId, spentAt: { gte, lt } }, _sum: { amountCents: true } })
       : Promise.resolve({ _sum: { amountCents: 0 } }),
-    canReadAll
-      ? db.purchase.aggregate({ where: { branchId: user.branchId, purchasedAt: { gte, lt }, method: "CASH" }, _sum: { paidCents: true } })
-      : Promise.resolve({ _sum: { paidCents: 0 } }),
     canReadAll
       ? db.product.findMany({
           where: { branchId: user.branchId, deleted: false, tracksStock: true, stockQty: { lte: 5 } },
@@ -192,9 +189,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const todayCash = byMethod.find((x) => x.method === "CASH")?._sum.amountCents ?? 0;
   const todayDigital = byMethod.find((x) => x.method === "DIGITAL")?._sum.amountCents ?? 0;
   const todayExpenses = expensesAgg._sum.amountCents ?? 0;
-  const todayCashBuy = cashPurchasesAgg._sum.paidCents ?? 0;
   const todayProfit = todaySales - todayCogs - todayExpenses;
-  const cashInDrawer = todayCash - todayCashBuy - todayExpenses;
 
   const hero = (
     <>
@@ -228,19 +223,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
   return (
     <AppShell user={user} hero={hero}>
-      {/* Overlapping Cash in Drawer card */}
-      <div className={canReadAll ? "ck-overlap" : "mt-4"}>
-        {canReadAll && (
-          <Link href="/invoices" className="ck-card ck-card--cash">
-            <span className="ck-card__label">
-              <span className="ck-card__icon" aria-hidden="true">{cur === "EUR" ? "€" : "₪"}</span>
-              {t.cashInDrawer}
-            </span>
-            <strong className="ck-card__value ck-num">{formatMoney(cashInDrawer, cur)}</strong>
-          </Link>
-        )}
-      </div>
-
       {denied && (
         <p role="alert" className="rounded-xl bg-[#fdeaea] p-3 text-sm font-bold text-[#d64545]">
           ليست لديك صلاحية لهذه الصفحة

@@ -1,4 +1,5 @@
 "use client";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -54,8 +55,40 @@ export default function BottomNav({
   fab?: { href: string; label: string };
 }) {
   const pathname = usePathname();
+  const innerRef = useRef<HTMLDivElement | null>(null);
+  const pillRef = useRef<HTMLDivElement | null>(null);
   const isActive = (match: string[]) =>
     match.some((m) => (m === "/" ? pathname === "/" : pathname === m || pathname.startsWith(m + "/")));
+
+  useEffect(() => {
+    const movePill = () => {
+      const inner = innerRef.current;
+      const pill = pillRef.current;
+      if (!inner || !pill) return;
+      const activeEl = inner.querySelector<HTMLElement>(".ck-nav-item.is-active");
+      if (!activeEl) {
+        pill.style.opacity = "0";
+        return;
+      }
+      const navRect = inner.getBoundingClientRect();
+      const btnRect = activeEl.getBoundingClientRect();
+      const pillW = Math.max(66, Math.min(88, btnRect.width - 2));
+      const pillH = 50;
+      const x = btnRect.left - navRect.left + btnRect.width / 2 - pillW / 2;
+      const y = btnRect.top - navRect.top + btnRect.height / 2 - pillH / 2;
+      pill.style.opacity = "1";
+      pill.style.width = `${pillW}px`;
+      pill.style.height = `${pillH}px`;
+      pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      pill.style.setProperty("--pill-color", activeEl.dataset.color || "#0b888f");
+    };
+    const raf = requestAnimationFrame(movePill);
+    window.addEventListener("resize", movePill);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", movePill);
+    };
+  }, [pathname]);
 
   const fabActive = fab ? isActive([fab.href]) : false;
   const rCols = Math.max(1, rightItems.length);
@@ -69,10 +102,20 @@ export default function BottomNav({
 
   const renderItem = (i: NavItem) => {
     const active = isActive(i.match);
+    const navColor =
+      i.icon === "home" || i.icon === "tables"
+        ? "#0b888f"
+        : i.icon === "items"
+          ? "#04c297"
+          : i.icon === "invoices"
+            ? "#f59e0b"
+            : "#a855f7";
     return (
       <Link
         key={i.href}
         href={i.href}
+        data-color={navColor}
+        style={{ "--nc": navColor } as React.CSSProperties}
         aria-current={active ? "page" : undefined}
         className={`ck-nav-item ${active ? "is-active" : ""}`}
       >
@@ -85,8 +128,18 @@ export default function BottomNav({
   };
 
   return (
-    <nav aria-label="التنقل" className="ck-bottom-nav print:hidden">
-      <div className="ck-bottom-nav__inner" style={gridStyle}>
+    <nav
+      aria-label="التنقل"
+      className="ck-bottom-nav print:hidden"
+      onPointerMove={(e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--mx", `${((e.clientX - rect.left) / rect.width) * 100}%`);
+        e.currentTarget.style.setProperty("--my", `${((e.clientY - rect.top) / rect.height) * 100}%`);
+      }}
+    >
+      <div ref={innerRef} className="ck-bottom-nav__inner" style={gridStyle}>
+        <div className="ck-nav-spotlight" aria-hidden="true" />
+        <div ref={pillRef} className="ck-nav-pill" aria-hidden="true" />
         {rightItems.map(renderItem)}
         {fab && (
           <div className="ck-nav-fab-slot">

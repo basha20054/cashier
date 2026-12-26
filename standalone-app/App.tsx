@@ -41,11 +41,44 @@ export default function App() {
   const [showSubModal, setShowSubModal] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const syncingRef = useRef(false);
+  const navInnerRef = useRef<HTMLDivElement | null>(null);
+  const navPillRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const id = window.setInterval(() => setNowMs(Date.now()), 60_000);
     return () => window.clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    const movePill = () => {
+      const inner = navInnerRef.current;
+      const pill = navPillRef.current;
+      if (!inner || !pill) return;
+      const activeBtn = inner.querySelector<HTMLElement>(".ck-nav-item.is-active");
+      if (!activeBtn) {
+        pill.style.opacity = "0";
+        return;
+      }
+      const navRect = inner.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      const pillW = Math.max(66, Math.min(88, btnRect.width - 2));
+      const pillH = 50;
+      const x = btnRect.left - navRect.left + btnRect.width / 2 - pillW / 2;
+      const y = btnRect.top - navRect.top + btnRect.height / 2 - pillH / 2;
+      const color = activeBtn.dataset.color || "#0b888f";
+      pill.style.opacity = "1";
+      pill.style.width = `${pillW}px`;
+      pill.style.height = `${pillH}px`;
+      pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      pill.style.setProperty("--pill-color", color);
+    };
+    const raf = requestAnimationFrame(movePill);
+    window.addEventListener("resize", movePill);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", movePill);
+    };
+  }, [tab, db.activeAccountId]);
 
   const updateDb = (updater: (prev: LocalDB) => LocalDB) => {
     setDb((prev) => {
@@ -334,7 +367,6 @@ export default function App() {
   const todayProfit = todaySales - todayCogs - todayExpenses;
   const todayCash = todayPaid.filter((i) => i.method === "CASH").reduce((s, i) => s + i.totalCents, 0);
   const todayDigital = todayPaid.filter((i) => i.method === "DIGITAL").reduce((s, i) => s + i.totalCents, 0);
-  const cashInDrawer = Math.max(0, todayCash - todayExpenses);
   const totalDebtDue = accDebtors.reduce((s, d) => s + (d.balanceCents < 0 ? Math.abs(d.balanceCents) : 0), 0);
   const isHomeHero = tab === "home" && !isRestaurant && !isLedgerOnly;
 
@@ -797,27 +829,9 @@ export default function App() {
 
           {tab === "home" && !isRestaurant && !isLedgerOnly && (
             <div className="ck-stack">
-              <div className="ck-overlap">
-                <button
-                  type="button"
-                  onClick={() => setTab("invoices")}
-                  className="ck-card ck-card--cash"
-                  style={{ width: "100%", border: 0 }}
-                >
-                  <span className="ck-card__label">
-                    <span className="ck-card__icon" aria-hidden="true">{account.currency === "EUR" ? "€" : "₪"}</span>
-                    النقدية في الصندوق
-                  </span>
-                  <strong className="ck-card__value ck-num">{formatMoney(cashInDrawer, account.currency)}</strong>
-                </button>
-              </div>
-
               <section>
                 <div className="ck-section-head">
                   <h2 className="ck-section-title">إجراءات سريعة</h2>
-                  <button type="button" onClick={() => setTab("invoices")} className="ck-section-link" style={{ border: 0, background: "none" }}>
-                    الفواتير ‹
-                  </button>
                 </div>
                 <div className="ck-quick-actions">
                   <button type="button" onClick={() => setTab("sell")} className="ck-tile ck-tile--sale">
@@ -865,6 +879,42 @@ export default function App() {
                     <span className="ck-tile__hint">{accInvoices.length} فاتورة</span>
                   </button>
                 </div>
+              </section>
+
+              <section>
+                <div className="ck-section-head">
+                  <h2 className="ck-section-title">الفواتير</h2>
+                  <button type="button" onClick={() => setTab("invoices")} className="ck-section-link" style={{ border: 0, background: "none" }}>
+                    الفواتير ‹
+                  </button>
+                </div>
+                {accInvoices.length === 0 ? (
+                  <div className="ck-card" style={{ textAlign: "center", fontSize: 13, color: "var(--ck-text-muted)" }}>
+                    لا توجد فواتير بعد
+                  </div>
+                ) : (
+                  <div className="ck-stack ck-stack-sm">
+                    {accInvoices.slice(0, 5).map((inv) => (
+                      <button
+                        key={inv.id}
+                        type="button"
+                        onClick={() => setTab("invoices")}
+                        className="ck-card ck-card--interactive"
+                        style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", textAlign: "start" }}
+                      >
+                        <div>
+                          <b style={{ fontSize: 13 }}>#{inv.number} · {inv.tableName}</b>
+                          <div style={{ fontSize: 11, color: "var(--ck-text-muted)" }}>
+                            {inv.method === "CASH" ? "نقدي" : inv.method === "DIGITAL" ? "إلكتروني" : "دين"}
+                          </div>
+                        </div>
+                        <b className="ck-num" style={{ fontSize: 14, color: "var(--ck-emerald-700)" }}>
+                          {formatMoney(inv.totalCents, account.currency)}
+                        </b>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </section>
             </div>
           )}
@@ -1194,8 +1244,16 @@ export default function App() {
           />
         )}
 
-        <nav className="ck-bottom-nav">
+        <nav
+          className="ck-bottom-nav"
+          onPointerMove={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.style.setProperty("--mx", `${((e.clientX - rect.left) / rect.width) * 100}%`);
+            e.currentTarget.style.setProperty("--my", `${((e.clientY - rect.top) / rect.height) * 100}%`);
+          }}
+        >
           <div
+            ref={navInnerRef}
             className="ck-bottom-nav__inner"
             style={
               navItems.some((it) => it.isFab)
@@ -1203,8 +1261,18 @@ export default function App() {
                 : { gridTemplateColumns: `repeat(${navItems.length}, 1fr)` }
             }
           >
+            <div className="ck-nav-spotlight" aria-hidden="true" />
+            <div ref={navPillRef} className="ck-nav-pill" aria-hidden="true" />
             {navItems.map((it) => {
               const active = tab === it.id;
+              const navColor =
+                it.id === "home"
+                  ? "#0b888f"
+                  : it.id === "menu"
+                    ? "#04c297"
+                    : it.id === "invoices"
+                      ? "#f59e0b"
+                      : "#a855f7";
               if (it.isFab) {
                 return (
                   <div key={it.id} className="ck-nav-fab-slot">
@@ -1226,6 +1294,8 @@ export default function App() {
                 <button
                   key={it.id}
                   type="button"
+                  data-color={navColor}
+                  style={{ "--nc": navColor } as React.CSSProperties}
                   onClick={() => setTab(it.id)}
                   className={`ck-nav-item ${active ? "is-active" : ""}`}
                 >

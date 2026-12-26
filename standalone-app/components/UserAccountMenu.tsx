@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import type { LocalAccount } from "../types";
 import { API_BASE } from "../store";
 
@@ -183,48 +184,52 @@ export function UserAccountMenu({
         </span>
       </button>
 
-      {open && (
-        <>
-          <div
-            onClick={() => setOpen(false)}
-            style={{
-              position: "fixed",
-              inset: 0,
-              zIndex: 80,
-              background: isWide ? "transparent" : "rgba(0,0,0,0.45)",
-            }}
-          />
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <>
+            <div
+              onClick={() => setOpen(false)}
+              style={{
+                position: "fixed",
+                inset: 0,
+                zIndex: 110,
+                background: "rgba(0,0,0,0.48)",
+              }}
+            />
 
-          <div
-            className="ck-card"
-            style={
-              isWide
-                ? {
-                    position: "absolute",
-                    left: 0,
-                    top: "calc(100% + 8px)",
-                    width: 360,
-                    zIndex: 90,
-                    padding: 18,
-                    borderRadius: 20,
-                    boxShadow: "0 16px 36px rgba(0,0,0,0.22)",
-                    color: "var(--ck-text)",
-                  }
-                : {
-                    position: "fixed",
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    zIndex: 90,
-                    padding: "18px 16px calc(var(--ck-safe-bottom) + 20px)",
-                    borderRadius: "24px 24px 0 0",
-                    maxHeight: "88dvh",
-                    overflowY: "auto",
-                    boxShadow: "0 -12px 32px rgba(0,0,0,0.25)",
-                    color: "var(--ck-text)",
-                  }
-            }
-          >
+            <div
+              className="ck-card"
+              style={
+                isWide
+                  ? {
+                      position: "fixed",
+                      left: 24,
+                      top: 76,
+                      width: 380,
+                      zIndex: 120,
+                      padding: 20,
+                      borderRadius: 22,
+                      maxHeight: "85dvh",
+                      overflowY: "auto",
+                      boxShadow: "0 16px 36px rgba(0,0,0,0.24)",
+                      color: "var(--ck-text)",
+                    }
+                  : {
+                      position: "fixed",
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      zIndex: 120,
+                      padding: "18px 16px calc(var(--ck-safe-bottom) + 28px)",
+                      borderRadius: "24px 24px 0 0",
+                      maxHeight: "90dvh",
+                      overflowY: "auto",
+                      boxShadow: "0 -12px 32px rgba(0,0,0,0.28)",
+                      color: "var(--ck-text)",
+                    }
+              }
+            >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingBottom: 12, marginBottom: 12, borderBottom: "1px solid var(--ck-border)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
                 <span
@@ -402,8 +407,9 @@ export function UserAccountMenu({
               </div>
             )}
           </div>
-        </>
-      )}
+          </>,
+          document.body,
+        )}
     </div>
   );
 }
