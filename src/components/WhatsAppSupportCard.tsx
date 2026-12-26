@@ -1,4 +1,5 @@
 import type { Lang } from "@/lib/i18n";
+import WhatsAppIcon from "./WhatsAppIcon";
 
 const WA_COPY: Record<
   Lang,
@@ -36,14 +37,31 @@ const WA_COPY: Record<
 export default function WhatsAppSupportCard({
   lang,
   variant = "subscriber",
+  asRow = false,
 }: {
   lang: Lang;
   variant?: "guest" | "subscriber";
+  /** Plain row inside another card (sign-in page) */
+  asRow?: boolean;
 }) {
   const c = WA_COPY[lang];
   const title = variant === "guest" ? c.guestLabel : c.subscriberLabel;
   const msg = variant === "guest" ? c.guestMsg : c.subscriberMsg;
   const waUrl = `https://wa.me/972597487181?text=${encodeURIComponent(msg)}`;
+
+  if (asRow) {
+    return (
+      <a href={waUrl} target="_blank" rel="noopener noreferrer" className="ck-help-row">
+        <span className="ck-help-row__main">
+          <span className="ck-wa-badge" aria-hidden="true">
+            <WhatsAppIcon />
+          </span>
+          <span className="text-xs font-bold">{title}</span>
+        </span>
+        <span dir="ltr" className="ck-help-row__go">+972 59 748 7181</span>
+      </a>
+    );
+  }
 
   return (
     <a
@@ -53,9 +71,7 @@ export default function WhatsAppSupportCard({
       className="flex items-center justify-center gap-2.5 rounded-2xl border border-[#cdeed9] bg-white px-4 py-3 text-xs font-bold text-[#0b2a2e] shadow-sm transition hover:border-[#25D366] hover:bg-[#f2fcf5] active:scale-[0.99] dark:border-[#25D366]/35 dark:bg-[#0c282f] dark:text-[#f2fbf8] dark:hover:bg-[#1c2838]"
     >
       <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#25D366] text-white shadow-sm" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12.03 2a9.97 9.97 0 0 0-8.6 15.01L2 22l5.13-1.39A9.97 9.97 0 1 0 12.03 2Zm5.82 14.09c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.37-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.08.14.13.31.03.5-.1.19-.15.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.1.98 2.02 1.28 2.31 1.43.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.27.1 1.69.8 1.98.94.29.15.48.22.55.34.07.12.07.69-.17 1.37Z" />
-        </svg>
+        <WhatsAppIcon />
       </span>
       <span className="flex flex-col text-start">
         <span>{title}</span>

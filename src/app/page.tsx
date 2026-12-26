@@ -11,6 +11,7 @@ import { addDays, fmtTime, startOfDay, todayYmd } from "@/lib/time";
 import AppShell from "@/components/AppShell";
 import AddTableFab from "@/components/AddTableFab";
 import DebtBookClient from "@/components/DebtBookClient";
+import MethodIcon from "@/components/MethodIcon";
 
 const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني", DEBT: "دين" } as const;
 const TABLE_STATUS = {
@@ -192,17 +193,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const todayProfit = todaySales - todayCogs - todayExpenses;
 
   const hero = (
-    <>
-      <div className="ck-hero">
-        <p className="ck-hero__label">{canReadAll ? t.todaySales : t.myTodaySales}</p>
-        <div className="ck-hero__amount">{formatMoney(todaySales, cur)}</div>
-      </div>
       <div className="ck-stats">
-        <div className="ck-stat">
+        <div className="ck-stat ck-stat--sales">
+          <span className="ck-stat__label ck-hero__label">{canReadAll ? t.todaySales : t.myTodaySales}</span>
+          <span className="ck-hero__amount">{formatMoney(todaySales, cur)}</span>
+        </div>
+        <div className="ck-stat ck-stat--cash">
           <span className="ck-stat__label">{t.cash}</span>
           <span className="ck-stat__value ck-num">{formatMoney(todayCash, cur)}</span>
         </div>
-        <div className="ck-stat">
+        <div className="ck-stat ck-stat--digital">
           <span className="ck-stat__label">{t.digital}</span>
           <span className="ck-stat__value ck-num">{formatMoney(todayDigital, cur)}</span>
         </div>
@@ -218,7 +218,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           </div>
         )}
       </div>
-    </>
   );
 
   return (
@@ -236,55 +235,56 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           {userCan(user, "reports:export") && <Link href="/reports" className="ck-section-link">{t.reports} ‹</Link>}
         </div>
         <div className="ck-quick-actions">
-          <Link href="/sell" className="ck-tile ck-tile--sale !text-white">
-            <span className="ck-tile__icon !text-white" aria-hidden="true">
+          <Link href="/sell" className="ck-tile ck-tile--sale">
+            <span className="ck-tile__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 5v14M5 12h14" />
+                <path d="M19 5l1.5-1.5M5 5L3.5 3.5" strokeWidth="1.5" />
               </svg>
             </span>
-            <span className="ck-tile__title !text-white">{isPharmacy ? t.dispenseSale : t.quickSale}</span>
-            <span className="ck-tile__hint !text-white/90">{isPharmacy ? t.rxHint : t.instantInvoice}</span>
+            <span className="ck-tile__title">{isPharmacy ? t.dispenseSale : t.quickSale}</span>
+            <span className="ck-tile__hint">{isPharmacy ? t.rxHint : t.instantInvoice}</span>
           </Link>
 
           {canPurchases ? (
-            <Link href="/purchases" className="ck-tile ck-tile--purchase !text-white">
-              <span className="ck-tile__icon !text-white" aria-hidden="true">
+            <Link href="/purchases" className="ck-tile ck-tile--purchase">
+              <span className="ck-tile__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="9" cy="20" r="1.5" />
                   <circle cx="18" cy="20" r="1.5" />
                   <path d="M3 4h2l2.4 11h11l2-8H6.5" />
                 </svg>
               </span>
-              <span className="ck-tile__title !text-white">{t.purchases}</span>
-              <span className="ck-tile__hint !text-white/90">{t.andExpenses}</span>
+              <span className="ck-tile__title">{t.purchases}</span>
+              <span className="ck-tile__hint">{t.andExpenses}</span>
             </Link>
           ) : (
-            <Link href="/more" className="ck-tile ck-tile--purchase !text-white">
-              <span className="ck-tile__icon !text-white" aria-hidden="true">
+            <Link href="/more" className="ck-tile ck-tile--purchase">
+              <span className="ck-tile__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <path d="M4 7h16M4 12h16M4 17h16" />
                 </svg>
               </span>
-              <span className="ck-tile__title !text-white">{t.navMore}</span>
-              <span className="ck-tile__hint !text-white/90">{t.navMore}</span>
+              <span className="ck-tile__title">{t.navMore}</span>
+              <span className="ck-tile__hint">{t.navMore}</span>
             </Link>
           )}
 
           {canReadAll ? (
-            <Link href="/invoices/debts" className="ck-tile ck-tile--menu !text-white">
-              <span className="ck-tile__icon !text-white" aria-hidden="true">
+            <Link href="/invoices/debts" className="ck-tile ck-tile--menu">
+              <span className="ck-tile__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
                   <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                   <path d="M9 8h6M9 12h4" />
                 </svg>
               </span>
-              <span className="ck-tile__title !text-white">{t.debtsLedger}</span>
-              <span className="ck-tile__hint !text-white/90">{t.debtsHint}</span>
+              <span className="ck-tile__title">{t.debtsLedger}</span>
+              <span className="ck-tile__hint">{t.debtsHint}</span>
             </Link>
           ) : canMenu ? (
-            <Link href="/menu" className="ck-tile ck-tile--menu !text-white">
-              <span className="ck-tile__icon !text-white" aria-hidden="true">
+            <Link href="/menu" className="ck-tile ck-tile--menu">
+              <span className="ck-tile__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="4" y="4" width="7" height="7" rx="1.5" />
                   <rect x="13" y="4" width="7" height="7" rx="1.5" />
@@ -292,53 +292,53 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                   <rect x="13" y="13" width="7" height="7" rx="1.5" />
                 </svg>
               </span>
-              <span className="ck-tile__title !text-white">{biz.hasTables ? t.navMenu : t.navItems}</span>
-              <span className="ck-tile__hint !text-white/90">{t.prices}</span>
+              <span className="ck-tile__title">{biz.hasTables ? t.navMenu : t.navItems}</span>
+              <span className="ck-tile__hint">{t.prices}</span>
             </Link>
           ) : (
-            <Link href="/sell" className="ck-tile ck-tile--menu !text-white">
-              <span className="ck-tile__icon !text-white" aria-hidden="true">
+            <Link href="/sell" className="ck-tile ck-tile--menu">
+              <span className="ck-tile__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
                 </svg>
               </span>
-              <span className="ck-tile__title !text-white">{t.quickSale}</span>
-              <span className="ck-tile__hint !text-white/90">{t.instantInvoice}</span>
+              <span className="ck-tile__title">{t.quickSale}</span>
+              <span className="ck-tile__hint">{t.instantInvoice}</span>
             </Link>
           )}
 
           {biz.hasTables ? (
-            <Link href="/tables" className="ck-tile ck-tile--debts !text-white">
-              <span className="ck-tile__icon !text-white" aria-hidden="true">
+            <Link href="/tables" className="ck-tile ck-tile--debts">
+              <span className="ck-tile__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <rect x="4" y="5" width="16" height="4" rx="1" />
                   <path d="M7 9v10M17 9v10M4 14h16" />
                 </svg>
               </span>
-              <span className="ck-tile__title !text-white">{t.navTables}</span>
-              <span className="ck-tile__hint !text-white/90">{openTables.length} {t.openCount}</span>
+              <span className="ck-tile__title">{t.navTables}</span>
+              <span className="ck-tile__hint">{openTables.length} {t.openCount}</span>
             </Link>
           ) : canReadAll ? (
-            <Link href="/invoices" className="ck-tile ck-tile--debts !text-white">
-              <span className="ck-tile__icon !text-white" aria-hidden="true">
+            <Link href="/invoices" className="ck-tile ck-tile--debts">
+              <span className="ck-tile__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
                   <path d="M9 8h6M9 12h6" />
                 </svg>
               </span>
-              <span className="ck-tile__title !text-white">{t.invoices}</span>
-              <span className="ck-tile__hint !text-white/90">{todayCount} {t.todayCount}</span>
+              <span className="ck-tile__title">{t.invoices}</span>
+              <span className="ck-tile__hint">{todayCount} {t.todayCount}</span>
             </Link>
           ) : (
-            <Link href="/more" className="ck-tile ck-tile--debts !text-white">
-              <span className="ck-tile__icon !text-white" aria-hidden="true">
+            <Link href="/more" className="ck-tile ck-tile--debts">
+              <span className="ck-tile__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <circle cx="12" cy="12" r="9" />
                   <path d="M12 8v4l3 2" />
                 </svg>
               </span>
-              <span className="ck-tile__title !text-white">{t.navMore}</span>
-              <span className="ck-tile__hint !text-white/90">{t.navMore}</span>
+              <span className="ck-tile__title">{t.navMore}</span>
+              <span className="ck-tile__hint">{t.navMore}</span>
             </Link>
           )}
         </div>
@@ -452,9 +452,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
               <Link
                 key={inv.id}
                 href={`/invoices/${inv.id}`}
-                className="ck-card ck-card--interactive flex items-center justify-between gap-3"
+                className="ck-card ck-card--interactive ck-home__invoice"
               >
-                <div className="min-w-0">
+                <MethodIcon method={inv.payments[0]?.method ?? "CASH"} />
+                <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <b className="ck-num text-sm">#{String(inv.number).padStart(4, "0")}</b>
                     <span className="truncate text-sm font-semibold">{inv.tableName}</span>
@@ -464,7 +465,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                     <span dir="ltr">{fmtTime(inv.createdAt)}</span>
                   </div>
                 </div>
-                <b className="ck-num text-base text-[#0b888f]">{formatMoney(inv.totalCents, cur)}</b>
+                <b className="ck-num text-base">{formatMoney(inv.totalCents, cur)}</b>
               </Link>
             ))}
           </div>

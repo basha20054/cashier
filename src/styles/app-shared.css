@@ -10,80 +10,587 @@
 .ck-header .ck-hero { position: relative; inset-block-start: 20px; }
 .ck-stat { flex: 1 1 auto; padding-inline: 8px; }
 
-/* Bottom bar: clear glass, with one capsule that slides under the active item.
-   useGlassNav.ts moves the capsule; .is-lifted is on while a finger is down. */
+/* Bottom bar: dark liquid glass. A tinted glass capsule slides under the active
+   tab, and each icon plays its own short animation when its tab opens.
+   useGlassNav.ts moves the capsule and starts the animations. */
 .ck-bottom-nav {
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.60));
+  overflow: hidden;
+  background: rgba(11, 16, 30, 0.80);
   /* Above ~12px Chrome lets sharp text through near the screen edge */
-  -webkit-backdrop-filter: blur(10px) saturate(180%);
-  backdrop-filter: blur(10px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  -webkit-backdrop-filter: blur(10px) saturate(195%);
+  backdrop-filter: blur(10px) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
-    0 10px 30px rgba(11, 42, 46, 0.16),
-    0 0 0 0.5px rgba(11, 42, 46, 0.10),
-    inset 0 1px 1px rgba(255, 255, 255, 0.95),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.35);
+    0 20px 45px -12px rgba(0, 0, 0, 0.60),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06);
 }
-.ck-nav-fab-slot::before { display: none; }
-.ck-bottom-nav .ck-nav-spotlight { display: none; }
+.ck-bottom-nav .ck-bottom-nav__inner { padding-inline: 6px; }
 
 .ck-bottom-nav .ck-nav-pill {
-  background: none;
-  border: 0;
-  box-shadow: none;
-  transition: transform 0.42s cubic-bezier(0.3, 1.35, 0.5, 1), width 0.3s ease, opacity 0.2s ease;
+  background: linear-gradient(135deg, rgba(var(--pill-rgb, 34, 211, 238), 0.30), rgba(255, 255, 255, 0.08));
+  border: 1px solid rgba(var(--pill-rgb, 34, 211, 238), 0.58);
+  box-shadow:
+    0 8px 24px -4px rgba(var(--pill-rgb, 34, 211, 238), 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  z-index: 1;
+  transform: none;
+  will-change: translate, scale;
+  transition:
+    translate 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.38s ease,
+    border-color 0.38s ease,
+    box-shadow 0.38s ease,
+    opacity 0.2s ease;
 }
-.is-dragging > .ck-nav-pill { transition-duration: 0.09s, 0.2s, 0.2s; transition-timing-function: linear; }
+.is-dragging > .ck-nav-pill { transition-duration: 0.09s, 0.2s, 0.38s, 0.38s, 0.38s, 0.2s; }
+/* Pool of light inside the capsule */
+.ck-nav-pill::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 2px;
+  left: 50%;
+  width: 62%;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(var(--pill-rgb, 34, 211, 238), 1), rgba(var(--pill-rgb, 34, 211, 238), 0.4) 55%, transparent 80%);
+  filter: blur(5px);
+}
+/* The capsule grows and settles together with the icon (same timing as niLeap) */
+.ck-nav-pill.is-growing { animation: ckPillGrow 0.78s cubic-bezier(0.3, 0.7, 0.3, 1); }
+@keyframes ckPillGrow {
+  30% { scale: 1.11; }
+  60%, 100% { scale: 1; }
+}
+/* Flash of light that bursts out of the capsule */
 .ck-nav-pill::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  background: rgba(11, 42, 46, 0.09);
-  transition: transform 0.36s cubic-bezier(0.3, 1.5, 0.5, 1), background 0.25s ease, box-shadow 0.25s ease;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.85), rgba(var(--pill-rgb, 34, 211, 238), 0.75) 35%, transparent 72%);
+  opacity: 0;
 }
-.is-lifted > .ck-nav-pill::before {
-  transform: scale(1.2, 1.32);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.20));
-  box-shadow:
-    0 10px 24px rgba(11, 42, 46, 0.20),
-    0 0 0 0.5px rgba(11, 42, 46, 0.12),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
-    inset 0 -3px 8px color-mix(in srgb, var(--pill-color, #0b888f) 22%, transparent);
+.ck-nav-pill.is-growing::before { animation: ckPillBurst 0.7s ease-out 0.08s; }
+@keyframes ckPillBurst {
+  0% { opacity: 0.55; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(1.25); }
 }
 
-.ck-bottom-nav .ck-nav-item { transition: transform 0.36s cubic-bezier(0.3, 1.5, 0.5, 1), color 0.25s ease; }
-.ck-bottom-nav .ck-nav-item:active { transform: none; }
+.ck-bottom-nav .ck-nav-item {
+  height: 100%;
+  margin-inline: 0;
+  gap: 3px;
+  border-radius: 999px;
+  color: rgba(203, 213, 225, 0.80) !important;
+  transition: color 0.25s ease, transform 0.36s cubic-bezier(0.34, 2.4, 0.5, 1);
+}
+.ck-bottom-nav .ck-nav-item:active { transform: scale(0.74); }
+.is-dragging > .ck-nav-item:active { transform: none; }
 .ck-bottom-nav .ck-nav-item.is-near,
-.ck-bottom-nav .ck-nav-item.is-near:active { transform: translateY(-2px) scale(1.16); }
-.ck-bottom-nav .ck-nav-item.is-near,
-.ck-bottom-nav .ck-nav-item.is-active { color: color-mix(in srgb, var(--nc, #0b888f) 60%, var(--ck-text)) !important; }
-.ck-bottom-nav .is-lifted > .ck-nav-item.is-active:not(.is-near) { color: var(--ck-text) !important; }
-.ck-bottom-nav .ck-nav-item.is-active svg { color: inherit; filter: none; transform: none; }
-.ck-bottom-nav .ck-nav-fab[aria-current="page"] { transform: translateY(-4px) scale(1.05); }
-.ck-bottom-nav .ck-nav-fab:active { transform: translateY(-5px) scale(1.12); }
+.ck-bottom-nav .ck-nav-item.is-active { color: #ffffff !important; }
+.ck-bottom-nav .is-lifted > .ck-nav-item.is-active:not(.is-near) { color: rgba(203, 213, 225, 0.80) !important; }
+
+.ck-bottom-nav .ck-nav-item .ni {
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+  color: inherit;
+  filter: none;
+  transform: none;
+  transition: filter 0.25s ease;
+}
+.ck-bottom-nav .ck-nav-item.is-near .ni,
+.ck-bottom-nav .ck-nav-item.is-active .ni { filter: drop-shadow(0 0 4px #ffffff) drop-shadow(0 0 13px rgba(var(--tab-rgb), 1)); }
+.ck-bottom-nav .is-lifted > .ck-nav-item.is-active:not(.is-near) .ni { filter: none; }
+.ck-bottom-nav .ck-nav-item.is-active span { text-shadow: 0 0 10px rgba(var(--tab-rgb), 0.95); }
+
+/* Every opened tab: the whole icon leaps, overshoots and lands */
+.ck-bottom-nav .ck-nav-item .ni.is-playing { animation: niLeap 0.78s cubic-bezier(0.3, 0.7, 0.3, 1); }
+@keyframes niLeap {
+  0% { transform: scale(0.55); }
+  30% { transform: translateY(2px) scale(1.46); }
+  52% { transform: translateY(3px) scale(0.86); }
+  72% { transform: translateY(-2px) scale(1.14); }
+  88% { transform: translateY(0.5px) scale(0.97); }
+  100% { transform: none; }
+}
+
+.ni-fill { fill: transparent; transition: fill 0.3s ease; }
+.ck-nav-item.is-active .ni-fill { fill: rgba(var(--tab-rgb), 0.42); }
+.ck-nav-item.is-active .ni-door { fill: rgba(var(--tab-rgb), 0.78); }
+
+/* Home: the roof jumps and the door lights up */
+.ni-roof { transform-origin: 12px 9px; }
+.ni-base { transform-origin: 12px 20px; }
+.is-playing .ni-roof { animation: niRoof 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.is-playing .ni-base { animation: niSquash 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes niRoof {
+  32% { transform: translateY(-3px) scale(1.06) rotate(-8deg); }
+  60% { transform: translateY(2px) rotate(4deg); }
+  80% { transform: translateY(-1.5px); }
+}
+@keyframes niSquash { 45% { transform: scale(1.18, 0.80); } 70% { transform: scale(0.94, 1.08); } }
+
+/* Items: the squares pop one after the other */
+.ni-cell { transform-box: fill-box; transform-origin: center; }
+.is-playing .ni-cell { animation: niPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.is-playing .ni-cell-2 { animation-delay: 0.07s; }
+.is-playing .ni-cell-3 { animation-delay: 0.14s; }
+.is-playing .ni-cell-4 { animation-delay: 0.21s; }
+@keyframes niPop { 0% { transform: scale(0.2) rotate(-90deg); } 55% { transform: scale(1.28) rotate(12deg); } }
+
+/* Sell: the plus spins inside a pulsing ring */
+.ni-ring, .ni-plus { transform-origin: 12px 12px; }
+.is-playing .ni-plus { animation: niSpin 0.85s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.is-playing .ni-ring { animation: niRing 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes niSpin {
+  0% { transform: rotate(-450deg) scale(0.3); }
+  100% { transform: rotate(0) scale(1); }
+}
+@keyframes niRing { 35% { transform: scale(1.14); } 65% { transform: scale(0.9); } }
+
+/* Invoices: the receipt slides out and its lines are written */
+.ni-paper { transform-origin: 12px 3px; }
+.ni-line { stroke-dasharray: 6; }
+.is-playing .ni-paper { animation: niPaper 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.is-playing .ni-line { animation: niWrite 0.38s ease-out 0.16s backwards; }
+.is-playing .ni-line-2 { animation-delay: 0.32s; }
+@keyframes niPaper {
+  0% { transform: translateY(-10px) scaleY(0.35); }
+  45% { transform: translateY(3px) scaleY(1.18) rotate(6deg); }
+  70% { transform: translateY(-1px) scaleY(0.95) rotate(-4deg); }
+}
+@keyframes niWrite { from { stroke-dashoffset: 6; } to { stroke-dashoffset: 0; } }
+
+/* Tables: the top drops onto its legs */
+.ni-top { transform-origin: 12px 10px; }
+.ni-legs { transform-origin: 12px 19px; }
+.is-playing .ni-top { animation: niDrop 0.78s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.is-playing .ni-legs { animation: niSquash 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes niDrop {
+  0% { transform: translateY(-12px) rotate(-14deg); }
+  45% { transform: translateY(2.5px) scale(1.12, 0.84) rotate(3deg); }
+  70% { transform: translateY(-2px) rotate(-2deg); }
+}
+
+/* More: the lines ripple in a wave */
+.is-playing .ni-bar { animation: niWave 0.62s ease; }
+.is-playing .ni-bar-2 { animation-delay: 0.09s; }
+.is-playing .ni-bar-3 { animation-delay: 0.18s; }
+@keyframes niWave { 35% { transform: translate(4px, -1.5px) scaleX(0.55); } 65% { transform: translate(-2.5px, 1.5px) scaleX(1.12); } }
 
 @media (prefers-color-scheme: dark) {
-  .ck-bottom-nav {
-    background: linear-gradient(180deg, rgba(20, 58, 66, 0.72), rgba(9, 34, 40, 0.66));
-    border-color: rgba(255, 255, 255, 0.14);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.20);
-  }
-  .ck-nav-pill::before { background: rgba(255, 255, 255, 0.13); }
-  .is-lifted > .ck-nav-pill::before {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.08));
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 1.5px 1px rgba(255, 255, 255, 0.45);
-  }
+  .ck-bottom-nav { background: rgba(11, 16, 30, 0.72); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ck-bottom-nav .ck-nav-pill,
-  .ck-nav-pill::before,
-  .ck-bottom-nav .ck-nav-item,
-  .ck-bottom-nav .ck-nav-fab { transition: none; }
+  .ck-bottom-nav .ck-nav-item { transition: none; }
+  .ck-nav-pill.is-growing,
+  .ck-nav-pill.is-growing::before,
+  .ck-bottom-nav .ck-nav-item .ni.is-playing,
+  .ck-bottom-nav .is-playing * { animation: none !important; }
+}
+
+/* Main button: white text (the shared button rule made it inherit a dark colour) */
+.cashier-app .ck-btn--primary { color: #ffffff; }
+
+/* WhatsApp / plans rows */
+.cashier-app .ck-help-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ck-text);
+  text-decoration: none;
+}
+.ck-help-row__main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ck-help-row__sub { font-size: 12px; color: var(--ck-text-muted); }
+.ck-help-row__go { flex-shrink: 0; font-size: 12px; font-weight: 800; color: var(--ck-emerald-700); }
+.ck-wa-badge {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: linear-gradient(145deg, #1fbf74, #0f9d6b);
+  box-shadow: 0 4px 12px rgba(15, 157, 107, 0.30);
+}
+
+/* Sign-in screen */
+.ck-auth { position: relative; overflow: hidden; }
+/* No bottom bar on the sign-in page, so no room for it */
+.cashier-app:has(.ck-auth) { padding-block-end: 0; }
+.ck-auth__logo {
+  position: relative;
+  width: 74px;
+  height: 74px;
+}
+.ck-auth__logo::before {
+  content: "";
+  position: absolute;
+  inset: -58px -90px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(45, 212, 191, 0.42), rgba(11, 136, 143, 0.16) 55%, transparent);
+  filter: blur(18px);
+  pointer-events: none;
+}
+.ck-auth__logo img {
+  position: relative;
+  border-radius: 21px;
+  box-shadow: 0 12px 28px rgba(4, 120, 87, 0.30), 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.ck-auth .ck-stack > * { position: relative; }
+
+.ck-auth__tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-block-end: 14px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--ck-bg);
+  border: 1px solid var(--ck-border);
+}
+.ck-auth__pill {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-start: 4px;
+  width: calc(50% - 4px);
+  border-radius: 10px;
+  background: linear-gradient(135deg, #12a3a6, #0a7480);
+  box-shadow: 0 4px 14px rgba(11, 136, 143, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  transition: translate 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ck-auth__tabs.is-second .ck-auth__pill { translate: -100% 0; }
+.cashier-app .ck-auth__tabs button {
+  position: relative;
+  padding: 10px 8px;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ck-text-muted);
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+.cashier-app .ck-auth__tabs button[aria-pressed="true"] { color: #ffffff; }
+
+.ck-auth .ck-input { text-align: right; }
+.ck-auth .ck-input:focus {
+  border-color: #14b8b8;
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.22), 0 0 18px rgba(45, 212, 191, 0.20);
+}
+.cashier-app .ck-auth .ck-input:focus-visible { outline: none; border-radius: 14px; }
+.ck-auth__password { position: relative; }
+.ck-auth__password .ck-input { padding-left: 50px; }
+.cashier-app .ck-auth__password button {
+  position: absolute;
+  inset-block: 0;
+  left: 2px;
+  width: 46px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--ck-text-muted);
+  cursor: pointer;
+}
+.cashier-app .ck-auth__password button[aria-pressed="true"] { color: #14b8b8; }
+
+.ck-auth__note,
+.ck-auth__error {
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.ck-auth__note { color: #92400e; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.42); }
+.ck-auth__error { margin-block-end: 12px; color: #be123c; background: rgba(225, 29, 72, 0.10); border: 1px solid rgba(225, 29, 72, 0.30); }
+
+.ck-auth__help { padding: 0; overflow: hidden; }
+.cashier-app .ck-auth__help .ck-help-row {
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 0;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+.cashier-app .ck-auth__help .ck-help-row--plans {
+  font-size: 13px;
+  color: var(--ck-emerald-900);
+  background: var(--ck-emerald-50);
+  border-block-end: 1px solid var(--ck-border);
+}
+.ck-auth__help .ck-help-row:active { opacity: 0.75; }
+
+@media (prefers-color-scheme: dark) {
+  .ck-help-row__go { color: #5eead4; }
+  .ck-auth__logo::before { background: radial-gradient(closest-side, rgba(45, 212, 191, 0.34), rgba(11, 136, 143, 0.16) 55%, transparent); }
+  /* !important: globals.css forces its own dark inputs on the website */
+  .cashier-app .ck-auth .ck-input {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  }
+  .cashier-app .ck-auth .ck-input::placeholder { color: rgba(226, 248, 245, 0.50); }
+  .cashier-app .ck-auth .ck-input:focus { border-color: #2dd4bf !important; }
+  /* Chrome paints saved logins white; cover that with the same dark tone */
+  .cashier-app .ck-auth .ck-input:-webkit-autofill {
+    -webkit-text-fill-color: #ffffff;
+    caret-color: #ffffff;
+    box-shadow: inset 0 0 0 1000px #1b353b;
+  }
+  .cashier-app .ck-auth .ck-input:-webkit-autofill:focus {
+    box-shadow: inset 0 0 0 1000px #1b353b, 0 0 0 3px rgba(45, 212, 191, 0.22), 0 0 18px rgba(45, 212, 191, 0.20);
+  }
+  .cashier-app .ck-auth__help .ck-help-row--plans { color: #e2f8f5; }
+  .ck-auth__note { color: #fcd34d; }
+  .ck-auth__error { color: #fda4af; }
+}
+/* Short screens: everything visible without scrolling */
+@media (max-height: 700px) and (orientation: portrait) {
+  .ck-auth { padding-block: calc(var(--ck-safe-top) + 10px) calc(var(--ck-safe-bottom) + 10px) !important; }
+  .ck-auth > .ck-stack { gap: 10px !important; }
+  .ck-auth__logo { width: 60px; height: 60px; }
+  .ck-auth__logo img { border-radius: 17px; }
+  .cashier-app .ck-auth__help .ck-help-row { min-height: 46px; padding-block: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ck-auth__pill { transition: none; }
+}
+
+/* Account button (every screen) */
+.cashier-app .ck-account-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ck-account-btn__avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ck-emerald-700);
+  font-weight: 900;
+  font-size: 13px;
+}
+.ck-account-btn__dot { display: none; }
+
+/* Shop home: glass panels over a soft teal glow, light or dark with the device */
+.ck-home {
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-line: rgba(11, 136, 143, 0.16);
+  --glass-shadow: 0 14px 30px -18px rgba(11, 66, 72, 0.38), inset 0 1px 0 #ffffff;
+  --glow-1: rgba(20, 184, 166, 0.22);
+  --glow-2: rgba(16, 185, 129, 0.16);
+  --teal: 13, 148, 136;
+  --emerald: 5, 150, 105;
+  --orange: 234, 88, 12;
+  --amber: 202, 118, 4;
+  isolation: isolate;
+}
+.ck-home__glow { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.ck-home__glow i { position: absolute; width: 560px; height: 560px; border-radius: 50%; animation: ckGlowDrift 16s ease-in-out infinite alternate; }
+.ck-home__glow i:first-child { top: -200px; right: -200px; background: radial-gradient(closest-side, var(--glow-1), transparent); }
+.ck-home__glow i:last-child { bottom: -60px; left: -240px; background: radial-gradient(closest-side, var(--glow-2), transparent); animation-direction: alternate-reverse; }
+@keyframes ckGlowDrift { to { transform: translate(-35px, 45px) scale(1.1); } }
+
+.cashier-app .ck-home .ck-header {
+  padding-block: calc(var(--ck-safe-top) + 14px) 0;
+  color: var(--ck-text);
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.cashier-app .ck-home .ck-header__top,
+.cashier-app .ck-home .ck-stat,
+.cashier-app .ck-home .ck-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.cashier-app .ck-home .ck-header__top { padding: 14px; border-radius: 24px; }
+.ck-home .ck-header__title { color: var(--ck-text); }
+.ck-home .ck-header__icon-btn { color: var(--ck-text); background: rgba(var(--teal), 0.10); }
+.ck-home .ck-header__subtitle,
+.ck-home .ck-stat__label { color: var(--ck-text-muted); }
+
+.cashier-app .ck-home .ck-account-btn {
+  padding: 5px 5px 5px 11px;
+  padding-inline: 11px 5px;
+  border-color: var(--glass-line);
+  background: rgba(var(--teal), 0.07);
+  color: var(--ck-text);
+}
+.ck-home .ck-account-btn__avatar {
+  order: 3;
+  color: rgb(var(--teal));
+  background: rgba(var(--teal), 0.16);
+  border: 1px solid rgba(var(--teal), 0.32);
+}
+.ck-home .ck-account-btn__dot {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #10b981;
+  animation: ckDotPing 1.8s ease-out infinite;
+}
+.ck-home .ck-account-btn__dot.is-offline { background: #f59e0b; animation: none; }
+@keyframes ckDotPing { from { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); } to { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); } }
+
+.cashier-app .ck-home .ck-stats { inset-block-start: 0; gap: 8px; margin-block-start: 12px; }
+.cashier-app .ck-home .ck-stat { align-items: flex-start; padding: 12px 10px; border-radius: 18px; }
+.cashier-app .ck-home .ck-stat--sales { flex: 1 1 100%; padding: 14px 16px; }
+.cashier-app .ck-home .ck-hero__amount { margin: 0; color: var(--ck-text); }
+.ck-home .ck-stat__value { color: var(--ck-text); }
+.ck-home .ck-stat--digital .ck-stat__value { color: rgb(var(--teal)); }
+.ck-home .ck-stat--cash .ck-stat__value { color: rgb(var(--emerald)); }
+.ck-home .ck-stat--profit .ck-stat__value { color: rgb(var(--amber)); }
+
+/* Quick actions */
+.ck-home .ck-quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cashier-app .ck-home .ck-tile {
+  --c: var(--teal);
+  min-height: 124px;
+  gap: 4px;
+  padding: 16px 8px;
+  border: 1px solid var(--glass-line);
+  border-radius: 22px;
+  background: var(--glass);
+  box-shadow: var(--glass-shadow);
+  transition:
+    transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.cashier-app .ck-home .ck-tile--purchase { --c: var(--emerald); }
+.cashier-app .ck-home .ck-tile--menu { --c: var(--orange); }
+.cashier-app .ck-home .ck-tile--debts { --c: var(--amber); }
+.ck-home .ck-tile__icon {
+  width: 48px;
+  height: 48px;
+  margin-block-end: 6px;
+  border-radius: 15px;
+  color: rgb(var(--c)) !important;
+  background: rgba(var(--c), 0.13);
+  border: 1px solid rgba(var(--c), 0.28);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.ck-home .ck-tile__icon svg { width: 24px; height: 24px; }
+.ck-home .ck-tile__title { color: var(--ck-text) !important; }
+.ck-home .ck-tile__hint { color: var(--ck-text-muted) !important; }
+/* Light pool under the card and the small bar */
+.ck-home .ck-tile::after {
+  background: radial-gradient(ellipse at center, rgba(var(--c), 0.8), transparent 72%);
+  filter: blur(12px);
+  opacity: 0;
+}
+.ck-home .ck-tile::before {
+  content: "";
+  position: absolute;
+  bottom: 7px;
+  left: calc(50% - 13px);
+  width: 26px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: rgb(var(--c));
+  box-shadow: 0 0 12px 2px rgba(var(--c), 0.9);
+  opacity: 0;
+  transform: scaleX(0);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+}
+@media (hover: hover) {
+  .cashier-app .ck-home .ck-tile:hover {
+    transform: translateY(-4px);
+    border-color: rgba(var(--c), 0.45);
+    box-shadow: 0 18px 36px -12px rgba(var(--c), 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+  .ck-home .ck-tile:hover::after { opacity: 0.7; }
+  .ck-home .ck-tile:hover .ck-tile__icon { transform: scale(1.06); background: rgba(var(--c), 0.24); box-shadow: 0 0 22px -2px rgba(var(--c), 0.55); }
+}
+.cashier-app .ck-home .ck-tile:active { transform: scale(0.93); }
+.cashier-app .ck-home .ck-tile:active,
+.cashier-app .ck-home .ck-tile.is-lit {
+  transition-duration: 0.12s;
+  background: linear-gradient(rgba(var(--c), 0.15), rgba(var(--c), 0.15)), var(--glass);
+  border-color: rgba(var(--c), 0.65);
+  box-shadow: 0 18px 40px -10px rgba(var(--c), 0.45), 0 0 18px -4px rgba(var(--c), 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.ck-home .ck-tile:is(:active, .is-lit)::after { opacity: 0.95; transition-duration: 0.12s; }
+.ck-home .ck-tile:is(:active, .is-lit)::before { opacity: 1; transform: none; transition-duration: 0.12s; }
+.cashier-app .ck-home .ck-tile.is-lit { animation: ckTilePop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes ckTilePop { 0% { transform: scale(0.93); } 48% { transform: scale(1.05); } }
+
+/* Latest invoices */
+.ck-home .ck-section-link { color: rgb(var(--teal)); }
+.cashier-app .ck-home .ck-home__invoice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 18px;
+  text-align: start;
+}
+.ck-home__method {
+  --c: var(--teal);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: rgb(var(--c));
+  background: rgba(var(--c), 0.13);
+  border: 1px solid rgba(var(--c), 0.25);
+}
+.ck-home__method.is-cash { --c: var(--emerald); }
+.ck-home__method.is-debt { --c: var(--orange); }
+.ck-home__method svg { width: 20px; height: 20px; }
+
+@media (min-width: 640px) {
+  .ck-home .ck-quick-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cashier-app .ck-home .ck-stat--sales { flex: 2 1 auto; }
+  .cashier-app .ck-home .ck-stat { justify-content: center; padding: 14px 16px; }
+}
+@media (prefers-color-scheme: dark) {
+  .ck-home {
+    --glass: rgba(14, 46, 50, 0.62);
+    --glass-line: rgba(255, 255, 255, 0.09);
+    --glass-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    --glow-1: rgba(20, 184, 166, 0.30);
+    --glow-2: rgba(13, 148, 136, 0.28);
+    --teal: 45, 212, 191;
+    --emerald: 52, 211, 153;
+    --orange: 249, 115, 22;
+    --amber: 245, 158, 11;
+  }
+  .cashier-app .ck-home .ck-account-btn { background: rgba(255, 255, 255, 0.05); }
 }
 
 /* Products beside the cart / order when there is room */

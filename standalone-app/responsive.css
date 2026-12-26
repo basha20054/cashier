@@ -12,7 +12,7 @@
 .cashier-app textarea { min-width: 0; max-width: 100%; }
 .cashier-app .ck-card { min-width: 0; overflow-wrap: anywhere; }
 .cashier-app .ck-num { white-space: nowrap; }
-.cashier-app .ck-nav-item { white-space: nowrap; min-width: 0; }
+.cashier-app .ck-nav-item { white-space: nowrap; min-width: 0; padding-inline: 0; }
 /* Dialogs scroll inside themselves when the screen is short or the keyboard is open */
 .ck-modal > .ck-card {
   max-height: calc(100dvh - 32px - var(--ck-safe-top) - var(--ck-safe-bottom));
@@ -29,8 +29,6 @@
 
 /* Small phones */
 @media (max-width: 400px) {
-  .cashier-app .ck-nav-item { padding-inline: 0; margin-inline: 0; }
-  .ck-bottom-nav__inner { padding-inline: 2px; }
   .ck-container { padding-inline: var(--ck-space-3); }
   .ck-line { flex-wrap: wrap; }
   .ck-line > :first-child { flex: 1 1 100%; }

@@ -116,7 +116,8 @@ export default async function AppShell({
     : null;
 
   return (
-    <div className="flex min-h-dvh flex-col print:block">
+    <div className={`${hero ? "ck-home " : ""}flex min-h-dvh flex-col print:block`}>
+      {hero && <div className="ck-home__glow print:hidden" aria-hidden="true"><i /><i /></div>}
       {user.isTrial && (
         <div className="bg-gradient-to-l from-[#d98236] to-[#e87744] px-3 py-1.5 text-center text-xs font-extrabold text-white shadow-xs print:hidden">
           حساب تجريبي · متبقي {trialDaysLeft ?? 30} {trialDaysLeft === 1 ? "يوم" : "أيام"} من الشهر المجاني

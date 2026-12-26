@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { LocalAccount } from "../types";
 import { API_BASE } from "../store";
@@ -31,6 +31,17 @@ export function UserAccountMenu({
 
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  const [online, setOnline] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
 
   const initial = (account.ownerName.trim().charAt(0) || "م").toUpperCase();
   const isAdmin = account.role !== "WAITER";
@@ -159,37 +170,13 @@ export function UserAccountMenu({
           }
           setOpen((o) => !o);
         }}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          borderRadius: 999,
-          border: "1px solid rgba(255,255,255,0.28)",
-          background: "rgba(255,255,255,0.14)",
-          color: "#fff",
-          padding: "4px 12px 4px 4px",
-          fontSize: 12,
-          fontWeight: 700,
-          cursor: "pointer",
-        }}
+        className="ck-account-btn"
       >
-        <span
-          style={{
-            width: 28,
-            height: 28,
-            borderRadius: 999,
-            background: "#fff",
-            color: "var(--ck-emerald-700)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontWeight: 900,
-            fontSize: 13,
-          }}
-        >
+        <span className={`ck-account-btn__dot${online ? "" : " is-offline"}`} aria-hidden="true" />
+        <span className="ck-account-btn__avatar">
           {initial}
         </span>
-        <span style={{ maxWidth: 100, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        <span className="ck-account-btn__name" style={{ maxWidth: 100, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {account.ownerName}
         </span>
       </button>

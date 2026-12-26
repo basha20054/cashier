@@ -2,49 +2,10 @@
 import React, { useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { NAV_RGB, NavIcon, type NavIconId } from "./NavIcon";
 import { useGlassNav } from "./useGlassNav";
 
-export type NavIcon = "home" | "items" | "sell" | "invoices" | "tables" | "more";
-export type NavItem = { href: string; label: string; icon: NavIcon; match: string[] };
-
-const ICONS: Record<NavIcon, React.ReactNode> = {
-  home: (
-    <>
-      <path d="M3 10.5L12 3l9 7.5" />
-      <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
-    </>
-  ),
-  items: (
-    <>
-      <rect x="3" y="4" width="7" height="7" rx="1.5" />
-      <rect x="14" y="4" width="7" height="7" rx="1.5" />
-      <rect x="3" y="13" width="7" height="7" rx="1.5" />
-      <path d="M14 16.5h7M17.5 13v7" />
-    </>
-  ),
-  sell: (
-    <>
-      <path d="M12 5v14M5 12h14" />
-    </>
-  ),
-  invoices: (
-    <>
-      <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
-      <path d="M9 8h6M9 12h6" />
-    </>
-  ),
-  tables: (
-    <>
-      <rect x="4" y="5" width="16" height="4" rx="1" />
-      <path d="M7 9v10M17 9v10M4 14h16" />
-    </>
-  ),
-  more: (
-    <>
-      <path d="M4 7h16M4 12h16M4 17h16" />
-    </>
-  ),
-};
+export type NavItem = { href: string; label: string; icon: NavIconId; match: string[] };
 
 export default function BottomNav({
   rightItems,
@@ -63,73 +24,38 @@ export default function BottomNav({
 
   useGlassNav(innerRef, pillRef, [pathname, "web"]);
 
-  const fabActive = fab ? isActive([fab.href]) : false;
-  const rCols = Math.max(1, rightItems.length);
-  const lCols = Math.max(1, leftItems.length);
-  const totalNoFab = Math.max(1, rightItems.length + leftItems.length);
-  const gridStyle = fab
-    ? rCols === 2 && lCols === 2
-      ? undefined
-      : { gridTemplateColumns: `repeat(${rCols}, 1fr) calc(var(--ck-fab-size) + 8px) repeat(${lCols}, 1fr)` }
-    : { gridTemplateColumns: `repeat(${totalNoFab}, 1fr)` };
-
-  const renderItem = (i: NavItem) => {
-    const active = isActive(i.match);
-    const navColor =
-      i.icon === "home" || i.icon === "tables"
-        ? "#0b888f"
-        : i.icon === "items"
-          ? "#04c297"
-          : i.icon === "invoices"
-            ? "#f59e0b"
-            : "#a855f7";
-    return (
-      <Link
-        key={i.href}
-        href={i.href}
-        data-color={navColor}
-        style={{ "--nc": navColor } as React.CSSProperties}
-        aria-current={active ? "page" : undefined}
-        className={`ck-nav-item ${active ? "is-active" : ""}`}
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          {ICONS[i.icon]}
-        </svg>
-        <span>{i.label}</span>
-      </Link>
-    );
-  };
+  // The sell tab sits in the middle of the bar
+  const items: NavItem[] = [
+    ...rightItems,
+    ...(fab ? [{ ...fab, icon: "sell" as const, match: [fab.href] }] : []),
+    ...leftItems,
+  ];
 
   return (
-    <nav
-      aria-label="التنقل"
-      className="ck-bottom-nav print:hidden"
-      onPointerMove={(e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty("--mx", `${((e.clientX - rect.left) / rect.width) * 100}%`);
-        e.currentTarget.style.setProperty("--my", `${((e.clientY - rect.top) / rect.height) * 100}%`);
-      }}
-    >
-      <div ref={innerRef} className="ck-bottom-nav__inner" style={gridStyle}>
-        <div className="ck-nav-spotlight" aria-hidden="true" />
+    <nav aria-label="التنقل" className="ck-bottom-nav print:hidden">
+      <div
+        ref={innerRef}
+        className="ck-bottom-nav__inner"
+        style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+      >
         <div ref={pillRef} className="ck-nav-pill" aria-hidden="true" />
-        {rightItems.map(renderItem)}
-        {fab && (
-          <div className="ck-nav-fab-slot">
+        {items.map((i) => {
+          const active = isActive(i.match);
+          return (
             <Link
-              href={fab.href}
-              aria-current={fabActive ? "page" : undefined}
-              aria-label={fab.label}
-              className="ck-nav-fab"
+              key={i.href}
+              href={i.href}
+              data-tab={i.href}
+              data-rgb={NAV_RGB[i.icon]}
+              style={{ "--tab-rgb": NAV_RGB[i.icon] } as React.CSSProperties}
+              aria-current={active ? "page" : undefined}
+              className={`ck-nav-item ${active ? "is-active" : ""}`}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                {ICONS.sell}
-              </svg>
-              <span>{fab.label}</span>
+              <NavIcon id={i.icon} />
+              <span>{i.label}</span>
             </Link>
-          </div>
-        )}
-        {leftItems.map(renderItem)}
+          );
+        })}
       </div>
     </nav>
   );

@@ -5,11 +5,13 @@ import LoginForm from "./LoginForm";
 export default async function LoginPage() {
   const lang = await getLang();
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 p-6">
+    <main className="ck-auth flex min-h-dvh flex-col items-center justify-center p-5">
+      <div className="ck-stack w-full max-w-sm" style={{ gap: 16 }}>
       <div className="flex justify-center">
         <LanguageSwitcher lang={lang} compact />
       </div>
       <LoginForm lang={lang} />
+      </div>
     </main>
   );
 }

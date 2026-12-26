@@ -2,11 +2,26 @@ import { useEffect, useRef, type RefObject } from "react";
 
 // Where the capsule was last seen: on the website the bar is rebuilt on every page
 let lastStyle: string | null = null;
+// Last icon animation, so it plays once per opened tab
+let played: { tab: string | null; at: number } = { tab: null, at: 0 };
+
+function replay(el: Element, cls: string) {
+  el.classList.remove(cls);
+  void el.getBoundingClientRect();
+  el.classList.add(cls);
+}
+
+function playIcon(btn: HTMLElement, pill: HTMLElement | null) {
+  const icon = btn.querySelector(".ni");
+  if (icon) replay(icon, "is-playing");
+  if (pill) replay(pill, "is-growing");
+  played = { tab: btn.dataset.tab ?? null, at: performance.now() };
+}
 
 /**
- * Bottom bar motion: one glass capsule slides under the active item.
- * While a finger is down it lifts, grows and follows the finger; letting go
- * opens the item under it, so the bar can be tapped or swiped across.
+ * Bottom bar motion: one glass capsule slides under the active item and its icon
+ * plays a short animation. The capsule also follows a finger that swipes across
+ * the bar; letting go opens the item under it.
  */
 export function useGlassNav(
   innerRef: RefObject<HTMLDivElement | null>,
@@ -25,16 +40,17 @@ export function useGlassNav(
       pill.style.opacity = "0";
       return;
     }
-    const label = btn.querySelector("span");
-    const w = Math.max(64, Math.min(btn.offsetWidth + 6, (label?.offsetWidth ?? 44) + 30));
-    const h = inner.offsetHeight - 10;
+    // A little larger than the tab, centred on it
+    const w = btn.offsetWidth + 8;
     const cx = centerX ?? btn.offsetLeft + btn.offsetWidth / 2;
-    const x = Math.max(4, Math.min(inner.offsetWidth - w - 4, cx - w / 2));
+    const x = Math.max(2, Math.min(inner.offsetWidth - w - 2, cx - w / 2));
     pill.style.opacity = "1";
     pill.style.width = `${w}px`;
-    pill.style.height = `${h}px`;
-    pill.style.transform = `translate3d(${x}px, 5px, 0)`;
-    pill.style.setProperty("--pill-color", btn.dataset.color || "#0b888f");
+    pill.style.height = `${inner.offsetHeight - 8}px`;
+    // `translate`, not `transform`: the grow animation uses `scale`, which would
+    // also multiply a transform offset and push the capsule sideways
+    pill.style.translate = `${x}px 4px`;
+    pill.style.setProperty("--pill-rgb", btn.dataset.rgb || "34, 211, 238");
     lastStyle = pill.style.cssText;
   };
 
@@ -57,7 +73,15 @@ export function useGlassNav(
     const settle = () => {
       if (!liftedRef.current) place(active());
     };
-    const raf = requestAnimationFrame(settle);
+    const raf = requestAnimationFrame(() => {
+      settle();
+      const now = active();
+      const icon = now?.querySelector(".ni");
+      if (!now || !icon) return;
+      // Opened from elsewhere, or the bar was rebuilt before the animation ended
+      const cutShort = performance.now() - played.at < 850 && !icon.classList.contains("is-playing");
+      if (played.tab !== now.dataset.tab || cutShort) playIcon(now, pillRef.current);
+    });
     window.addEventListener("resize", settle);
     return () => {
       cancelAnimationFrame(raf);
@@ -102,6 +126,7 @@ export function useGlassNav(
           if (!liftedRef.current) place(active());
         }, 6000);
       }
+      playIcon(el, pillRef.current);
       el.click();
     };
     const noDrag = (e: Event) => e.preventDefault();
@@ -122,7 +147,7 @@ export function useGlassNav(
     };
     const onMove = (e: PointerEvent) => {
       if (e.pointerId !== pointer) return;
-      if (!dragging && Math.abs(e.clientX - startX) < 8) return;
+      if (!dragging && Math.abs(e.clientX - startX) < 16) return; // a tap that rolls a little is not a swipe
       dragging = true;
       inner.classList.add("is-dragging");
       const x = e.clientX - inner.getBoundingClientRect().left;
@@ -143,14 +168,12 @@ export function useGlassNav(
         open(target);
         swallowClick = true;
       }
-      // A quick tap still shows the capsule grow before it settles
       timer = window.setTimeout(drop, Math.max(90, 280 - (performance.now() - downAt)));
     };
     const onClick = (e: MouseEvent) => {
       // Skip the browser's own click for the same touch; keyboard clicks have detail 0
       if (swallowClick && e.isTrusted && e.detail > 0) {
         swallowClick = false;
-        if ((e.target as Element).closest(".ck-nav-fab")) return;
         e.preventDefault();
         e.stopPropagation();
       }

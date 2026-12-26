@@ -1,3 +1,4 @@
+import WhatsAppIcon from "../../src/components/WhatsAppIcon";
 import React, { useEffect, useRef, useState } from "react";
 import { PAYMENT_PROVIDERS, type PaymentProviderId } from "../types";
 
@@ -45,7 +46,7 @@ export function BankProviderPicker({
   );
 }
 
-export function WhatsAppSupportCard() {
+export function WhatsAppSupportCard({ asRow = false }: { asRow?: boolean }) {
   const href =
     "https://wa.me/972597487181?text=" +
     encodeURIComponent("مرحباً، أستفسر بخصوص تطبيق كاشير");
@@ -54,39 +55,18 @@ export function WhatsAppSupportCard() {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="ck-card ck-card--interactive"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: 12,
-        borderColor: "#c4e2d0",
-      }}
+      className={asRow ? "ck-help-row" : "ck-card ck-card--interactive ck-help-row"}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <span
-          style={{
-            width: 38,
-            height: 38,
-            borderRadius: 12,
-            background: "#25D366",
-            color: "#fff",
-            display: "grid",
-            placeItems: "center",
-            fontWeight: 800,
-            fontSize: 18,
-          }}
-        >
-          💬
+      <span className="ck-help-row__main">
+        <span className="ck-wa-badge">
+          <WhatsAppIcon size={asRow ? 18 : 20} />
         </span>
-        <div>
-          <div style={{ fontWeight: 800, fontSize: 13 }}>تواصل مع الإدارة (واتساب)</div>
-          <div dir="ltr" style={{ fontSize: 11, color: "var(--ck-text-muted)" }}>
-            +972 59 748 7181
-          </div>
-        </div>
-      </div>
-      <span style={{ fontWeight: 800, fontSize: 12, color: "#1c8a5f" }}>محادثة ‹</span>
+        <span>
+          <b style={{ display: "block", fontSize: 13 }}>تواصل مع الإدارة (واتساب)</b>
+          <span dir="ltr" className="ck-help-row__sub">+972 59 748 7181</span>
+        </span>
+      </span>
+      <span className="ck-help-row__go">محادثة ‹</span>
     </a>
   );
 }

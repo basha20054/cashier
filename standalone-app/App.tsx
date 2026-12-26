@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import MethodIcon from "../src/components/MethodIcon";
+import { NAV_RGB, NavIcon, type NavIconId } from "../src/components/NavIcon";
 import { useGlassNav } from "../src/components/useGlassNav";
 import {
   BUSINESS_OPTIONS,
@@ -33,6 +35,9 @@ import { MenuView, MoreView, PurchasesView } from "./views/MenuPurchasesMoreView
 
 type Tab = "home" | "menu" | "sell" | "debts" | "invoices" | "purchases" | "more";
 
+/** Lets the tile light up for a moment before its screen opens */
+const TILE_FLASH_MS = 170;
+
 export default function App() {
   const [splashDone, setSplashDone] = useState(false);
   const [db, setDb] = useState<LocalDB>(() => loadDB());
@@ -51,6 +56,11 @@ export default function App() {
   }, []);
 
   useGlassNav(navInnerRef, navPillRef, [tab, db.activeAccountId]);
+
+  const openTile = (tile: HTMLElement, next: Tab) => {
+    tile.classList.add("is-lit");
+    window.setTimeout(() => setTab((cur) => (cur === "home" ? next : cur)), TILE_FLASH_MS);
+  };
 
   const updateDb = (updater: (prev: LocalDB) => LocalDB) => {
     setDb((prev) => {
@@ -354,47 +364,7 @@ export default function App() {
                     : isDebtBook ? "دفتر الديون"
                       : account.shopName;
 
-  type NavIconId = "home" | "items" | "sell" | "invoices" | "tables" | "more";
-  const renderNavSvg = (icon: NavIconId) => {
-    switch (icon) {
-      case "home":
-        return (
-          <>
-            <path d="M3 10.5L12 3l9 7.5" />
-            <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
-          </>
-        );
-      case "items":
-        return (
-          <>
-            <rect x="3" y="4" width="7" height="7" rx="1.5" />
-            <rect x="14" y="4" width="7" height="7" rx="1.5" />
-            <rect x="3" y="13" width="7" height="7" rx="1.5" />
-            <path d="M14 16.5h7M17.5 13v7" />
-          </>
-        );
-      case "sell":
-        return <path d="M12 5v14M5 12h14" />;
-      case "invoices":
-        return (
-          <>
-            <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
-            <path d="M9 8h6M9 12h6" />
-          </>
-        );
-      case "tables":
-        return (
-          <>
-            <rect x="4" y="5" width="16" height="4" rx="1" />
-            <path d="M7 9v10M17 9v10M4 14h16" />
-          </>
-        );
-      case "more":
-        return <path d="M4 7h16M4 12h16M4 17h16" />;
-    }
-  };
-
-  const navItems: { id: Tab; label: string; icon: NavIconId; isFab?: boolean }[] = isLedgerOnly
+  const navItems: { id: Tab; label: string; icon: NavIconId }[] = isLedgerOnly
     ? [
         { id: "home", label: isCharging ? "نقطة الشحن" : "دفتر الديون", icon: "invoices" },
         { id: "invoices", label: "الفواتير", icon: "invoices" },
@@ -410,7 +380,7 @@ export default function App() {
       : [
           { id: "home", label: "الرئيسية", icon: "home" },
           { id: "menu", label: account.businessType === "PHARMACY" ? "الأدوية" : "الأصناف", icon: "items" },
-          { id: "sell", label: "بيع", icon: "sell", isFab: true },
+          { id: "sell", label: "بيع", icon: "sell" },
           { id: "invoices", label: "الفواتير", icon: "invoices" },
           { id: "more", label: "المزيد", icon: "more" },
         ];
@@ -418,7 +388,8 @@ export default function App() {
   return (
     <>
       {!splashDone && <AnimatedSplash onDone={() => setSplashDone(true)} />}
-      <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
+      <div className={isHomeHero ? "ck-home" : undefined} style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
+        {isHomeHero && <div className="ck-home__glow" aria-hidden="true"><i /><i /></div>}
         <header
           className="ck-header"
           style={
@@ -486,16 +457,16 @@ export default function App() {
 
             {isHomeHero && (
               <>
-                <div className="ck-hero">
-                  <p className="ck-hero__label">مبيعات اليوم</p>
-                  <div className="ck-hero__amount">{formatMoney(todaySales, account.currency)}</div>
-                </div>
                 <div className="ck-stats">
-                  <div className="ck-stat">
+                  <div className="ck-stat ck-stat--sales">
+                    <span className="ck-stat__label ck-hero__label">مبيعات اليوم</span>
+                    <span className="ck-hero__amount">{formatMoney(todaySales, account.currency)}</span>
+                  </div>
+                  <div className="ck-stat ck-stat--cash">
                     <span className="ck-stat__label">نقدي</span>
                     <span className="ck-stat__value ck-num">{formatMoney(todayCash, account.currency)}</span>
                   </div>
-                  <div className="ck-stat">
+                  <div className="ck-stat ck-stat--digital">
                     <span className="ck-stat__label">إلكتروني</span>
                     <span className="ck-stat__value ck-num">{formatMoney(todayDigital, account.currency)}</span>
                   </div>
@@ -829,17 +800,18 @@ export default function App() {
                   <h2 className="ck-section-title">إجراءات سريعة</h2>
                 </div>
                 <div className="ck-quick-actions">
-                  <button type="button" onClick={() => setTab("sell")} className="ck-tile ck-tile--sale">
+                  <button type="button" onClick={(e) => openTile(e.currentTarget, "sell")} className="ck-tile ck-tile--sale">
                     <span className="ck-tile__icon" aria-hidden="true">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M12 5v14M5 12h14" />
+                        <path d="M19 5l1.5-1.5M5 5L3.5 3.5" strokeWidth="1.5" />
                       </svg>
                     </span>
                     <span className="ck-tile__title">{account.businessType === "PHARMACY" ? "صرف وبيع" : "بيع سريع"}</span>
                     <span className="ck-tile__hint">فاتورة فورية</span>
                   </button>
 
-                  <button type="button" onClick={() => setTab("purchases")} className="ck-tile ck-tile--purchase">
+                  <button type="button" onClick={(e) => openTile(e.currentTarget, "purchases")} className="ck-tile ck-tile--purchase">
                     <span className="ck-tile__icon" aria-hidden="true">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <circle cx="9" cy="20" r="1.5" />
@@ -851,7 +823,7 @@ export default function App() {
                     <span className="ck-tile__hint">موردين ومصاريف</span>
                   </button>
 
-                  <button type="button" onClick={() => setTab("debts")} className="ck-tile ck-tile--menu">
+                  <button type="button" onClick={(e) => openTile(e.currentTarget, "debts")} className="ck-tile ck-tile--menu">
                     <span className="ck-tile__icon" aria-hidden="true">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
@@ -863,7 +835,7 @@ export default function App() {
                     <span className="ck-tile__hint">{formatMoney(totalDebtDue, account.currency)}</span>
                   </button>
 
-                  <button type="button" onClick={() => setTab("invoices")} className="ck-tile ck-tile--debts">
+                  <button type="button" onClick={(e) => openTile(e.currentTarget, "invoices")} className="ck-tile ck-tile--debts">
                     <span className="ck-tile__icon" aria-hidden="true">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
@@ -880,7 +852,7 @@ export default function App() {
                 <div className="ck-section-head">
                   <h2 className="ck-section-title">الفواتير</h2>
                   <button type="button" onClick={() => setTab("invoices")} className="ck-section-link" style={{ border: 0, background: "none" }}>
-                    الفواتير ‹
+                    عرض الكل ‹
                   </button>
                 </div>
                 {accInvoices.length === 0 ? (
@@ -894,16 +866,16 @@ export default function App() {
                         key={inv.id}
                         type="button"
                         onClick={() => setTab("invoices")}
-                        className="ck-card ck-card--interactive"
-                        style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", textAlign: "start" }}
+                        className="ck-card ck-card--interactive ck-home__invoice"
                       >
-                        <div>
+                        <MethodIcon method={inv.method} />
+                        <div style={{ flex: 1, minWidth: 0 }}>
                           <b style={{ fontSize: 13 }}>#{inv.number} · {inv.tableName}</b>
                           <div style={{ fontSize: 11, color: "var(--ck-text-muted)" }}>
                             {inv.method === "CASH" ? "نقدي" : inv.method === "DIGITAL" ? "إلكتروني" : "دين"}
                           </div>
                         </div>
-                        <b className="ck-num" style={{ fontSize: 14, color: "var(--ck-emerald-700)" }}>
+                        <b className="ck-num" style={{ fontSize: 14 }}>
                           {formatMoney(inv.totalCents, account.currency)}
                         </b>
                       </button>
@@ -1268,68 +1240,28 @@ export default function App() {
           />
         )}
 
-        <nav
-          className="ck-bottom-nav"
-          onPointerMove={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            e.currentTarget.style.setProperty("--mx", `${((e.clientX - rect.left) / rect.width) * 100}%`);
-            e.currentTarget.style.setProperty("--my", `${((e.clientY - rect.top) / rect.height) * 100}%`);
-          }}
-        >
+        <nav className="ck-bottom-nav">
           <div
             ref={navInnerRef}
             className="ck-bottom-nav__inner"
-            style={
-              navItems.some((it) => it.isFab)
-                ? undefined
-                : { gridTemplateColumns: `repeat(${navItems.length}, 1fr)` }
-            }
+            style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}
           >
-            <div className="ck-nav-spotlight" aria-hidden="true" />
             <div ref={navPillRef} className="ck-nav-pill" aria-hidden="true" />
-            {navItems.map((it) => {
-              const active = tab === it.id;
-              const navColor =
-                it.id === "home"
-                  ? "#0b888f"
-                  : it.id === "menu"
-                    ? "#04c297"
-                    : it.id === "invoices"
-                      ? "#f59e0b"
-                      : "#a855f7";
-              if (it.isFab) {
-                return (
-                  <div key={it.id} className="ck-nav-fab-slot">
-                    <button
-                      type="button"
-                      onClick={() => setTab(it.id)}
-                      className="ck-nav-fab"
-                      aria-current={active ? "page" : undefined}
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        {renderNavSvg(it.icon)}
-                      </svg>
-                      <span>{it.label}</span>
-                    </button>
-                  </div>
-                );
-              }
-              return (
-                <button
-                  key={it.id}
-                  type="button"
-                  data-color={navColor}
-                  style={{ "--nc": navColor } as React.CSSProperties}
-                  onClick={() => setTab(it.id)}
-                  className={`ck-nav-item ${active ? "is-active" : ""}`}
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    {renderNavSvg(it.icon)}
-                  </svg>
-                  <span>{it.label}</span>
-                </button>
-              );
-            })}
+            {navItems.map((it) => (
+              <button
+                key={it.id}
+                type="button"
+                data-tab={it.id}
+                data-rgb={NAV_RGB[it.icon]}
+                style={{ "--tab-rgb": NAV_RGB[it.icon] } as React.CSSProperties}
+                onClick={() => setTab(it.id)}
+                aria-current={tab === it.id ? "page" : undefined}
+                className={`ck-nav-item ${tab === it.id ? "is-active" : ""}`}
+              >
+                <NavIcon id={it.icon} />
+                <span>{it.label}</span>
+              </button>
+            ))}
           </div>
         </nav>
       </div>

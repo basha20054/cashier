@@ -28,6 +28,7 @@ export function AuthView({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showPlans, setShowPlans] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [successShop, setSuccessShop] = useState<string | null>(null);
 
   const triggerSuccessTransition = (nextDb: LocalDB, shopName: string) => {
@@ -181,12 +182,13 @@ export function AuthView({
 
   return (
     <div
+      className="ck-auth"
       style={{
         minHeight: "100dvh",
         background: "var(--ck-bg)",
         paddingInline: 16,
-        paddingBlockStart: "calc(var(--ck-safe-top) + 28px)",
-        paddingBlockEnd: "calc(var(--ck-safe-bottom) + 28px)",
+        paddingBlockStart: "calc(var(--ck-safe-top) + 20px)",
+        paddingBlockEnd: "calc(var(--ck-safe-bottom) + 20px)",
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
@@ -194,17 +196,7 @@ export function AuthView({
     >
       <div className="ck-stack" style={{ width: "100%", maxWidth: 420, margin: "0 auto", gap: 14 }}>
         <div style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-          <div
-            style={{
-              width: 78,
-              height: 78,
-              borderRadius: 22,
-              overflow: "hidden",
-              boxShadow: "0 12px 28px rgba(4, 120, 87, 0.22)",
-              border: "2px solid var(--ck-border)",
-              background: "var(--ck-surface)",
-            }}
-          >
+          <div className="ck-auth__logo">
             <img src="./logo.png" alt="كاشير" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           </div>
           <div>
@@ -215,94 +207,27 @@ export function AuthView({
           </div>
         </div>
 
-        {notice && (
-          <div
-            style={{
-              borderRadius: 16,
-              padding: "12px 14px",
-              background: "rgba(245, 158, 11, 0.14)",
-              border: "1px solid rgba(245, 158, 11, 0.45)",
-              color: "#b45309",
-              fontSize: 12,
-              fontWeight: 800,
-              textAlign: "center",
-            }}
-          >
-            {notice}
-          </div>
-        )}
+        {notice && <div className="ck-auth__note">{notice}</div>}
 
         <div className="ck-card" style={{ padding: 18, borderRadius: 22 }}>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: 6,
-              padding: 4,
-              borderRadius: 14,
-              background: "var(--ck-bg)",
-              border: "1px solid var(--ck-border)",
-              marginBottom: 14,
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setMode("LOGIN");
-                setError(null);
-              }}
-              style={{
-                padding: "10px 8px",
-                borderRadius: 10,
-                border: 0,
-                fontWeight: 800,
-                fontSize: 13,
-                cursor: "pointer",
-                background: mode === "LOGIN" ? "var(--ck-surface)" : "transparent",
-                color: mode === "LOGIN" ? "var(--ck-emerald-700)" : "var(--ck-text-muted)",
-                boxShadow: mode === "LOGIN" ? "0 2px 8px rgba(0,0,0,0.06)" : "none",
-              }}
-            >
-              تسجيل الدخول
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode("TRIAL");
-                setError(null);
-              }}
-              style={{
-                padding: "10px 8px",
-                borderRadius: 10,
-                border: 0,
-                fontWeight: 800,
-                fontSize: 13,
-                cursor: "pointer",
-                background: mode === "TRIAL" ? "linear-gradient(90deg, #f59e0b, #ea580c)" : "transparent",
-                color: mode === "TRIAL" ? "#fff" : "var(--ck-text-muted)",
-                boxShadow: mode === "TRIAL" ? "0 4px 12px rgba(234, 88, 12, 0.25)" : "none",
-              }}
-            >
-              شهر مجاني
-            </button>
+          <div className={`ck-auth__tabs ${mode === "TRIAL" ? "is-second" : ""}`}>
+            <span className="ck-auth__pill" aria-hidden="true" />
+            {([["LOGIN", "تسجيل الدخول"], ["TRIAL", "شهر مجاني"]] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={mode === id}
+                onClick={() => {
+                  setMode(id);
+                  setError(null);
+                }}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
-          {error && (
-            <div
-              style={{
-                borderRadius: 12,
-                padding: "10px 12px",
-                marginBottom: 12,
-                background: "rgba(225, 29, 72, 0.1)",
-                border: "1px solid rgba(225, 29, 72, 0.3)",
-                color: "#be123c",
-                fontSize: 12,
-                fontWeight: 700,
-              }}
-            >
-              {error}
-            </div>
-          )}
+          {error && <div role="alert" className="ck-auth__error">{error}</div>}
 
           {mode === "LOGIN" ? (
             <form onSubmit={handleLogin} className="ck-stack" style={{ gap: 12 }}>
@@ -316,7 +241,9 @@ export function AuthView({
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="أدخل اسم المستخدم الصادر من المدير"
                   autoComplete="username"
-                  style={{ width: "100%", boxSizing: "border-box" }}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                 />
               </div>
 
@@ -324,15 +251,32 @@ export function AuthView({
                 <label className="ck-label" style={{ display: "block", marginBottom: 6 }}>
                   كلمة المرور
                 </label>
-                <input
-                  className="ck-input"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  autoComplete="current-password"
-                  style={{ width: "100%", boxSizing: "border-box" }}
-                />
+                <div className="ck-auth__password">
+                  <input
+                    className="ck-input"
+                    type={showPassword ? "text" : "password"}
+                    dir="ltr"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    autoComplete="current-password"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                    aria-pressed={showPassword}
+                  >
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+                      <circle cx="12" cy="12" r="3" />
+                      {showPassword && <path d="M4 20L20 4" />}
+                    </svg>
+                  </button>
+                </div>
               </div>
 
               <button
@@ -350,17 +294,7 @@ export function AuthView({
             </form>
           ) : (
             <form onSubmit={handleStartTrial} className="ck-stack" style={{ gap: 12 }}>
-              <div
-                style={{
-                  borderRadius: 12,
-                  padding: "10px 12px",
-                  background: "rgba(245, 158, 11, 0.12)",
-                  border: "1px solid rgba(245, 158, 11, 0.35)",
-                  color: "#b45309",
-                  fontSize: 12,
-                  fontWeight: 700,
-                }}
-              >
+              <div className="ck-auth__note">
                 تجربة مجانية كاملة لمدة 30 يوماً (مرة واحدة لكل شبكة/جهاز).
               </div>
 
@@ -428,27 +362,13 @@ export function AuthView({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowPlans(true)}
-          className="ck-card ck-card--interactive"
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            width: "100%",
-            textAlign: "start",
-            fontWeight: 900,
-            background: "var(--ck-emerald-50)",
-            borderColor: "var(--ck-emerald-600)",
-            color: "var(--ck-emerald-900)",
-          }}
-        >
-          <span>الاشتراكات والباقات (تبدأ من ₪149 شهرياً)</span>
-          <span>‹</span>
-        </button>
-
-        <WhatsAppSupportCard />
+        <div className="ck-card ck-auth__help">
+          <button type="button" onClick={() => setShowPlans(true)} className="ck-help-row ck-help-row--plans">
+            <b>الاشتراكات والباقات (تبدأ من ₪149 شهرياً)</b>
+            <span aria-hidden="true">‹</span>
+          </button>
+          <WhatsAppSupportCard asRow />
+        </div>
       </div>
 
       {showPlans && (

@@ -1,5 +1,5 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { tDict, type Lang } from "@/lib/i18n";
 import WhatsAppSupportCard from "@/components/WhatsAppSupportCard";
@@ -8,12 +8,13 @@ import { login, type LoginState } from "./actions";
 export default function LoginForm({ lang }: { lang: Lang }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(login, undefined);
   const t = tDict(lang);
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
     <>
       <div className="text-center">
         {/* New App Icon (adapts to Light & Dark mode) */}
-        <div className="mx-auto mb-3 size-24 overflow-hidden rounded-3xl shadow-[0_12px_28px_rgba(4,194,151,0.28)] dark:shadow-[0_12px_28px_rgba(0,0,0,0.5)]">
+        <div className="ck-auth__logo mx-auto mb-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo.png?v=5"
@@ -38,39 +39,46 @@ export default function LoginForm({ lang }: { lang: Lang }) {
             name="username"
             autoComplete="username"
             required
-            dir="ltr"
-            className="min-h-12 rounded-xl border border-[#d5ece7] bg-white px-3 text-left text-[#0b2a2e] focus:border-[#04c297] focus:outline-none"
+            autoCapitalize="none"
+            className="ck-input"
           />
         </label>
         <label className="flex flex-col gap-1.5">
           <span className="text-xs font-bold text-[#547276] dark:text-[#96b8bc]">{t.password}</span>
-          <input
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            dir="ltr"
-            className="min-h-12 rounded-xl border border-[#d5ece7] bg-white px-3 text-left text-[#0b2a2e] focus:border-[#04c297] focus:outline-none"
-          />
+          <span className="ck-auth__password">
+            <input
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              required
+              dir="ltr"
+              className="ck-input"
+            />
+            <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={t.password} aria-pressed={showPassword}>
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+                <circle cx="12" cy="12" r="3" />
+                {showPassword && <path d="M4 20L20 4" />}
+              </svg>
+            </button>
+          </span>
         </label>
-        {state?.error && <p role="alert" className="text-sm font-bold text-[#d64545]">{state.error}</p>}
+        {state?.error && <p role="alert" className="ck-auth__error">{state.error}</p>}
         <button
           disabled={pending}
-          className="min-h-12 rounded-xl bg-gradient-to-l from-[#04c297] to-[#0d8190] font-bold text-white shadow-[0_6px_16px_rgba(4,194,151,0.32)] transition active:scale-[0.99] disabled:opacity-60"
+          className="ck-btn ck-btn--primary"
         >
           {pending ? t.signingIn : t.signIn}
         </button>
       </form>
 
-      <Link
-        href="/trial"
-        className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-[#04c297] bg-[#e8faf5] px-4 text-sm font-extrabold text-[#074f59] shadow-sm transition hover:bg-[#d2f5ec] dark:border-[#04c297]/60 dark:bg-[#0c282f] dark:text-[#5eead4]"
-      >
-        <span>✨</span>
-        <span>شهر مجاني · جرّب النظام الآن</span>
-      </Link>
-
-      <WhatsAppSupportCard lang={lang} variant="guest" />
+      <div className="ck-card ck-auth__help">
+        <Link href="/trial" className="ck-help-row ck-help-row--plans">
+          <b>شهر مجاني · جرّب النظام الآن</b>
+          <span aria-hidden="true">‹</span>
+        </Link>
+        <WhatsAppSupportCard lang={lang} variant="guest" asRow />
+      </div>
     </>
   );
 }

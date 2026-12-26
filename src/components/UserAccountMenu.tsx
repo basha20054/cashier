@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { logout } from "@/app/login/actions";
 
@@ -111,6 +111,18 @@ export default function UserAccountMenu({ user }: { user: AccountMenuUser }) {
     }
   };
 
+  const [online, setOnline] = useState(true);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+
   return (
     <div className="relative shrink-0">
       <button
@@ -119,9 +131,10 @@ export default function UserAccountMenu({ user }: { user: AccountMenuUser }) {
           resetPanel();
           setOpen((o) => !o);
         }}
-        className="flex items-center gap-2 rounded-full border border-white/25 bg-white/15 py-1 pe-3 ps-1 text-xs font-bold text-white transition hover:bg-white/25"
+        className="ck-account-btn"
       >
-        <span className="flex size-7 items-center justify-center rounded-full bg-white text-xs font-black text-[#0b888f] shadow-xs">
+        <span className={`ck-account-btn__dot${online ? "" : " is-offline"}`} aria-hidden="true" />
+        <span className="ck-account-btn__avatar">
           {initial}
         </span>
         <span className="max-w-[110px] truncate">{user.name}</span>
