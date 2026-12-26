@@ -132,7 +132,8 @@ export default function SellView({
   };
 
   return (
-    <div className="ck-stack">
+    <div className={`ck-split ${cart.length > 0 ? "ck-split--on" : ""}`}>
+      <div className="ck-stack">
       <div style={{ display: "flex", gap: 8 }}>
         <input
           type="search"
@@ -261,7 +262,7 @@ export default function SellView({
       )}
 
       {visible.length > 0 && (
-        <div className="ck-grid ck-grid-2">
+        <div className="ck-grid ck-grid-2 ck-products">
           {visible.map((p) => (
             <div key={p.id} className="ck-card ck-stack ck-stack-sm">
               <button
@@ -296,8 +297,10 @@ export default function SellView({
         </div>
       )}
 
+      </div>
+
       {cart.length > 0 && (
-        <div className="ck-card ck-stack ck-stack-sm" style={{ borderColor: "var(--ck-emerald-600)" }}>
+        <div className="ck-card ck-stack ck-stack-sm ck-split__side" style={{ borderColor: "var(--ck-emerald-600)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800 }}>
             <span>السلة ({cart.length})</span>
             <button
@@ -309,7 +312,7 @@ export default function SellView({
             </button>
           </div>
           {cart.map((c) => (
-            <div key={c.key} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+            <div key={c.key} className="ck-line" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
               <span style={{ fontSize: 13, fontWeight: 700 }}>{c.name}</span>
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <button

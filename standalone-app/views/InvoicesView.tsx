@@ -359,7 +359,7 @@ export default function InvoicesView({
       {rangeInvoices.length === 0 ? (
         <div className="ck-card" style={{ fontSize: 13, color: "var(--ck-text-muted)" }}>لا توجد فواتير في هذه الفترة</div>
       ) : (
-        <div className="ck-stack ck-stack-sm">
+        <div className="ck-list">
           {rangeInvoices.map((inv) => {
             const prov = PAYMENT_PROVIDERS.find((p) => p.id === inv.provider);
             return (

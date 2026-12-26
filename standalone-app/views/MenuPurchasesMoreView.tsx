@@ -150,7 +150,7 @@ export function MenuView({
         </button>
       </form>
 
-      <div className="ck-stack ck-stack-sm">
+      <div className="ck-list">
         {products.map((p) => (
           <div key={p.id} className="ck-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
@@ -239,6 +239,7 @@ export function PurchasesView({
         <button type="submit" style={{ minHeight: 42, borderRadius: 12, border: 0, background: "#e87744", color: "#fff", fontWeight: 800 }}>حفظ المصروف</button>
       </form>
 
+      <div className="ck-list">
       {purchases.slice(0, 10).map((p) => (
         <div key={p.id} className="ck-card" style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
           <div><b>{p.supplier}</b><div style={{ fontSize: 11, color: "var(--ck-text-muted)" }}>{fmtDateTime(p.purchasedAt)}</div></div>
@@ -256,6 +257,7 @@ export function PurchasesView({
           <b className="ck-num" style={{ color: "var(--ck-payable-text)" }}>{formatMoney(ex.amountCents, currency)}</b>
         </div>
       ))}
+      </div>
     </div>
   );
 }

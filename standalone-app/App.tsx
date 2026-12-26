@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useGlassNav } from "./useGlassNav";
 import {
   BUSINESS_OPTIONS,
   type AccountBackupPayload,
@@ -49,38 +50,7 @@ export default function App() {
     return () => window.clearInterval(id);
   }, []);
 
-  useEffect(() => {
-    const movePill = () => {
-      const inner = navInnerRef.current;
-      const pill = navPillRef.current;
-      if (!inner || !pill) return;
-      const activeBtn = inner.querySelector<HTMLElement>(".ck-nav-item.is-active");
-      if (!activeBtn) {
-        pill.style.opacity = "0";
-        return;
-      }
-      const navRect = inner.getBoundingClientRect();
-      const btnRect = activeBtn.getBoundingClientRect();
-      const labelEl = activeBtn.querySelector("span");
-      const labelW = labelEl ? labelEl.getBoundingClientRect().width : 44;
-      const pillW = Math.max(70, Math.min(btnRect.width - 4, Math.ceil(labelW + 30)));
-      const pillH = 50;
-      const x = btnRect.left - navRect.left + btnRect.width / 2 - pillW / 2;
-      const y = btnRect.top - navRect.top + btnRect.height / 2 - pillH / 2;
-      const color = activeBtn.dataset.color || "#0b888f";
-      pill.style.opacity = "1";
-      pill.style.width = `${pillW}px`;
-      pill.style.height = `${pillH}px`;
-      pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      pill.style.setProperty("--pill-color", color);
-    };
-    const raf = requestAnimationFrame(movePill);
-    window.addEventListener("resize", movePill);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", movePill);
-    };
-  }, [tab, db.activeAccountId]);
+  useGlassNav(navInnerRef, navPillRef, [tab, db.activeAccountId]);
 
   const updateDb = (updater: (prev: LocalDB) => LocalDB) => {
     setDb((prev) => {

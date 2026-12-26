@@ -40,7 +40,9 @@ for (const dir of outDirs) {
     define: { "process.env.NODE_ENV": '"production"' },
   });
 
-  fs.copyFileSync(path.join(rootDir, "src", "styles", "cashier-theme.css"), path.join(dir, "theme.css"));
+  const themeCss = fs.readFileSync(path.join(rootDir, "src", "styles", "cashier-theme.css"), "utf8");
+  const responsiveCss = fs.readFileSync(path.join(rootDir, "standalone-app", "responsive.css"), "utf8");
+  fs.writeFileSync(path.join(dir, "theme.css"), themeCss + responsiveCss, "utf8");
   fs.copyFileSync(path.join(rootDir, "public", "logo.png"), path.join(dir, "logo.png"));
   fs.copyFileSync(path.join(rootDir, "public", "logo-dark.png"), path.join(dir, "logo-dark.png"));
 

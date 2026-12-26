@@ -271,8 +271,8 @@ export default function DebtChargingView({
 
       {/* قسم جاري الشحن */}
       {isCharging && tickets.length > 0 && (
-        <div className="ck-stack ck-stack-sm">
-          <div style={{ fontWeight: 800, fontSize: 14 }}>⚡ جاري الشحن ({tickets.length})</div>
+        <div className="ck-list">
+          <div className="ck-list__full" style={{ fontWeight: 800, fontSize: 14 }}>⚡ جاري الشحن ({tickets.length})</div>
           {tickets.map((tk) => (
             <div
               key={tk.id}
@@ -338,7 +338,7 @@ export default function DebtChargingView({
           {debtors.length === 0 ? "اضغط على الزر الدائري بالأسفل لإضافة أول اسم." : "لا توجد نتائج."}
         </div>
       ) : (
-        <div className="ck-stack ck-stack-sm">
+        <div className="ck-list">
           {filtered.map((d) => {
             const count = entries.filter((e) => e.debtorId === d.id).length;
             return (
@@ -396,7 +396,7 @@ export default function DebtChargingView({
 
       {/* Modal: إضافة زبون / مدين */}
       {addDebtorOpen && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(0,0,0,0.55)", display: "grid", placeItems: "center", padding: 16 }}>
+        <div className="ck-modal" style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(0,0,0,0.55)", display: "grid", placeItems: "center", padding: 16 }}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -443,7 +443,7 @@ export default function DebtChargingView({
 
       {/* Modal: تسجيل دين */}
       {debtTarget && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(0,0,0,0.55)", display: "grid", placeItems: "center", padding: 16 }}>
+        <div className="ck-modal" style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(0,0,0,0.55)", display: "grid", placeItems: "center", padding: 16 }}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -491,7 +491,7 @@ export default function DebtChargingView({
 
       {/* Modal: سداد */}
       {payTarget && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(0,0,0,0.55)", display: "grid", placeItems: "center", padding: 16 }}>
+        <div className="ck-modal" style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(0,0,0,0.55)", display: "grid", placeItems: "center", padding: 16 }}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -579,7 +579,7 @@ export default function DebtChargingView({
 
       {/* Modal: شحن جديد / بيع حر */}
       {quickOpen && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(0,0,0,0.55)", display: "grid", placeItems: "center", padding: 16 }}>
+        <div className="ck-modal" style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(0,0,0,0.55)", display: "grid", placeItems: "center", padding: 16 }}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -760,7 +760,7 @@ export default function DebtChargingView({
 
       {/* Modal: تم الشحن -> اختيار الدفع */}
       {doneTarget && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(0,0,0,0.55)", display: "grid", placeItems: "center", padding: 16 }}>
+        <div className="ck-modal" style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(0,0,0,0.55)", display: "grid", placeItems: "center", padding: 16 }}>
           <form
             onSubmit={(e) => {
               e.preventDefault();

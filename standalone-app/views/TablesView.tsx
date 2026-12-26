@@ -87,6 +87,8 @@ export default function TablesView({
           </button>
         </div>
 
+        <div className="ck-split ck-split--on">
+        <div className="ck-stack">
         {/* Category tabs */}
         <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 4 }}>
           <button
@@ -134,7 +136,7 @@ export default function TablesView({
             لا توجد أصناف في المنيو بعد. أضف أصنافاً من تبويب «المنيو».
           </div>
         ) : (
-          <div className="ck-grid ck-grid-2">
+          <div className="ck-grid ck-grid-2 ck-products">
             {visibleProducts.map((p) => (
               <button
                 key={p.id}
@@ -161,6 +163,9 @@ export default function TablesView({
           </div>
         )}
 
+        </div>
+
+        <div className="ck-stack ck-split__side">
         {/* Current order items */}
         <div className="ck-card ck-stack ck-stack-sm">
           <div style={{ fontWeight: 800, fontSize: 14 }}>الطلب الحالي</div>
@@ -168,7 +173,7 @@ export default function TablesView({
             <div style={{ fontSize: 12, color: "var(--ck-text-muted)" }}>اضغط على الأصناف بالأعلى لإضافتها للطاولة</div>
           ) : (
             selected.items.map((it) => (
-              <div key={it.productId} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <div key={it.productId} className="ck-line" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                 <div style={{ fontSize: 13, fontWeight: 700 }}>{it.name}</div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <button
@@ -294,6 +299,8 @@ export default function TablesView({
             )}
           </div>
         )}
+        </div>
+        </div>
       </div>
     );
   }
