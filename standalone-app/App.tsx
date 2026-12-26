@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useGlassNav } from "./useGlassNav";
+import { useGlassNav } from "../src/components/useGlassNav";
 import {
   BUSINESS_OPTIONS,
   type AccountBackupPayload,

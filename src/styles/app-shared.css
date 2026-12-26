@@ -1,0 +1,114 @@
+/* ==========================================================================
+   Shared by the website (src/app/layout.tsx) and the mobile app
+   (standalone-app/build.mjs). Loads after cashier-theme.css.
+   ========================================================================== */
+
+/* Big amounts keep inside their tile; tiles move to a new row if they must */
+.ck-stats { display: flex; flex-wrap: wrap; }
+/* Today's sales and the three tiles sit lower in the green header; nothing else moves */
+.ck-header .ck-stats { position: relative; inset-block-start: 40px; }
+.ck-header .ck-hero { position: relative; inset-block-start: 20px; }
+.ck-stat { flex: 1 1 auto; padding-inline: 8px; }
+
+/* Bottom bar: clear glass, with one capsule that slides under the active item.
+   useGlassNav.ts moves the capsule; .is-lifted is on while a finger is down. */
+.ck-bottom-nav {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.60));
+  /* Above ~12px Chrome lets sharp text through near the screen edge */
+  -webkit-backdrop-filter: blur(10px) saturate(180%);
+  backdrop-filter: blur(10px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 10px 30px rgba(11, 42, 46, 0.16),
+    0 0 0 0.5px rgba(11, 42, 46, 0.10),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.35);
+}
+.ck-nav-fab-slot::before { display: none; }
+.ck-bottom-nav .ck-nav-spotlight { display: none; }
+
+.ck-bottom-nav .ck-nav-pill {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  transition: transform 0.42s cubic-bezier(0.3, 1.35, 0.5, 1), width 0.3s ease, opacity 0.2s ease;
+}
+.is-dragging > .ck-nav-pill { transition-duration: 0.09s, 0.2s, 0.2s; transition-timing-function: linear; }
+.ck-nav-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(11, 42, 46, 0.09);
+  transition: transform 0.36s cubic-bezier(0.3, 1.5, 0.5, 1), background 0.25s ease, box-shadow 0.25s ease;
+}
+.is-lifted > .ck-nav-pill::before {
+  transform: scale(1.2, 1.32);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.20));
+  box-shadow:
+    0 10px 24px rgba(11, 42, 46, 0.20),
+    0 0 0 0.5px rgba(11, 42, 46, 0.12),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 8px color-mix(in srgb, var(--pill-color, #0b888f) 22%, transparent);
+}
+
+.ck-bottom-nav .ck-nav-item { transition: transform 0.36s cubic-bezier(0.3, 1.5, 0.5, 1), color 0.25s ease; }
+.ck-bottom-nav .ck-nav-item:active { transform: none; }
+.ck-bottom-nav .ck-nav-item.is-near,
+.ck-bottom-nav .ck-nav-item.is-near:active { transform: translateY(-2px) scale(1.16); }
+.ck-bottom-nav .ck-nav-item.is-near,
+.ck-bottom-nav .ck-nav-item.is-active { color: color-mix(in srgb, var(--nc, #0b888f) 60%, var(--ck-text)) !important; }
+.ck-bottom-nav .is-lifted > .ck-nav-item.is-active:not(.is-near) { color: var(--ck-text) !important; }
+.ck-bottom-nav .ck-nav-item.is-active svg { color: inherit; filter: none; transform: none; }
+.ck-bottom-nav .ck-nav-fab[aria-current="page"] { transform: translateY(-4px) scale(1.05); }
+.ck-bottom-nav .ck-nav-fab:active { transform: translateY(-5px) scale(1.12); }
+
+@media (prefers-color-scheme: dark) {
+  .ck-bottom-nav {
+    background: linear-gradient(180deg, rgba(20, 58, 66, 0.72), rgba(9, 34, 40, 0.66));
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.20);
+  }
+  .ck-nav-pill::before { background: rgba(255, 255, 255, 0.13); }
+  .is-lifted > .ck-nav-pill::before {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.08));
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 1.5px 1px rgba(255, 255, 255, 0.45);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ck-bottom-nav .ck-nav-pill,
+  .ck-nav-pill::before,
+  .ck-bottom-nav .ck-nav-item,
+  .ck-bottom-nav .ck-nav-fab { transition: none; }
+}
+
+/* Products beside the cart / order when there is room */
+.ck-split { display: grid; gap: var(--ck-space-3); grid-template-columns: minmax(0, 1fr); }
+.ck-split > * { min-width: 0; }
+@media (min-width: 700px) {
+  .ck-split--on { grid-template-columns: minmax(0, 1fr) minmax(280px, 38%); align-items: start; }
+  .ck-split--on > .ck-split__side {
+    position: sticky;
+    inset-block-start: calc(var(--ck-safe-top) + 12px);
+    max-height: calc(100dvh - var(--ck-nav-height) - var(--ck-safe-top) - var(--ck-safe-bottom) - 38px);
+    overflow-y: auto;
+  }
+  .ck-bottom-nav { max-width: 640px; }
+  .ck-bottom-nav__inner { max-width: none; }
+}
+@media (min-width: 1024px) {
+  .ck-split--on { grid-template-columns: minmax(0, 1fr) 380px; }
+}
+
+/* Phone on its side: give the height back to the content */
+@media (max-height: 480px) and (orientation: landscape) {
+  :root { --ck-nav-height: 50px; }
+  .cashier-app .ck-header { padding-block: calc(var(--ck-safe-top) + 8px) 8px !important; }
+  .ck-header .ck-stats,
+  .ck-header .ck-hero { inset-block-start: 0; }
+  .cashier-app .ck-nav-item { flex-direction: row; gap: 6px; height: calc(100% - 8px); }
+}

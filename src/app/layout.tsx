@@ -6,6 +6,7 @@ import AnimatedSplash from "@/components/AnimatedSplash";
 import HourlyMotivation from "@/components/HourlyMotivation";
 import "./globals.css";
 import "../styles/cashier-theme.css";
+import "../styles/app-shared.css";
 
 const cairo = Cairo({ subsets: ["arabic", "latin"], weight: ["400", "600", "700", "800"] });
 

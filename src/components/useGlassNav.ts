@@ -1,5 +1,8 @@
 import { useEffect, useRef, type RefObject } from "react";
 
+// Where the capsule was last seen: on the website the bar is rebuilt on every page
+let lastStyle: string | null = null;
+
 /**
  * Bottom bar motion: one glass capsule slides under the active item.
  * While a finger is down it lifts, grows and follows the finger; letting go
@@ -11,6 +14,8 @@ export function useGlassNav(
   deps: readonly unknown[],
 ) {
   const liftedRef = useRef(false);
+  // Item just opened, until its page is on screen
+  const pendingRef = useRef<HTMLElement | null>(null);
 
   const place = (btn: HTMLElement | null, centerX?: number) => {
     const inner = innerRef.current;
@@ -30,11 +35,25 @@ export function useGlassNav(
     pill.style.height = `${h}px`;
     pill.style.transform = `translate3d(${x}px, 5px, 0)`;
     pill.style.setProperty("--pill-color", btn.dataset.color || "#0b888f");
+    lastStyle = pill.style.cssText;
   };
 
   const active = () => innerRef.current?.querySelector<HTMLElement>(".ck-nav-item.is-active") ?? null;
 
   useEffect(() => {
+    const pill = pillRef.current;
+    if (!pill) return;
+    // First paint: start from the last position instead of sweeping in from the edge
+    pill.style.transition = "none";
+    if (lastStyle) pill.style.cssText = lastStyle + "transition:none;";
+    else place(active());
+    void pill.offsetWidth;
+    pill.style.transition = "";
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    pendingRef.current = null;
     const settle = () => {
       if (!liftedRef.current) place(active());
     };
@@ -57,6 +76,7 @@ export function useGlassNav(
     let near: HTMLElement | null = null;
     let downAt = 0;
     let timer = 0;
+    let giveUp = 0;
     let swallowClick = false;
 
     const items = () => Array.from(inner.querySelectorAll<HTMLElement>(".ck-nav-item"));
@@ -70,12 +90,25 @@ export function useGlassNav(
       liftedRef.current = false;
       inner.classList.remove("is-lifted", "is-dragging");
       setNear(null);
-      place(active());
+      place(pendingRef.current ?? active());
     };
+    const open = (el: HTMLElement) => {
+      if (!el.classList.contains("is-active")) {
+        pendingRef.current = el;
+        // If the page never opens (offline), go back to the real one
+        window.clearTimeout(giveUp);
+        giveUp = window.setTimeout(() => {
+          pendingRef.current = null;
+          if (!liftedRef.current) place(active());
+        }, 6000);
+      }
+      el.click();
+    };
+    const noDrag = (e: Event) => e.preventDefault();
 
     const onDown = (e: PointerEvent) => {
       const btn = (e.target as Element).closest<HTMLElement>(".ck-nav-item");
-      if (!btn || pointer !== null || e.button !== 0) return;
+      if (!btn || pointer !== null || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
       window.clearTimeout(timer);
       pointer = e.pointerId;
       startX = e.clientX;
@@ -107,7 +140,7 @@ export function useGlassNav(
         inner.classList.remove("is-dragging");
         place(target);
         // Open it here: browsers can drop the click that follows a quick swipe
-        target.click();
+        open(target);
         swallowClick = true;
       }
       // A quick tap still shows the capsule grow before it settles
@@ -128,14 +161,17 @@ export function useGlassNav(
     window.addEventListener("pointerup", onEnd);
     window.addEventListener("pointercancel", onEnd);
     inner.addEventListener("click", onClick, true);
+    inner.addEventListener("dragstart", noDrag);
     return () => {
       window.clearTimeout(timer);
+      window.clearTimeout(giveUp);
       liftedRef.current = false;
       inner.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onEnd);
       window.removeEventListener("pointercancel", onEnd);
       inner.removeEventListener("click", onClick, true);
+      inner.removeEventListener("dragstart", noDrag);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mountKey]);

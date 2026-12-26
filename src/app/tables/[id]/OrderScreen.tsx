@@ -224,7 +224,8 @@ export default function OrderScreen(props: {
 
   const btn = "min-h-13 rounded-xl font-bold disabled:opacity-50";
   return (
-    <div className="ck-stack">
+    <div className="ck-split ck-split--on">
+      <div className="ck-stack">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <h2 className="text-lg font-extrabold text-[#0b2a2e]">{table.name}</h2>
@@ -272,6 +273,9 @@ export default function OrderScreen(props: {
         </>
       )}
 
+      </div>
+
+      <div className="ck-stack ck-split__side">
       <section className="ck-card flex flex-col gap-2.5">
         <h3 className="font-extrabold">الطلب</h3>
         {items.length === 0 && <p className="text-sm text-[#547276]">لم تتم إضافة أصناف بعد</p>}
@@ -344,6 +348,7 @@ export default function OrderScreen(props: {
           )}
         </section>
       )}
+      </div>
     </div>
   );
 }

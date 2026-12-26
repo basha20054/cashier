@@ -1020,19 +1020,10 @@ html, body {
   }
 }
 /* ==========================================================================
-   Mobile app only (standalone-app): fits every screen size.
-   build.mjs appends this file after cashier-theme.css, so the website
-   that shares cashier-theme.css is not affected.
+   Shared by the website (src/app/layout.tsx) and the mobile app
+   (standalone-app/build.mjs). Loads after cashier-theme.css.
    ========================================================================== */
 
-/* All sizes */
-.cashier-app { padding-block-end: 0; overflow-x: clip; }
-.cashier-app input,
-.cashier-app select,
-.cashier-app textarea { min-width: 0; max-width: 100%; }
-.cashier-app .ck-card { min-width: 0; overflow-wrap: anywhere; }
-.cashier-app .ck-num { white-space: nowrap; }
-.cashier-app .ck-nav-item { white-space: nowrap; min-width: 0; }
 /* Big amounts keep inside their tile; tiles move to a new row if they must */
 .ck-stats { display: flex; flex-wrap: wrap; }
 /* Today's sales and the three tiles sit lower in the green header; nothing else moves */
@@ -1116,6 +1107,47 @@ html, body {
   .ck-bottom-nav .ck-nav-fab { transition: none; }
 }
 
+/* Products beside the cart / order when there is room */
+.ck-split { display: grid; gap: var(--ck-space-3); grid-template-columns: minmax(0, 1fr); }
+.ck-split > * { min-width: 0; }
+@media (min-width: 700px) {
+  .ck-split--on { grid-template-columns: minmax(0, 1fr) minmax(280px, 38%); align-items: start; }
+  .ck-split--on > .ck-split__side {
+    position: sticky;
+    inset-block-start: calc(var(--ck-safe-top) + 12px);
+    max-height: calc(100dvh - var(--ck-nav-height) - var(--ck-safe-top) - var(--ck-safe-bottom) - 38px);
+    overflow-y: auto;
+  }
+  .ck-bottom-nav { max-width: 640px; }
+  .ck-bottom-nav__inner { max-width: none; }
+}
+@media (min-width: 1024px) {
+  .ck-split--on { grid-template-columns: minmax(0, 1fr) 380px; }
+}
+
+/* Phone on its side: give the height back to the content */
+@media (max-height: 480px) and (orientation: landscape) {
+  :root { --ck-nav-height: 50px; }
+  .cashier-app .ck-header { padding-block: calc(var(--ck-safe-top) + 8px) 8px !important; }
+  .ck-header .ck-stats,
+  .ck-header .ck-hero { inset-block-start: 0; }
+  .cashier-app .ck-nav-item { flex-direction: row; gap: 6px; height: calc(100% - 8px); }
+}
+
+/* ==========================================================================
+   Mobile app only (standalone-app): fits every screen size.
+   build.mjs appends this file after cashier-theme.css, so the website
+   that shares cashier-theme.css is not affected.
+   ========================================================================== */
+
+/* All sizes */
+.cashier-app { padding-block-end: 0; overflow-x: clip; }
+.cashier-app input,
+.cashier-app select,
+.cashier-app textarea { min-width: 0; max-width: 100%; }
+.cashier-app .ck-card { min-width: 0; overflow-wrap: anywhere; }
+.cashier-app .ck-num { white-space: nowrap; }
+.cashier-app .ck-nav-item { white-space: nowrap; min-width: 0; }
 /* Dialogs scroll inside themselves when the screen is short or the keyboard is open */
 .ck-modal > .ck-card {
   max-height: calc(100dvh - 32px - var(--ck-safe-top) - var(--ck-safe-bottom));
@@ -1129,10 +1161,6 @@ html, body {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
 }
 .ck-list > .ck-list__full { grid-column: 1 / -1; }
-
-/* Products beside the cart / order when there is room */
-.ck-split { display: grid; gap: var(--ck-space-3); grid-template-columns: minmax(0, 1fr); }
-.ck-split > * { min-width: 0; }
 
 /* Small phones */
 @media (max-width: 400px) {
@@ -1154,25 +1182,7 @@ html, body {
 }
 @media (min-width: 700px) {
   :root { --ck-max-width: 1000px; }
-  .ck-split--on { grid-template-columns: minmax(0, 1fr) minmax(280px, 38%); align-items: start; }
-  .ck-split--on > .ck-split__side {
-    position: sticky;
-    inset-block-start: calc(var(--ck-safe-top) + 12px);
-    max-height: calc(100dvh - var(--ck-nav-height) - var(--ck-safe-top) - var(--ck-safe-bottom) - 38px);
-    overflow-y: auto;
-  }
-  .ck-bottom-nav { max-width: 640px; }
 }
 @media (min-width: 1024px) {
   :root { --ck-max-width: 1240px; }
-  .ck-split--on { grid-template-columns: minmax(0, 1fr) 380px; }
-}
-
-/* Phone on its side: give the height back to the content */
-@media (max-height: 480px) and (orientation: landscape) {
-  :root { --ck-nav-height: 50px; }
-  .cashier-app .ck-header { padding-block: calc(var(--ck-safe-top) + 8px) 8px !important; }
-  .ck-header .ck-stats,
-  .ck-header .ck-hero { inset-block-start: 0; }
-  .cashier-app .ck-nav-item { flex-direction: row; gap: 6px; height: calc(100% - 8px); }
 }

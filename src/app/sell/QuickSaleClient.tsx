@@ -278,7 +278,8 @@ export default function QuickSaleClient({
     });
 
   return (
-    <div className="ck-stack">
+    <div className="ck-split ck-split--on">
+      <div className="ck-stack">
       {successMsg && (
         <p role="status" className="rounded-xl border border-[#c4e2d0] bg-[#e0f5ec] p-3 text-center text-sm font-bold text-[#1c8a5f]">
           {successMsg}
@@ -480,8 +481,10 @@ export default function QuickSaleClient({
         </>
       )}
 
+      </div>
+
       {/* Current Cart / Bill */}
-      <section className="ck-card ck-card--elevated flex flex-col gap-3">
+      <section className="ck-card ck-card--elevated ck-split__side flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-extrabold text-[#0b2a2e]">الفاتورة الحالية</h2>
           {cart.length > 0 && (

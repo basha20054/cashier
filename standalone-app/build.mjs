@@ -41,8 +41,9 @@ for (const dir of outDirs) {
   });
 
   const themeCss = fs.readFileSync(path.join(rootDir, "src", "styles", "cashier-theme.css"), "utf8");
+  const sharedCss = fs.readFileSync(path.join(rootDir, "src", "styles", "app-shared.css"), "utf8");
   const responsiveCss = fs.readFileSync(path.join(rootDir, "standalone-app", "responsive.css"), "utf8");
-  fs.writeFileSync(path.join(dir, "theme.css"), themeCss + responsiveCss, "utf8");
+  fs.writeFileSync(path.join(dir, "theme.css"), themeCss + "\n" + sharedCss + responsiveCss, "utf8");
   fs.copyFileSync(path.join(rootDir, "public", "logo.png"), path.join(dir, "logo.png"));
   fs.copyFileSync(path.join(rootDir, "public", "logo-dark.png"), path.join(dir, "logo-dark.png"));
 

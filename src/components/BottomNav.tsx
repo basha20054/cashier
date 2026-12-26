@@ -1,7 +1,8 @@
 "use client";
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useGlassNav } from "./useGlassNav";
 
 export type NavIcon = "home" | "items" | "sell" | "invoices" | "tables" | "more";
 export type NavItem = { href: string; label: string; icon: NavIcon; match: string[] };
@@ -60,37 +61,7 @@ export default function BottomNav({
   const isActive = (match: string[]) =>
     match.some((m) => (m === "/" ? pathname === "/" : pathname === m || pathname.startsWith(m + "/")));
 
-  useEffect(() => {
-    const movePill = () => {
-      const inner = innerRef.current;
-      const pill = pillRef.current;
-      if (!inner || !pill) return;
-      const activeEl = inner.querySelector<HTMLElement>(".ck-nav-item.is-active");
-      if (!activeEl) {
-        pill.style.opacity = "0";
-        return;
-      }
-      const navRect = inner.getBoundingClientRect();
-      const btnRect = activeEl.getBoundingClientRect();
-      const labelEl = activeEl.querySelector("span");
-      const labelW = labelEl ? labelEl.getBoundingClientRect().width : 44;
-      const pillW = Math.max(70, Math.min(btnRect.width - 4, Math.ceil(labelW + 30)));
-      const pillH = 50;
-      const x = btnRect.left - navRect.left + btnRect.width / 2 - pillW / 2;
-      const y = btnRect.top - navRect.top + btnRect.height / 2 - pillH / 2;
-      pill.style.opacity = "1";
-      pill.style.width = `${pillW}px`;
-      pill.style.height = `${pillH}px`;
-      pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      pill.style.setProperty("--pill-color", activeEl.dataset.color || "#0b888f");
-    };
-    const raf = requestAnimationFrame(movePill);
-    window.addEventListener("resize", movePill);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", movePill);
-    };
-  }, [pathname]);
+  useGlassNav(innerRef, pillRef, [pathname, "web"]);
 
   const fabActive = fab ? isActive([fab.href]) : false;
   const rCols = Math.max(1, rightItems.length);
