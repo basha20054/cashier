@@ -134,8 +134,11 @@ html, body {
 .cashier-app *,
 .cashier-app *::before,
 .cashier-app *::after { box-sizing: border-box; }
-:where(.cashier-app) a { color: inherit; text-decoration: none; }
-.cashier-app button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+:where(.cashier-app) a { text-decoration: none; }
+:where(.cashier-app) a:where(:not([class*="text-"])) { color: inherit; }
+.cashier-app button { font: inherit; cursor: pointer; touch-action: manipulation; }
+/* Buttons that name their own text colour (website utilities) keep it */
+.cashier-app button:where(:not([class*="text-"])) { color: inherit; }
 
 /* Numbers / currency stay LTR & aligned, even inside RTL text */
 .ck-num {

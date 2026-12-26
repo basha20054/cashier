@@ -9,7 +9,7 @@ const METHOD_ICON: Record<Method, string> = {
 /** Payment-method badge on the home invoices (website and mobile app) */
 export default function MethodIcon({ method }: { method: Method }) {
   return (
-    <span className={`ck-home__method is-${method.toLowerCase()}`} aria-hidden="true">
+    <span className={`ck-glass__method is-${method.toLowerCase()}`} aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d={METHOD_ICON[method]} />
       </svg>

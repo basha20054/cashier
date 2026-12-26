@@ -22,7 +22,7 @@ export default function TrialForm() {
           name="shopName"
           maxLength={60}
           placeholder="مثال: سوبر ماركت النور"
-          className="min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm text-[#0b2a2e] focus:border-[#0b888f] focus:outline-none"
+          className="ck-input"
         />
       </label>
 
@@ -31,7 +31,7 @@ export default function TrialForm() {
         {BUSINESS_OPTIONS.map((opt, idx) => (
           <label
             key={opt.value}
-            className="flex cursor-pointer items-start gap-2.5 rounded-2xl border border-[#d7ece7] bg-[#f2fbf8]/70 p-3 transition has-[:checked]:border-[#0b888f] has-[:checked]:bg-[#e8faf5] dark:border-[#1a434d] dark:bg-[#082026]"
+            className="flex cursor-pointer items-start gap-2.5 rounded-2xl border border-[#d7ece7] bg-[#f2fbf8]/70 p-3 transition has-[:checked]:border-[#0b888f] has-[:checked]:bg-[#e8faf5] dark:border-white/10 dark:bg-white/5 dark:has-[:checked]:border-[#2dd4bf] dark:has-[:checked]:bg-[#2dd4bf]/15"
           >
             <input
               type="radio"
@@ -57,7 +57,7 @@ export default function TrialForm() {
       <button
         type="submit"
         disabled={pending}
-        className="min-h-12 rounded-xl bg-gradient-to-l from-[#04c297] to-[#0b888f] text-sm font-extrabold text-white shadow-sm transition active:scale-[0.99] disabled:opacity-60"
+        className="ck-btn ck-btn--primary"
       >
         {pending ? "جارٍ تجهيز حسابك التجريبي..." : "ابدأ الشهر المجاني الآن"}
       </button>

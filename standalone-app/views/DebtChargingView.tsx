@@ -108,7 +108,7 @@ export default function DebtChargingView({
           <button
             type="button"
             onClick={() => setHistoryTargetId(null)}
-            style={{ border: 0, background: "none", color: "var(--ck-emerald-700)", fontWeight: 800, fontSize: 13 }}
+            style={{ border: 0, background: "none", color: "var(--ck-accent)", fontWeight: 800, fontSize: 13 }}
           >
             ‹ العودة
           </button>
@@ -116,22 +116,15 @@ export default function DebtChargingView({
         </div>
 
         <div
-          style={{
-            padding: 16,
-            borderRadius: 18,
-            background: "linear-gradient(270deg, var(--ck-emerald-700), var(--ck-emerald-600))",
-            color: "#fff",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
+            className="ck-banner"
+            style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
         >
           <div>
             <div style={{ fontSize: 12, opacity: 0.9 }}>الرصيد الحالي لـ {historyTarget.name}</div>
             <b className="ck-num" style={{ fontSize: 28 }}>{formatMoney(historyTarget.balanceCents, currency)}</b>
           </div>
           {historyTarget.phone && (
-            <span dir="ltr" style={{ padding: "4px 10px", borderRadius: 999, background: "rgba(255,255,255,0.18)", fontSize: 12, fontWeight: 700 }}>
+            <span dir="ltr" style={{ padding: "4px 10px", borderRadius: 999, background: "rgba(var(--c), 0.16)", fontSize: 12, fontWeight: 700 }}>
               {historyTarget.phone}
             </span>
           )}
@@ -222,21 +215,14 @@ export default function DebtChargingView({
 
       {/* إجمالي الديون */}
       <div
-        style={{
-          padding: 16,
-          borderRadius: 18,
-          background: "linear-gradient(270deg, #d98236, #e87744)",
-          color: "#fff",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
+            className="ck-banner ck-banner--orange"
+            style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
       >
         <div>
           <div style={{ fontSize: 12, opacity: 0.9 }}>إجمالي الديون المستحقة</div>
           <b className="ck-num" style={{ fontSize: 28 }}>{formatMoney(totalDebt, currency)}</b>
         </div>
-        <div style={{ padding: "6px 12px", borderRadius: 12, background: "rgba(255,255,255,0.18)", textAlign: "center" }}>
+        <div style={{ padding: "6px 12px", borderRadius: 12, background: "rgba(var(--c), 0.16)", textAlign: "center" }}>
           <div style={{ fontSize: 10 }}>{isCharging ? "المدينين" : "الزبائن"}</div>
           <b className="ck-num" style={{ fontSize: 16 }}>{debtors.length}</b>
         </div>
@@ -294,7 +280,7 @@ export default function DebtChargingView({
                 <div style={{ fontSize: 12, fontWeight: 700, marginTop: 4 }}>
                   {tk.items.map((it) => (it.qty > 1 ? `${it.name} ×${it.qty}` : it.name)).join("، ")}
                 </div>
-                <b className="ck-num" style={{ fontSize: 14, color: "var(--ck-emerald-700)" }}>
+                <b className="ck-num" style={{ fontSize: 14, color: "var(--ck-accent)" }}>
                   {formatMoney(tk.totalCents, currency)}
                 </b>
               </div>
@@ -383,7 +369,7 @@ export default function DebtChargingView({
                   <button
                     type="button"
                     onClick={() => setHistoryTargetId(d.id)}
-                    style={{ minHeight: 38, borderRadius: 10, border: 0, background: "var(--ck-emerald-50)", color: "var(--ck-emerald-800)", fontWeight: 800, fontSize: 12 }}
+                    style={{ minHeight: 38, borderRadius: 10, border: 0, background: "var(--ck-emerald-50)", color: "var(--ck-accent-strong)", fontWeight: 800, fontSize: 12 }}
                   >
                     السجل والفواتير
                   </button>
@@ -705,7 +691,7 @@ export default function DebtChargingView({
                     ))}
                     <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800, fontSize: 13 }}>
                       <span>الإجمالي</span>
-                      <span className="ck-num" style={{ color: "var(--ck-emerald-700)" }}>{formatMoney(chargingTotal, currency)}</span>
+                      <span className="ck-num" style={{ color: "var(--ck-accent)" }}>{formatMoney(chargingTotal, currency)}</span>
                     </div>
                   </div>
                 )}
@@ -785,7 +771,7 @@ export default function DebtChargingView({
               <div>
                 <b style={{ fontSize: 15 }}>تم الشحن — اختيار الدفع</b>
                 <div style={{ fontSize: 12, color: "var(--ck-text-muted)" }}>
-                  <b className="ck-num" style={{ color: "var(--ck-emerald-700)" }}>{formatMoney(doneTarget.totalCents, currency)}</b>
+                  <b className="ck-num" style={{ color: "var(--ck-accent)" }}>{formatMoney(doneTarget.totalCents, currency)}</b>
                 </div>
               </div>
               <button type="button" onClick={() => setDoneTarget(null)} style={{ border: 0, background: "none", fontWeight: 700 }}>إغلاق</button>

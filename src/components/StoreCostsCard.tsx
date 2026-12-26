@@ -104,7 +104,7 @@ export default function StoreCostsCard({
 
   return (
     <section className="flex flex-col gap-3">
-      <div className="rounded-2xl bg-gradient-to-l from-[#0b888f] to-[#04c297] p-4 text-white shadow-sm">
+      <div className="ck-banner">
         <div className="text-xs opacity-90">تكلفة المحل (الإيجارات، الكهرباء، العمال)</div>
         <b className="ck-num text-3xl">{formatMoney(totalCents, currency)}</b>
       </div>

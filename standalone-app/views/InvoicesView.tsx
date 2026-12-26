@@ -107,7 +107,7 @@ export default function InvoicesView({
         <button
           type="button"
           onClick={() => setSelectedInvoice(null)}
-          style={{ alignSelf: "flex-start", border: 0, background: "none", color: "var(--ck-emerald-700)", fontWeight: 800, fontSize: 13 }}
+          style={{ alignSelf: "flex-start", border: 0, background: "none", color: "var(--ck-accent)", fontWeight: 800, fontSize: 13 }}
         >
           ‹ العودة للفواتير
         </button>
@@ -149,7 +149,7 @@ export default function InvoicesView({
           </table>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 19, fontWeight: 800 }}>
             <span>الإجمالي</span>
-            <span className="ck-num" style={{ color: "var(--ck-emerald-700)" }}>
+            <span className="ck-num" style={{ color: "var(--ck-accent)" }}>
               {formatMoney(selectedInvoice.totalCents, currency)}
             </span>
           </div>
@@ -202,12 +202,7 @@ export default function InvoicesView({
       {isLedgerOnly ? (
         <>
           <div
-            style={{
-              padding: 16,
-              borderRadius: 18,
-              background: "linear-gradient(270deg, var(--ck-emerald-700), var(--ck-emerald-600))",
-              color: "#fff",
-            }}
+            className="ck-banner"
           >
             <div style={{ fontSize: 12, opacity: 0.9 }}>
               {isCharging ? "إجمالي الشحن اليومي (شحن جديد)" : "إجمالي البيع اليومي (البيع الحر)"}
@@ -289,12 +284,7 @@ export default function InvoicesView({
       ) : (
         <>
           <div
-            style={{
-              padding: 16,
-              borderRadius: 18,
-              background: profit >= 0 ? "linear-gradient(270deg, var(--ck-emerald-700), var(--ck-emerald-600))" : "#d64545",
-              color: "#fff",
-            }}
+            className={`ck-banner ${profit >= 0 ? "" : "ck-banner--red"}`}
           >
             <div style={{ fontSize: 12, opacity: 0.9 }}>صافي الربح التقديري</div>
             <b className="ck-num" style={{ fontSize: 28 }}>{formatMoney(profit, currency)}</b>
@@ -327,7 +317,7 @@ export default function InvoicesView({
                 <tr key={ym} style={{ borderBottom: "1px solid var(--ck-border)" }}>
                   <td style={{ padding: "4px 0", fontWeight: 700 }}>{ym}</td>
                   <td className="ck-num">{s.count}</td>
-                  <td className="ck-num" style={{ fontWeight: 700, color: "var(--ck-emerald-700)" }}>{formatMoney(s.sales, currency)}</td>
+                  <td className="ck-num" style={{ fontWeight: 700, color: "var(--ck-accent)" }}>{formatMoney(s.sales, currency)}</td>
                   <td className="ck-num">{formatMoney(s.cost + s.exp, currency)}</td>
                 </tr>
               ))}
@@ -382,7 +372,7 @@ export default function InvoicesView({
                     {METHOD_AR[inv.method]} {prov ? `(${prov.label})` : ""}
                   </div>
                 </div>
-                <b className="ck-num" style={{ color: "var(--ck-emerald-700)", fontSize: 15 }}>
+                <b className="ck-num" style={{ color: "var(--ck-accent)", fontSize: 15 }}>
                   {formatMoney(inv.totalCents, currency)}
                 </b>
               </button>

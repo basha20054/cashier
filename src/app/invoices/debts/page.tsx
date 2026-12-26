@@ -25,7 +25,7 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
         <span className="text-xs text-[#547276]">{debtors.length} زبون</span>
       </div>
 
-      <div className="rounded-2xl bg-gradient-to-l from-[#d98236] to-[#e87744] p-4 text-white shadow-sm">
+      <div className="ck-banner ck-banner--orange">
         <div className="text-xs opacity-90">إجمالي الديون على الزبائن</div>
         <b className="ck-num text-3xl">{formatMoney(totalDebt, user.currency)}</b>
       </div>

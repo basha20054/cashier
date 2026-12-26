@@ -452,7 +452,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
               <Link
                 key={inv.id}
                 href={`/invoices/${inv.id}`}
-                className="ck-card ck-card--interactive ck-home__invoice"
+                className="ck-card ck-card--interactive ck-glass__invoice"
               >
                 <MethodIcon method={inv.payments[0]?.method ?? "CASH"} />
                 <div className="min-w-0 flex-1">

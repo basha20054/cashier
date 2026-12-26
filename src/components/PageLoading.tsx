@@ -9,11 +9,10 @@ export default function PageLoading() {
   // First visit, sign-in and admin pages have no bottom bar
   if (!nav || pathname === "/login" || pathname === "/trial") return <div className="min-h-dvh" />;
 
-  const isGlassHome = pathname === "/" && nav.rightItems[0]?.icon === "home";
   return (
-    <div className={`${isGlassHome ? "ck-home " : ""}flex min-h-dvh flex-col`} aria-busy="true">
-      {isGlassHome && <div className="ck-home__glow" aria-hidden="true"><i /><i /></div>}
-      <header className={`ck-header ${isGlassHome ? "" : "ck-header--loading"}`}>
+    <div className="ck-glass flex min-h-dvh flex-col" aria-busy="true">
+      <div className="ck-glass__glow" aria-hidden="true"><i /><i /></div>
+      <header className="ck-header">
         <div className="ck-container">
           <div className="ck-header__top">
             <div className="flex items-center gap-2.5">
@@ -22,7 +21,6 @@ export default function PageLoading() {
             </div>
             <span className="ck-skel h-9 w-24" />
           </div>
-          {isGlassHome && <div className="ck-skel ck-skel--card mt-3 h-24" />}
         </div>
       </header>
       <main className="ck-container flex flex-1 flex-col gap-4 pt-4">

@@ -38,7 +38,7 @@ export default async function DebtorDetailPage({
         <span className="text-xs text-[#547276]">{debtor.entries.length} حركة</span>
       </div>
 
-      <div className="rounded-2xl bg-gradient-to-l from-[#0b888f] to-[#04c297] p-4 text-white shadow-sm">
+      <div className="ck-banner">
         <div className="flex items-center justify-between gap-2">
           <div>
             <div className="text-xs opacity-90">الرصيد الحالي لـ {debtor.name}</div>

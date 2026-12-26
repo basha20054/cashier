@@ -26,16 +26,9 @@ export default async function AppShell({
   // Platform owner (SUPER_ADMIN) only sees the subscriber management workspace — no cashier nav or screens.
   if (user.role === "SUPER_ADMIN") {
     return (
-      <div className="flex min-h-dvh flex-col print:block" style={{ paddingBlockEnd: "32px" }}>
-        <header
-          className="ck-header print:hidden"
-          style={{
-            paddingBlockStart: "calc(env(safe-area-inset-top, 0px) + 14px)",
-            paddingBlockEnd: "18px",
-            borderEndStartRadius: "18px",
-            borderEndEndRadius: "18px",
-          }}
-        >
+      <div className="ck-glass flex min-h-dvh flex-col print:block" style={{ paddingBlockEnd: "32px" }}>
+        <div className="ck-glass__glow print:hidden" aria-hidden="true"><i /><i /></div>
+        <header className="ck-header print:hidden">
           <div className="ck-container">
             <div className="ck-header__top">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -97,7 +90,7 @@ export default async function AppShell({
 
   const leftItems: NavItem[] = [
     ...(canInvoices ? [{ href: "/invoices", label: t.navInvoices, icon: "invoices" as const, match: ["/invoices"] }] : []),
-    { href: "/more", label: t.navMore, icon: "more", match: ["/more", "/purchases", "/reports", "/tables"] },
+    { href: "/more", label: t.navMore, icon: "more", match: ["/more", "/purchases", "/reports", ...(biz.hasTables ? [] : ["/tables"])] },
   ];
 
   const warmRoutes = [
@@ -116,26 +109,14 @@ export default async function AppShell({
     : null;
 
   return (
-    <div className={`${hero ? "ck-home " : ""}flex min-h-dvh flex-col print:block`}>
-      {hero && <div className="ck-home__glow print:hidden" aria-hidden="true"><i /><i /></div>}
+    <div className="ck-glass flex min-h-dvh flex-col print:block">
+      <div className="ck-glass__glow print:hidden" aria-hidden="true"><i /><i /></div>
       {user.isTrial && (
         <div className="bg-gradient-to-l from-[#d98236] to-[#e87744] px-3 py-1.5 text-center text-xs font-extrabold text-white shadow-xs print:hidden">
           حساب تجريبي · متبقي {trialDaysLeft ?? 30} {trialDaysLeft === 1 ? "يوم" : "أيام"} من الشهر المجاني
         </div>
       )}
-      <header
-        className="ck-header print:hidden"
-        style={
-          hero
-            ? undefined
-            : {
-                paddingBlockStart: "calc(env(safe-area-inset-top, 0px) + 14px)",
-                paddingBlockEnd: "18px",
-                borderEndStartRadius: "18px",
-                borderEndEndRadius: "18px",
-              }
-        }
-      >
+      <header className="ck-header print:hidden">
         <div className="ck-container">
           <div className="ck-header__top">
             <div className="flex items-center gap-2.5 min-w-0">

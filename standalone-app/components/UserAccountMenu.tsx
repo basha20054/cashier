@@ -165,7 +165,7 @@ export function UserAccountMenu({
             const r = btnRef.current.getBoundingClientRect();
             setAnchorPos({
               top: Math.round(r.bottom + 8),
-              left: Math.max(12, Math.round(r.left)),
+              left: Math.max(12, Math.min(Math.round(r.left), window.innerWidth - (isWide ? 320 : 296) - 12)),
             });
           }
           setOpen((o) => !o);

@@ -289,7 +289,7 @@ export default function SellView({
                 style={{ textAlign: "start", border: 0, background: "none", padding: 0 }}
               >
                 <div style={{ fontWeight: 800, fontSize: 13 }}>{p.name}</div>
-                <div className="ck-num" style={{ fontSize: 12, color: "var(--ck-emerald-700)", fontWeight: 700 }}>
+                <div className="ck-num" style={{ fontSize: 12, color: "var(--ck-accent)", fontWeight: 700 }}>
                   {formatMoney(p.priceCents, currency)} / {p.unit}
                 </div>
               </button>
@@ -302,7 +302,7 @@ export default function SellView({
                     borderRadius: 8,
                     border: "1px solid var(--ck-border)",
                     background: "var(--ck-emerald-50)",
-                    color: "var(--ck-emerald-900)",
+                    color: "var(--ck-accent-strong)",
                     fontWeight: 700,
                     fontSize: 11,
                   }}
@@ -364,7 +364,7 @@ export default function SellView({
           ))}
           <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid var(--ck-border)", paddingTop: 8, fontWeight: 800, fontSize: 18 }}>
             <span>الإجمالي</span>
-            <span className="ck-num" style={{ color: "var(--ck-emerald-700)" }}>{formatMoney(totalCents, currency)}</span>
+            <span className="ck-num" style={{ color: "var(--ck-accent)" }}>{formatMoney(totalCents, currency)}</span>
           </div>
 
           {confirmMethod ? (

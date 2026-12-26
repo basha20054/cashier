@@ -16,9 +16,10 @@ export default async function TrialPage() {
   const claim = await db.trialClaim.findUnique({ where: { ipHash } });
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-5 p-5">
+    <main className="ck-auth flex min-h-dvh flex-col items-center justify-center p-5">
+      <div className="ck-stack w-full max-w-md" style={{ gap: 16 }}>
       <div className="text-center">
-        <div className="mx-auto mb-2 size-20 overflow-hidden rounded-3xl shadow-md">
+        <div className="ck-auth__logo mx-auto mb-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png?v=5" alt="كاشير" className="size-full object-cover dark:hidden" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -56,6 +57,7 @@ export default async function TrialPage() {
           <WhatsAppSupportCard lang={lang} variant="guest" />
         </>
       )}
+      </div>
     </main>
   );
 }

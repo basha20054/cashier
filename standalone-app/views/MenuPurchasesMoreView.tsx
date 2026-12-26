@@ -181,7 +181,7 @@ export function MenuView({
                         setEditingCatId(c.id);
                         setEditCatName(c.name);
                       }}
-                      style={{ minHeight: 32, padding: "0 10px", borderRadius: 8, border: 0, background: "var(--ck-emerald-50)", color: "var(--ck-emerald-700)", fontWeight: 800, fontSize: 12 }}
+                      style={{ minHeight: 32, padding: "0 10px", borderRadius: 8, border: 0, background: "var(--ck-emerald-50)", color: "var(--ck-accent)", fontWeight: 800, fontSize: 12 }}
                     >
                       تعديل
                     </button>
@@ -342,7 +342,7 @@ export function MenuView({
                 className="ck-card ck-stack ck-stack-sm"
                 style={{ borderColor: "var(--ck-emerald-600)", borderWidth: 1.5 }}
               >
-                <b style={{ fontSize: 13, color: "var(--ck-emerald-700)" }}>تعديل الصنف</b>
+                <b style={{ fontSize: 13, color: "var(--ck-accent)" }}>تعديل الصنف</b>
                 <input
                   required
                   value={editName}
@@ -421,7 +421,7 @@ export function MenuView({
             <div key={p.id} className="ck-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
               <div style={{ minWidth: 0 }}>
                 <b style={{ fontSize: 14 }}>{p.name}</b>
-                <div className="ck-num" style={{ fontSize: 12, color: "var(--ck-emerald-700)" }}>
+                <div className="ck-num" style={{ fontSize: 12, color: "var(--ck-accent)" }}>
                   {formatMoney(p.priceCents, currency)}
                 </div>
                 {p.barcode && !isRestaurant && (
@@ -432,7 +432,7 @@ export function MenuView({
                 <button
                   type="button"
                   onClick={() => startEdit(p)}
-                  style={{ minHeight: 34, padding: "0 12px", borderRadius: 8, border: 0, background: "var(--ck-emerald-50)", color: "var(--ck-emerald-700)", fontWeight: 800, fontSize: 12 }}
+                  style={{ minHeight: 34, padding: "0 12px", borderRadius: 8, border: 0, background: "var(--ck-emerald-50)", color: "var(--ck-accent)", fontWeight: 800, fontSize: 12 }}
                 >
                   تعديل
                 </button>
@@ -628,7 +628,7 @@ export function MoreView({
             fontWeight: 800,
             background: "var(--ck-emerald-50)",
             borderColor: "var(--ck-emerald-600)",
-            color: "var(--ck-emerald-900)",
+            color: "var(--ck-accent-strong)",
           }}
         >
           <span>تجديد الاشتراك (كود تفعيل / إيصال)</span>

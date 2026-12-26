@@ -317,7 +317,7 @@ export function SubscriptionModal({
                 >
                   <div style={{ fontSize: 12, fontWeight: 900 }}>{p.name}</div>
                   <div style={{ fontSize: 10, color: "var(--ck-text-muted)" }}>{p.desc}</div>
-                  <div style={{ fontSize: 15, fontWeight: 900, color: "var(--ck-emerald-700)", marginTop: 4 }}>
+                  <div style={{ fontSize: 15, fontWeight: 900, color: "var(--ck-accent)", marginTop: 4 }}>
                     ₪{cycle === "YEARLY" ? p.yearly : p.monthly}
                   </div>
                 </button>
@@ -373,8 +373,8 @@ export function SubscriptionModal({
               }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                <b style={{ fontSize: 12, color: "var(--ck-emerald-900)" }}>حوّل المبلغ على حساب المدير</b>
-                <span style={{ fontSize: 13, fontWeight: 900, color: "var(--ck-emerald-700)" }}>
+                <b style={{ fontSize: 12, color: "var(--ck-accent-strong)" }}>حوّل المبلغ على حساب المدير</b>
+                <span style={{ fontSize: 13, fontWeight: 900, color: "var(--ck-accent)" }}>
                   المبلغ المطلوب: ₪{price}
                 </span>
               </div>

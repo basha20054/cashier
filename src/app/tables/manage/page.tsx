@@ -17,12 +17,12 @@ export default async function ManageTables({ searchParams }: { searchParams: Pro
     <AppShell user={admin} title="إدارة الطاولات">
       {e && <p role="alert" className="rounded-xl bg-[#fdeaea] p-3 text-sm font-bold text-[#d64545]">{e}</p>}
       <form action={createTable} className="ck-card flex gap-2">
-        <input name="name" placeholder="اسم أو رقم الطاولة" required className={`${field} flex-1`} />
+        <input name="name" placeholder="اسم أو رقم الطاولة" required className={`${field} min-w-0 flex-1`} />
         <button className="min-h-11 rounded-xl bg-[#0b888f] px-4 text-sm font-bold text-white">إضافة</button>
       </form>
       {tables.map((t) => (
         <div key={t.id} className="ck-card flex items-center gap-2">
-          <form action={renameTable} className="flex flex-1 gap-2">
+          <form action={renameTable} className="flex min-w-0 flex-1 gap-2">
             <input type="hidden" name="id" value={t.id} />
             <input name="name" defaultValue={t.name} required className={`${field} min-w-0 flex-1`} />
             <button className="min-h-11 rounded-xl border border-[#d7ece7] px-3 text-sm font-bold">حفظ</button>

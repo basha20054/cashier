@@ -388,21 +388,9 @@ export default function App() {
   return (
     <>
       {!splashDone && <AnimatedSplash onDone={() => setSplashDone(true)} />}
-      <div className={isHomeHero ? "ck-home" : undefined} style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
-        {isHomeHero && <div className="ck-home__glow" aria-hidden="true"><i /><i /></div>}
-        <header
-          className="ck-header"
-          style={
-            isHomeHero
-              ? undefined
-              : {
-                  paddingBlockStart: "calc(var(--ck-safe-top) + 14px)",
-                  paddingBlockEnd: "18px",
-                  borderEndStartRadius: 18,
-                  borderEndEndRadius: 18,
-                }
-          }
-        >
+      <div className="ck-glass" style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
+        <div className="ck-glass__glow" aria-hidden="true"><i /><i /></div>
+        <header className="ck-header">
           <div className="ck-container">
             <div className="ck-header__top">
               <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
@@ -866,7 +854,7 @@ export default function App() {
                         key={inv.id}
                         type="button"
                         onClick={() => setTab("invoices")}
-                        className="ck-card ck-card--interactive ck-home__invoice"
+                        className="ck-card ck-card--interactive ck-glass__invoice"
                       >
                         <MethodIcon method={inv.method} />
                         <div style={{ flex: 1, minWidth: 0 }}>

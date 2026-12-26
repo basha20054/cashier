@@ -207,7 +207,7 @@ export function BarcodeScanButton({
           borderRadius: 12,
           border: "1px solid var(--ck-border)",
           background: "var(--ck-emerald-50)",
-          color: "var(--ck-emerald-700)",
+          color: "var(--ck-accent)",
           fontWeight: 800,
           fontSize: 12,
           display: "inline-flex",

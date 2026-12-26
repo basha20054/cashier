@@ -81,7 +81,7 @@ export default function TablesView({
               setSelectedId(null);
               setConfirmMethod(null);
             }}
-            style={{ border: 0, background: "none", color: "var(--ck-emerald-700)", fontWeight: 800, fontSize: 13 }}
+            style={{ border: 0, background: "none", color: "var(--ck-accent)", fontWeight: 800, fontSize: 13 }}
           >
             ‹ كل الطاولات
           </button>
@@ -154,7 +154,7 @@ export default function TablesView({
                 )}
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontWeight: 800, fontSize: 13 }}>{p.name}</div>
-                  <div className="ck-num" style={{ fontSize: 12, color: "var(--ck-emerald-700)", fontWeight: 700 }}>
+                  <div className="ck-num" style={{ fontSize: 12, color: "var(--ck-accent)", fontWeight: 700 }}>
                     {formatMoney(p.priceCents, currency)}
                   </div>
                 </div>
@@ -200,7 +200,7 @@ export default function TablesView({
           )}
           <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid var(--ck-border)", paddingTop: 8, fontWeight: 800, fontSize: 17 }}>
             <span>الإجمالي</span>
-            <span className="ck-num" style={{ color: "var(--ck-emerald-700)" }}>{formatMoney(total, currency)}</span>
+            <span className="ck-num" style={{ color: "var(--ck-accent)" }}>{formatMoney(total, currency)}</span>
           </div>
         </div>
 

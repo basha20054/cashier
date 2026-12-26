@@ -192,7 +192,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
 
       {isDebtBook ? (
         <>
-          <div className="rounded-2xl bg-gradient-to-l from-[#0b888f] to-[#04c297] p-4 text-white shadow-sm">
+          <div className="ck-banner">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <div className="text-xs opacity-90">
@@ -256,7 +256,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
         </>
       ) : (
         <>
-          <div className={`rounded-2xl p-4 text-white ${profit >= 0 ? "bg-gradient-to-l from-[#0b888f] to-[#04c297]" : "bg-[#d64545]"}`}>
+          <div className={`ck-banner ${profit >= 0 ? "" : "ck-banner--red"}`}>
             <div className="text-sm opacity-90">صافي الربح التقديري ({from === to ? from : `${from} → ${to}`})</div>
             <b className="ck-num text-3xl">{formatMoney(profit, cur)}</b>
             <div className="mt-1 text-xs opacity-90">= المبيعات − تكلفة البضاعة المباعة − المصروفات التشغيلية</div>

@@ -535,7 +535,7 @@ export default function DebtBookClient({
       </button>
 
       {/* بطاقة إجمالي الديون */}
-      <div className="rounded-2xl bg-gradient-to-l from-[#d98236] to-[#e87744] p-4 text-white shadow-sm">
+      <div className="ck-banner ck-banner--orange">
         <div className="flex items-center justify-between gap-2">
           <div>
             <div className="text-xs opacity-90">إجمالي الديون المستحقة على الزبائن</div>
