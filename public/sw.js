@@ -1,5 +1,5 @@
-const STATIC_CACHE = "cashier-static-v8";
-const PAGES_CACHE = "cashier-pages-v8";
+const STATIC_CACHE = "cashier-static-v9";
+const PAGES_CACHE = "cashier-pages-v9";
 const NETWORK_TIMEOUT_MS = 2500;
 
 const PRECACHE_URLS = [
@@ -60,6 +60,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
+  // In-app page data goes straight to the network. It shares its address with the full
+  // page, so caching it here mixed the two up and could stall a tap for 2.5 seconds.
+  // Offline, Next.js falls back to a full page load, which is served from the cache below.
+  if (req.headers.get("RSC") || url.searchParams.has("_rsc")) return;
 
   // Hashed static assets & brand/bank images: cache-first
   if (
@@ -84,12 +88,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Pages & RSC navigations: fast network-with-timeout (2.5s), fallback to cache if network is slow or offline
+  // Full page loads: fast network-with-timeout (2.5s), fallback to cache if network is slow or offline
   event.respondWith(
     (async () => {
       const cache = await caches.open(PAGES_CACHE);
-      const cachedExact = await caches.match(req, { ignoreSearch: true });
-      const cachedPath = cachedExact ?? (await caches.match(url.pathname, { ignoreSearch: true }));
+      const match = { ignoreSearch: true, ignoreVary: true };
+      // Newest copy first, then the one saved at install
+      const cachedPath = (await cache.match(url.pathname, match)) ?? (await caches.match(url.pathname, match));
 
       const networkPromise = fetch(req).then((res) => {
         if (res.ok && res.type === "basic" && !res.redirected) {

@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV_RGB, NavIcon, type NavIconId } from "./NavIcon";
@@ -7,15 +7,21 @@ import { useGlassNav } from "./useGlassNav";
 
 export type NavItem = { href: string; label: string; icon: NavIconId; match: string[] };
 
-export default function BottomNav({
-  rightItems,
-  leftItems,
-  fab,
-}: {
+type NavProps = {
   rightItems: NavItem[];
   leftItems: NavItem[];
   fab?: { href: string; label: string };
-}) {
+};
+
+// Kept so the loading screen can show the same bar. Set in the browser only.
+let lastNav: NavProps | null = null;
+export const getLastNav = () => lastNav;
+
+export default function BottomNav({ rightItems, leftItems, fab }: NavProps) {
+  useEffect(() => {
+    lastNav = { rightItems, leftItems, fab };
+  }, [rightItems, leftItems, fab]);
+
   const pathname = usePathname();
   const innerRef = useRef<HTMLDivElement | null>(null);
   const pillRef = useRef<HTMLDivElement | null>(null);

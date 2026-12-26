@@ -593,6 +593,13 @@
   .cashier-app .ck-home .ck-account-btn { background: rgba(255, 255, 255, 0.05); }
 }
 
+/* Placeholder blocks while a page loads (website) */
+.ck-header--loading { padding-block: calc(var(--ck-safe-top) + 14px) 18px; border-end-start-radius: 18px; border-end-end-radius: 18px; }
+.ck-skel { display: block; border-radius: 12px; background: rgba(255, 255, 255, 0.18); animation: ckSkel 1s ease-in-out infinite alternate; }
+.ck-skel--card { border-radius: 18px; background: var(--ck-surface); border: 1px solid var(--ck-border); }
+.ck-home .ck-header__top .ck-skel { background: rgba(var(--teal), 0.16); }
+@keyframes ckSkel { from { opacity: 0.55; } to { opacity: 1; } }
+
 /* Products beside the cart / order when there is room */
 .ck-split { display: grid; gap: var(--ck-space-3); grid-template-columns: minmax(0, 1fr); }
 .ck-split > * { min-width: 0; }
