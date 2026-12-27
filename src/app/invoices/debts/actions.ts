@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { parseMoneyToCents } from "@/lib/money";
 import { getPaymentProvider } from "@/lib/payment-providers";
+import { saveDebtorDetails } from "@/lib/debtor-insights";
 
 const isUnique = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
 
@@ -40,6 +41,25 @@ export async function createDebtor(fd: FormData): Promise<void> {
   revalidatePath("/invoices/debts");
   revalidatePath("/sell");
   redirect(back);
+}
+
+/** Phone and debt limit from the debtor page. Returns an error to show, or null. */
+export async function updateDebtorAction(
+  debtorId: string,
+  details: { phone: string | null; creditLimitCents: number | null },
+): Promise<string | null> {
+  const user = await requirePermission("invoices:read_all");
+  const phone = typeof details?.phone === "string" ? details.phone.trim().slice(0, 30) || null : null;
+  const limit = details?.creditLimitCents ?? null;
+  if (limit !== null && (!Number.isInteger(limit) || limit <= 0 || limit > 1_000_000_000)) return "سقف الدين غير صالح";
+  const debtor = await db.debtor.findFirst({ where: { id: String(debtorId), branchId: user.branchId }, select: { id: true } });
+  if (!debtor) return "الزبون غير موجود";
+  await saveDebtorDetails(user.branchId, debtor.id, { phone, creditLimitCents: limit });
+  revalidatePath("/");
+  revalidatePath("/sell");
+  revalidatePath("/invoices/debts");
+  revalidatePath(`/invoices/debts/${debtor.id}`);
+  return null;
 }
 
 export async function addDebtAction(fd: FormData): Promise<void> {

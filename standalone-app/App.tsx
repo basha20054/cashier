@@ -14,6 +14,7 @@ import {
 } from "./types";
 import {
   API_BASE,
+  applyDebt,
   canSend,
   formatMoney,
   getLocalSubscriptionStatus,
@@ -357,7 +358,7 @@ export default function App() {
       let nextEntries = prev.debtEntries;
       if (input.method === "DEBT" && debtor) {
         nextDebtors = prev.debtors.map((d) =>
-          d.id === debtor.id ? { ...d, balanceCents: d.balanceCents - totalCents, updatedAt: now } : d,
+          d.id === debtor.id ? applyDebt(d, -totalCents, now) : d,
         );
         nextEntries = [
           {
@@ -398,6 +399,22 @@ export default function App() {
       };
     });
   };
+
+  const updateDebtor = (debtorId: string, details: { phone: string | null; creditLimitCents: number | null }) =>
+    updateDb((prev) => {
+      const target = prev.debtors.find((d) => d.id === debtorId);
+      if (!target) return prev;
+      return {
+        ...prev,
+        debtors: prev.debtors.map((d) =>
+          d.id === debtorId ? { ...d, phone: details.phone ?? undefined, creditLimitCents: details.creditLimitCents ?? undefined } : d,
+        ),
+        pendingSync: [
+          ...(prev.pendingSync ?? []),
+          { id: newId(), accountId: accId, kind: "DEBTOR_UPDATE", payload: { debtorName: target.name, ...details } },
+        ],
+      };
+    });
 
   const today = todayYmd();
   const todayInvoices = accInvoices.filter((i) => i.createdAt.slice(0, 10) === today);
@@ -746,6 +763,7 @@ export default function App() {
                   debtorId,
                 })
               }
+              onUpdateDebtor={updateDebtor}
               onPayDebtor={(debtorId, amountCents, method, provider, note) => {
                 updateDb((prev) => {
                   const d = prev.debtors.find((x) => x.id === debtorId);
@@ -757,7 +775,7 @@ export default function App() {
                   return {
                     ...prev,
                     debtors: prev.debtors.map((x) =>
-                      x.id === debtorId ? { ...x, balanceCents: x.balanceCents + amountCents, updatedAt: now } : x,
+                      x.id === debtorId ? applyDebt(x, amountCents, now) : x,
                     ),
                     invoices: [
                       {
@@ -979,6 +997,7 @@ export default function App() {
                   debtorId,
                 })
               }
+              onUpdateDebtor={updateDebtor}
               onPayDebtor={(debtorId, amountCents, method, provider, note) => {
                 updateDb((prev) => {
                   const d = prev.debtors.find((x) => x.id === debtorId);
@@ -990,7 +1009,7 @@ export default function App() {
                   return {
                     ...prev,
                     debtors: prev.debtors.map((x) =>
-                      x.id === debtorId ? { ...x, balanceCents: x.balanceCents + amountCents, updatedAt: now } : x,
+                      x.id === debtorId ? applyDebt(x, amountCents, now) : x,
                     ),
                     invoices: [
                       {

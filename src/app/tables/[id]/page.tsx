@@ -2,6 +2,8 @@ import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { getBusinessConfig } from "@/lib/business";
+import { creditLeft } from "@/lib/debtor";
+import { loadCreditLimits } from "@/lib/debtor-insights";
 import AppShell from "@/components/AppShell";
 import OrderScreen from "./OrderScreen";
 
@@ -12,7 +14,7 @@ export default async function TablePage({ params }: { params: Promise<{ id: stri
   const table = await db.diningTable.findFirst({ where: { id, branchId: user.branchId, deleted: false } });
   if (!table) notFound();
 
-  const [order, categories, debtors] = await Promise.all([
+  const [order, categories, debtorRows, limits] = await Promise.all([
     db.order.findFirst({
       where: { tableId: id, status: "OPEN" },
       include: { items: { include: { product: true }, orderBy: { id: "asc" } } },
@@ -25,9 +27,12 @@ export default async function TablePage({ params }: { params: Promise<{ id: stri
     db.debtor.findMany({
       where: { branchId: user.branchId },
       orderBy: { name: "asc" },
-      select: { id: true, name: true },
+      select: { id: true, name: true, balanceCents: true },
     }),
+    loadCreditLimits(user.branchId),
   ]);
+  // Only what is left of the limit goes to the browser: a seller must not see balances
+  const debtors = debtorRows.map((d) => ({ id: d.id, name: d.name, creditLeftCents: creditLeft(limits.get(d.id), d.balanceCents) }));
 
   return (
     <AppShell user={user} title={table.name}>

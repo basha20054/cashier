@@ -14,6 +14,8 @@ import {
   setOfflineCache,
 } from "@/lib/offline-db";
 import BankProviderPicker from "@/components/BankProviderPicker";
+import CreditWarning from "@/components/CreditWarning";
+import { confirmOverLimit } from "@/lib/debtor";
 import type { PaymentProviderId } from "@/lib/payment-providers";
 import { addItem, payOrder, requestBill, setItemQty } from "../actions";
 
@@ -25,7 +27,7 @@ export default function OrderScreen(props: {
   table: { id: string; name: string; status: string };
   branchName: string;
   cashierName: string;
-  debtors?: { id: string; name: string }[];
+  debtors?: { id: string; name: string; creditLeftCents: number | null }[];
   orderId: string | null;
   items: Item[];
   categories: Category[];
@@ -161,6 +163,7 @@ export default function OrderScreen(props: {
         return;
       }
       const chosenDebtor = debtors.find((d) => d.id === debtorId);
+      if (method === "DEBT" && !confirmOverLimit(chosenDebtor?.name ?? "", chosenDebtor?.creditLeftCents, total, "ILS")) return;
       payId.current ??= newUuid();
       const uuid = payId.current;
 
@@ -333,6 +336,9 @@ export default function OrderScreen(props: {
                     ))}
                   </select>
                 )
+              )}
+              {confirm === "DEBT" && (
+                <CreditWarning left={debtors.find((d) => d.id === debtorId)?.creditLeftCents} amountCents={total} currency={"ILS"} />
               )}
               <div className="flex gap-2">
                 <button disabled={pending} onClick={() => pay(confirm)} className={`${btn} flex-1 bg-[#0b888f] text-white`}>{pending ? "جارٍ الحفظ..." : "تأكيد"}</button>

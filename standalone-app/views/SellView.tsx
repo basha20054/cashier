@@ -9,6 +9,8 @@ import type {
   Product,
 } from "../types";
 import { formatMoney, parseMoneyToCents } from "../store";
+import CreditWarning from "../../src/components/CreditWarning";
+import { confirmOverLimit, creditLeft } from "../../src/lib/debtor";
 import { BankProviderPicker } from "../components/SharedUI";
 import { BarcodeScanButton } from "../components/BarcodeScanner";
 
@@ -109,12 +111,16 @@ export default function SellView({
 
   const totalCents = cart.reduce((s, i) => s + Math.round(i.qty * i.unitPriceCents), 0);
 
+  const debtor = debtors.find((d) => d.id === debtorId);
+  const debtLeft = debtor ? creditLeft(debtor.creditLimitCents, debtor.balanceCents) : null;
+
   const handleCheckout = () => {
     if (!confirmMethod || cart.length === 0) return;
     if (confirmMethod === "DEBT" && !debtorId) {
       setErr("اختر اسم الزبون من دفتر الديون");
       return;
     }
+    if (confirmMethod === "DEBT" && !confirmOverLimit(debtor?.name ?? "", debtLeft, totalCents, currency)) return;
     onCompleteSale({
       items: cart.map((c) => ({
         productId: c.productId,
@@ -387,6 +393,7 @@ export default function SellView({
                   </select>
                 )
               )}
+              {confirmMethod === "DEBT" && <CreditWarning left={debtLeft} amountCents={totalCents} currency={currency} />}
               <div style={{ display: "flex", gap: 8 }}>
                 <button
                   type="button"

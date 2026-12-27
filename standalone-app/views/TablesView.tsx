@@ -9,6 +9,8 @@ import type {
   Product,
 } from "../types";
 import { formatMoney } from "../store";
+import CreditWarning from "../../src/components/CreditWarning";
+import { confirmOverLimit, creditLeft } from "../../src/lib/debtor";
 import { BankProviderPicker } from "../components/SharedUI";
 
 export default function TablesView({
@@ -48,6 +50,8 @@ export default function TablesView({
   const [confirmMethod, setConfirmMethod] = useState<PaymentMethod | null>(null);
   const [provider, setProvider] = useState<PaymentProviderId>("BANK_OF_PALESTINE");
   const [debtorId, setDebtorId] = useState<string>(debtors[0]?.id ?? "");
+  const debtor = debtors.find((d) => d.id === debtorId);
+  const debtLeft = debtor ? creditLeft(debtor.creditLimitCents, debtor.balanceCents) : null;
 
   const selected = tables.find((t) => t.id === selectedId) ?? null;
 
@@ -244,11 +248,13 @@ export default function TablesView({
                     </select>
                   )
                 )}
+                {confirmMethod === "DEBT" && <CreditWarning left={debtLeft} amountCents={total} currency={currency} />}
                 <div style={{ display: "flex", gap: 8 }}>
                   <button
                     type="button"
                     disabled={confirmMethod === "DEBT" && !debtorId}
                     onClick={() => {
+                      if (confirmMethod === "DEBT" && !confirmOverLimit(debtor?.name ?? "", debtLeft, total, currency)) return;
                       onPayTable(
                         selected.id,
                         confirmMethod,

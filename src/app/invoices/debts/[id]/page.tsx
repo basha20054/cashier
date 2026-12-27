@@ -7,9 +7,11 @@ import { getPaymentProvider } from "@/lib/payment-providers";
 import { fmtDayDateTime } from "@/lib/time";
 import AppShell from "@/components/AppShell";
 import DebtPayForm from "@/components/DebtPayForm";
-import { addDebtAction } from "../actions";
-
-const field = "min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm";
+import { LateBadge } from "@/components/CreditWarning";
+import { creditLeft, lateDays, owingSince } from "@/lib/debtor";
+import { loadCreditLimits } from "@/lib/debtor-insights";
+import AddDebtForm from "./AddDebtForm";
+import DebtorTools from "./DebtorTools";
 
 export default async function DebtorDetailPage({
   params,
@@ -29,6 +31,18 @@ export default async function DebtorDetailPage({
   });
   if (!debtor) notFound();
 
+  const invoiceIds = debtor.entries.flatMap((en) => (en.invoiceId ? [en.invoiceId] : []));
+  const [limits, invoices] = await Promise.all([
+    loadCreditLimits(user.branchId),
+    db.invoice.findMany({
+      where: { branchId: user.branchId, id: { in: invoiceIds } },
+      select: { id: true, number: true, items: { select: { productName: true, qty: true } } },
+    }),
+  ]);
+  const invoiceById = new Map(invoices.map((i) => [i.id, i]));
+  const limit = limits.get(debtor.id) ?? null;
+  const days = lateDays(owingSince(debtor.balanceCents, debtor.entries), new Date().getTime());
+
   return (
     <AppShell user={user} title={debtor.name}>
       <div className="flex items-center justify-between">
@@ -41,7 +55,7 @@ export default async function DebtorDetailPage({
       <div className="ck-banner">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <div className="text-xs opacity-90">الرصيد الحالي لـ {debtor.name}</div>
+            <div className="text-xs opacity-90">الرصيد الحالي لـ {debtor.name} <LateBadge days={days} /></div>
             <b className="ck-num text-3xl">{formatMoney(debtor.balanceCents, user.currency)}</b>
           </div>
           {debtor.phone && (
@@ -54,32 +68,29 @@ export default async function DebtorDetailPage({
 
       {e && <p role="alert" className="rounded-xl bg-[#fdeaea] p-3 text-xs font-bold text-[#d64545]">{e}</p>}
 
+      <DebtorTools
+        debtorId={debtor.id}
+        name={debtor.name}
+        phone={debtor.phone}
+        creditLimitCents={limit}
+        balanceCents={debtor.balanceCents}
+        currency={user.currency}
+        shopName={user.branchName}
+        movements={debtor.entries.map((en) => {
+          const inv = en.invoiceId ? invoiceById.get(en.invoiceId) : undefined;
+          return {
+            amountCents: en.amountCents,
+            createdAt: en.createdAt.toISOString(),
+            note: en.note,
+            invoiceNumber: inv?.number,
+            items: en.amountCents < 0 ? inv?.items.map((it) => ({ name: it.productName, qty: Number(it.qty) })) : undefined,
+          };
+        })}
+      />
+
       {/* تسجيل دين جديد بفاتورة (غير ظاهر في نقطة الشحن) */}
       {user.businessType !== "CHARGING_POINT" && (
-        <form action={addDebtAction} className="ck-card flex flex-col gap-2">
-          <b className="text-sm text-[#0b2a2e]">+ تسجيل دين جديد (يرفع بفاتورة)</b>
-          <input type="hidden" name="debtorId" value={debtor.id} />
-          <input type="hidden" name="redirectTo" value={`/invoices/debts/${debtor.id}`} />
-          <div className="flex gap-2">
-            <input
-              name="amount"
-              required
-              inputMode="decimal"
-              dir="ltr"
-              placeholder="قيمة الدين"
-              className={`${field} min-w-0 flex-1 text-left`}
-            />
-            <input
-              name="note"
-              maxLength={120}
-              placeholder="بيان / تفاصيل (اختياري)"
-              className={`${field} min-w-0 flex-1`}
-            />
-          </div>
-          <button className="min-h-11 rounded-xl bg-[#c95224] text-sm font-bold text-white">
-            تسجيل الدين ورفع الفاتورة
-          </button>
-        </form>
+        <AddDebtForm debtorId={debtor.id} name={debtor.name} left={creditLeft(limit, debtor.balanceCents)} currency={user.currency} />
       )}
 
       {/* تسجيل دفعة / سداد (نقدي أو تطبيق) */}

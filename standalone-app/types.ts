@@ -38,6 +38,7 @@ export type PendingSyncItem = {
   kind:
     | "SALE"
     | "DEBTOR_CREATE"
+    | "DEBTOR_UPDATE"
     | "DEBT_PAY"
     | "EXPENSE"
     | "PURCHASE"
@@ -146,6 +147,10 @@ export type Debtor = {
   name: string;
   phone?: string;
   balanceCents: number;
+  /** Agreed debt limit. For a seller, what is left of it. */
+  creditLimitCents?: number;
+  /** Waiting for a payment since this time, while something is owed */
+  owingSince?: string;
   createdAt: string;
   updatedAt: string;
 };

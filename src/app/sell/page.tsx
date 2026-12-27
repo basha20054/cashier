@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { getBusinessConfig } from "@/lib/business";
+import { creditLeft } from "@/lib/debtor";
+import { loadCreditLimits } from "@/lib/debtor-insights";
 import AppShell from "@/components/AppShell";
 import QuickSaleClient from "./QuickSaleClient";
 
@@ -10,7 +12,7 @@ export default async function SellPage() {
   const user = await requirePermission("payments:create");
   if (getBusinessConfig(user.businessType).hasTables) redirect("/");
 
-  const [categories, debtors] = await Promise.all([
+  const [categories, debtorRows, limits] = await Promise.all([
     db.category.findMany({
       where: { branchId: user.branchId, deleted: false },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
@@ -24,9 +26,12 @@ export default async function SellPage() {
     db.debtor.findMany({
       where: { branchId: user.branchId },
       orderBy: { name: "asc" },
-      select: { id: true, name: true },
+      select: { id: true, name: true, balanceCents: true },
     }),
+    loadCreditLimits(user.branchId),
   ]);
+  // Only what is left of the limit goes to the browser: a seller must not see balances
+  const debtors = debtorRows.map((d) => ({ id: d.id, name: d.name, creditLeftCents: creditLeft(limits.get(d.id), d.balanceCents) }));
 
   const isPharmacy = user.businessType === "PHARMACY";
 

@@ -16,6 +16,8 @@ import {
 import type { PaymentProviderId } from "@/lib/payment-providers";
 import BankProviderPicker from "./BankProviderPicker";
 import DebtPayForm from "./DebtPayForm";
+import CreditWarning, { LateBadge } from "./CreditWarning";
+import { confirmOverLimit, creditLeft } from "@/lib/debtor";
 
 export type DebtBookCustomer = {
   id: string;
@@ -23,6 +25,8 @@ export type DebtBookCustomer = {
   phone: string | null;
   balanceCents: number;
   entriesCount: number;
+  creditLimitCents?: number | null;
+  lateDays?: number | null;
 };
 
 export type ChargingTicketItem = {
@@ -64,6 +68,7 @@ export default function DebtBookClient({
   const setTickets = (next: ChargingTicketItem[]) => setLocalTickets(next);
   const [doneTarget, setDoneTarget] = useState<ChargingTicketItem | null>(null);
   const [query, setQuery] = useState("");
+  const [lateOnly, setLateOnly] = useState(false);
   const [addCustomerOpen, setAddCustomerOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [newPhone, setNewPhone] = useState("");
@@ -105,13 +110,18 @@ export default function DebtBookClient({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return customers;
-    return customers.filter(
+    const list = lateOnly ? customers.filter((c) => c.lateDays) : customers;
+    if (!q) return list;
+    return list.filter(
       (c) =>
         c.name.toLowerCase().includes(q) ||
         (c.phone ?? "").toLowerCase().includes(q),
     );
-  }, [customers, query]);
+  }, [customers, query, lateOnly]);
+
+  const lateCount = customers.filter((c) => c.lateDays).length;
+  const leftOf = (c: DebtBookCustomer | null | undefined) => (c ? creditLeft(c.creditLimitCents, c.balanceCents) : null);
+  const saleDebtor = customers.find((c) => c.id === saleDebtorId);
 
   const totalDebt = customers.reduce(
     (sum, c) => sum + (c.balanceCents < 0 ? c.balanceCents : 0),
@@ -159,6 +169,10 @@ export default function DebtBookClient({
 
   const handleAddDebt = (e: React.FormEvent<HTMLFormElement>) => {
     if (!debtTarget) return;
+    if (!confirmOverLimit(debtTarget.name, leftOf(debtTarget), parseMoneyToCents(debtAmount), currency)) {
+      e.preventDefault();
+      return;
+    }
     if (navigator.onLine && !debtTarget.id.startsWith("local-")) return;
     e.preventDefault();
     setLocalError("");
@@ -341,6 +355,7 @@ export default function DebtBookClient({
       return;
     }
     const chosenDebtor = customers.find((c) => c.id === saleDebtorId);
+    if (saleMethod === "DEBT" && !confirmOverLimit(chosenDebtor?.name ?? "", leftOf(chosenDebtor), totalCents, currency)) return;
     const uuid = newUuid();
     const saleLabel = isCharging ? "شحن جديد" : "بيع حر";
     const summaryName = saleItems.map((i) => (i.qty > 1 ? `${i.name} ×${i.qty}` : i.name)).join("، ");
@@ -423,6 +438,7 @@ export default function DebtBookClient({
     }
     const target = doneTarget;
     const chosenDebtor = customers.find((c) => c.id === saleDebtorId);
+    if (saleMethod === "DEBT" && !confirmOverLimit(chosenDebtor?.name ?? "", leftOf(chosenDebtor), target.totalCents, currency)) return;
     const uuid = newUuid();
     const payload = {
       ticketId: target.id,
@@ -635,6 +651,13 @@ export default function DebtBookClient({
         className="min-h-11 w-full rounded-xl border border-[#d7ece7] bg-white px-3 text-sm text-[#0b2a2e]"
       />
 
+      {lateCount > 0 && (
+        <button type="button" aria-pressed={lateOnly} onClick={() => setLateOnly((v) => !v)} className={`ck-late-filter ${lateOnly ? "is-on" : ""}`}>
+          <span>زبائن متأخرون ({lateCount})</span>
+          <span>{lateOnly ? "عرض الكل" : "عرضهم"} ‹</span>
+        </button>
+      )}
+
       {/* قائمة الزبائن */}
       {filtered.length === 0 ? (
         <div className="ck-card text-center text-sm text-[#547276]">
@@ -648,7 +671,7 @@ export default function DebtBookClient({
             const hasDebt = c.balanceCents < 0;
             const isLocal = c.id.startsWith("local-");
             return (
-              <div key={c.id} className="ck-card flex flex-col gap-3">
+              <div key={c.id} className={`ck-card flex flex-col gap-3 ${c.lateDays ? "is-late" : ""}`}>
                 <div className="flex items-start justify-between gap-3">
                   {isLocal ? (
                     <div className="min-w-0 flex-1">
@@ -668,6 +691,7 @@ export default function DebtBookClient({
                           </span>
                         )}
                         <span>· {c.entriesCount} فاتورة وحركة</span>
+                        <LateBadge days={c.lateDays} />
                       </div>
                     </Link>
                   )}
@@ -820,6 +844,7 @@ export default function DebtBookClient({
                   className="min-h-11 rounded-xl border border-[#d7ece7] bg-white px-3 text-sm text-[#0b2a2e]"
                 />
               </label>
+              <CreditWarning left={leftOf(debtTarget)} amountCents={parseMoneyToCents(debtAmount)} currency={currency} />
               <button
                 type="submit"
                 disabled={pending}
@@ -1086,6 +1111,9 @@ export default function DebtBookClient({
                       </select>
                     )
                   )}
+                  {saleMethod === "DEBT" && (
+                    <CreditWarning left={leftOf(saleDebtor)} amountCents={parseMoneyToCents(salePrice)} currency={currency} />
+                  )}
                 </>
               )}
 
@@ -1188,6 +1216,9 @@ export default function DebtBookClient({
                 )
               )}
 
+              {saleMethod === "DEBT" && (
+                <CreditWarning left={leftOf(saleDebtor)} amountCents={doneTarget.totalCents} currency={currency} />
+              )}
               <button
                 type="submit"
                 disabled={pending}

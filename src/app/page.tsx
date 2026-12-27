@@ -8,6 +8,8 @@ import { formatPharmacyStock, formatQty, getBusinessConfig } from "@/lib/busines
 import { getLang } from "@/lib/i18n-server";
 import { tDict } from "@/lib/i18n";
 import { addDays, fmtTime, startOfDay, todayYmd } from "@/lib/time";
+import { lateDays } from "@/lib/debtor";
+import { loadCreditLimits, loadOwingSince } from "@/lib/debtor-insights";
 import AppShell from "@/components/AppShell";
 import AddTableFab from "@/components/AddTableFab";
 import DebtBookClient from "@/components/DebtBookClient";
@@ -32,7 +34,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   // Standalone Debt Book or Charging Point accounts land directly on the DebtBookClient ONLY.
   if (user.businessType === "DEBT_BOOK" || user.businessType === "CHARGING_POINT") {
     const mode = user.businessType;
-    const [debtors, chargingTickets] = await Promise.all([
+    const isManager = userCan(user, "invoices:read_all");
+    const nowMs = new Date().getTime();
+    const [debtors, chargingTickets, limits, since] = await Promise.all([
       db.debtor.findMany({
         where: { branchId: user.branchId },
         orderBy: [{ balanceCents: "asc" }, { updatedAt: "desc" }],
@@ -44,6 +48,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             orderBy: { createdAt: "desc" },
           })
         : Promise.resolve([]),
+      loadCreditLimits(user.branchId),
+      isManager ? loadOwingSince(user.branchId) : new Map<string, string>(),
     ]);
     return (
       <AppShell user={user} title={mode === "CHARGING_POINT" ? "دفتر نقطة شحن" : "دفتر الديون"}>
@@ -54,6 +60,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             phone: d.phone,
             balanceCents: d.balanceCents,
             entriesCount: d._count.entries,
+            creditLimitCents: limits.get(d.id) ?? null,
+            lateDays: lateDays(since.get(d.id), nowMs),
           }))}
           initialChargingTickets={chargingTickets.map((ct) => ({
             id: ct.id,

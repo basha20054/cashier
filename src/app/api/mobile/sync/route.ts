@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { getPaymentProvider } from "@/lib/payment-providers";
 import { recordDebtCharge } from "@/lib/debt";
+import { saveDebtorDetails } from "@/lib/debtor-insights";
 import { authenticateMobileBearer, mobileJson, mobileOptions } from "@/lib/mobile-auth";
 import { computeSubscriptionStatus } from "@/lib/subscription";
 
@@ -177,6 +178,18 @@ export async function POST(req: Request) {
       } catch (e) {
         if (!isUnique(e)) throw e;
       }
+      return mobileJson({ ok: true });
+    }
+
+    if (kind === "DEBTOR_UPDATE") {
+      const p = z.object({
+        debtorName: z.string().trim().min(2).max(60),
+        phone: z.string().trim().max(30).nullable(),
+        creditLimitCents: z.number().int().positive().max(1_000_000_000).nullable(),
+      }).safeParse(payload);
+      if (!p.success) return mobileJson({ error: "بيانات الزبون غير صالحة" }, 400);
+      const debtor = await db.debtor.findFirst({ where: { branchId: user.branchId, name: p.data.debtorName }, select: { id: true } });
+      if (debtor) await saveDebtorDetails(user.branchId, debtor.id, { phone: p.data.phone || null, creditLimitCents: p.data.creditLimitCents });
       return mobileJson({ ok: true });
     }
 

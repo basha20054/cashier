@@ -1,4 +1,4 @@
-import type { LocalDB, LocalAccount, MobileSnapshot, CurrencyCode, PendingSyncItem } from "./types";
+import type { LocalDB, LocalAccount, MobileSnapshot, CurrencyCode, Debtor, PendingSyncItem } from "./types";
 
 export const API_BASE = "https://cashier-pied.vercel.app";
 const STORAGE_KEY = "cashier_standalone_db_v1";
@@ -158,6 +158,13 @@ export function fmtDateTime(iso: string): string {
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(iso));
+}
+
+/** The debtor after a new debt (negative) or a payment (positive) */
+export function applyDebt(d: Debtor, amountCents: number, now: string): Debtor {
+  const balanceCents = d.balanceCents + amountCents;
+  const restart = amountCents > 0 || d.balanceCents >= 0; // a payment, or the first debt after being clear
+  return { ...d, balanceCents, updatedAt: now, owingSince: balanceCents < 0 ? (restart ? now : (d.owingSince ?? now)) : undefined };
 }
 
 const SELLER_KINDS: readonly PendingSyncItem["kind"][] = ["SALE", "TABLE_CREATE", "CHARGING_START"];

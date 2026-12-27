@@ -11,6 +11,9 @@ import {
   type PaymentProviderId,
 } from "../types";
 import { fmtDateTime, formatMoney, parseMoneyToCents } from "../store";
+import CreditWarning, { LateBadge } from "../../src/components/CreditWarning";
+import DebtorPanel from "../../src/components/DebtorPanel";
+import { confirmOverLimit, creditLeft, lateDays } from "../../src/lib/debtor";
 import { BankProviderPicker } from "../components/SharedUI";
 
 const CHARGING_DEVICES = ["جوال", "لابتوب", "كشاف", "باور بانك", "ماكينة"] as const;
@@ -26,6 +29,7 @@ export default function DebtChargingView({
   currency,
   onAddDebtor,
   onAddDebt,
+  onUpdateDebtor,
   onPayDebtor,
   onQuickSale,
   onStartCharging,
@@ -43,6 +47,7 @@ export default function DebtChargingView({
   currency: CurrencyCode;
   onAddDebtor: (name: string, phone?: string) => string | null;
   onAddDebt: (debtorId: string, amountCents: number, note?: string) => void;
+  onUpdateDebtor: (debtorId: string, details: { phone: string | null; creditLimitCents: number | null }) => void;
   onPayDebtor: (
     debtorId: string,
     amountCents: number,
@@ -69,6 +74,8 @@ export default function DebtChargingView({
   const isCharging = mode === "CHARGING_POINT";
   const [openInvoice, setOpenInvoice] = useState<Invoice | null>(null);
   const [query, setQuery] = useState("");
+  const [lateOnly, setLateOnly] = useState(false);
+  const [nowMs] = useState(() => Date.now());
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
@@ -100,9 +107,14 @@ export default function DebtChargingView({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return debtors;
-    return debtors.filter((d) => d.name.toLowerCase().includes(q) || (d.phone ?? "").toLowerCase().includes(q));
-  }, [debtors, query]);
+    const list = lateOnly ? debtors.filter((d) => lateDays(d.owingSince, nowMs)) : debtors;
+    if (!q) return list;
+    return list.filter((d) => d.name.toLowerCase().includes(q) || (d.phone ?? "").toLowerCase().includes(q));
+  }, [debtors, query, lateOnly, nowMs]);
+
+  const lateCount = debtors.filter((d) => lateDays(d.owingSince, nowMs)).length;
+  const leftOf = (d: Debtor | null | undefined) => (d ? creditLeft(d.creditLimitCents, d.balanceCents) : null);
+  const saleDebtor = debtors.find((d) => d.id === saleDebtorId);
 
   const totalDebt = debtors.reduce((s, d) => s + (d.balanceCents < 0 ? d.balanceCents : 0), 0);
   const historyTarget = debtors.find((d) => d.id === historyTargetId) ?? null;
@@ -139,7 +151,7 @@ export default function DebtChargingView({
             style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
         >
           <div>
-            <div style={{ fontSize: 12, opacity: 0.9 }}>الرصيد الحالي لـ {historyTarget.name}</div>
+            <div style={{ fontSize: 12, opacity: 0.9 }}>الرصيد الحالي لـ {historyTarget.name} <LateBadge days={lateDays(historyTarget.owingSince, nowMs)} /></div>
             <b className="ck-num" style={{ fontSize: 28 }}>{formatMoney(historyTarget.balanceCents, currency)}</b>
           </div>
           {historyTarget.phone && (
@@ -148,6 +160,30 @@ export default function DebtChargingView({
             </span>
           )}
         </div>
+
+        <DebtorPanel
+          key={historyTarget.id}
+          name={historyTarget.name}
+          phone={historyTarget.phone}
+          creditLimitCents={historyTarget.creditLimitCents}
+          balanceCents={historyTarget.balanceCents}
+          currency={currency}
+          shopName={shopName}
+          movements={targetEntries.map((en) => {
+            const inv = en.invoiceId ? invoices.find((i) => i.id === en.invoiceId) : undefined;
+            return {
+              amountCents: en.amountCents,
+              createdAt: en.createdAt,
+              note: en.note,
+              invoiceNumber: inv?.number,
+              items: en.amountCents < 0 ? inv?.items.map((it) => ({ name: it.name, qty: it.qty })) : undefined,
+            };
+          })}
+          onSave={(details) => {
+            onUpdateDebtor(historyTarget.id, details);
+            return null;
+          }}
+        />
 
         <div className="ck-stack ck-stack-sm">
           {targetEntries.length === 0 ? (
@@ -352,6 +388,13 @@ export default function DebtChargingView({
             style={{ minHeight: 44, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 12px" }}
           />
 
+          {lateCount > 0 && (
+            <button type="button" aria-pressed={lateOnly} onClick={() => setLateOnly((v) => !v)} className={`ck-late-filter ${lateOnly ? "is-on" : ""}`}>
+              <span>زبائن متأخرون ({lateCount})</span>
+              <span>{lateOnly ? "عرض الكل" : "عرضهم"} ‹</span>
+            </button>
+          )}
+
           {/* قائمة الزبائن / المدينين */}
           {filtered.length === 0 ? (
             <div className="ck-card" style={{ textAlign: "center", fontSize: 13, color: "var(--ck-text-muted)" }}>
@@ -362,13 +405,13 @@ export default function DebtChargingView({
               {filtered.map((d) => {
                 const count = entries.filter((e) => e.debtorId === d.id).length;
                 return (
-                  <div key={d.id} className="ck-card ck-stack ck-stack-sm">
+                  <div key={d.id} className={`ck-card ck-stack ck-stack-sm ${lateDays(d.owingSince, nowMs) ? "is-late" : ""}`}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
                       <div onClick={() => setHistoryTargetId(d.id)} style={{ flex: 1, minWidth: 0, cursor: "pointer" }}>
                         <b style={{ fontSize: 15, display: "block" }}>{d.name}</b>
                         <span style={{ fontSize: 12, color: "var(--ck-text-muted)" }}>
                           {d.phone ? <span dir="ltr">{d.phone} · </span> : null}
-                          {count} حركة
+                          {count} حركة <LateBadge days={lateDays(d.owingSince, nowMs)} />
                         </span>
                       </div>
                       <b className="ck-num" style={{ fontSize: 17, color: d.balanceCents < 0 ? "var(--ck-payable-text)" : "var(--ck-success)" }}>
@@ -474,6 +517,7 @@ export default function DebtChargingView({
                 setErr("أدخل مبلغاً صالحاً");
                 return;
               }
+              if (!confirmOverLimit(debtTarget.name, leftOf(debtTarget), cents, currency)) return;
               onAddDebt(debtTarget.id, cents, debtNote.trim() || undefined);
               setDebtAmount("");
               setDebtNote("");
@@ -504,6 +548,7 @@ export default function DebtChargingView({
               placeholder="بيان / تفاصيل (اختياري)"
               style={{ minHeight: 44, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 12px" }}
             />
+            <CreditWarning left={leftOf(debtTarget)} amountCents={parseMoneyToCents(debtAmount)} currency={currency} />
             <button type="submit" style={{ minHeight: 46, borderRadius: 12, border: 0, background: "#c95224", color: "#fff", fontWeight: 800 }}>
               تسجيل الدين ورفع الفاتورة
             </button>
@@ -637,6 +682,7 @@ export default function DebtChargingView({
                 setErr("اختر اسم الزبون");
                 return;
               }
+              if (saleMethod === "DEBT" && !confirmOverLimit(saleDebtor?.name ?? "", leftOf(saleDebtor), p, currency)) return;
               onQuickSale({
                 items: [{ productId: null, name: saleName.trim(), qty: 1, unitPriceCents: p, unitCostCents: 0 }],
                 method: saleMethod,
@@ -767,9 +813,12 @@ export default function DebtChargingView({
                 </div>
                 {saleMethod === "DIGITAL" && <BankProviderPicker value={saleProvider} onChange={setSaleProvider} />}
                 {saleMethod === "DEBT" && debtors.length > 0 && (
-                  <select value={saleDebtorId} onChange={(e) => setSaleDebtorId(e.target.value)} style={{ minHeight: 42, borderRadius: 10, border: "1px solid var(--ck-border)", padding: "0 10px" }}>
-                    {debtors.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                  </select>
+                  <>
+                    <select value={saleDebtorId} onChange={(e) => setSaleDebtorId(e.target.value)} style={{ minHeight: 42, borderRadius: 10, border: "1px solid var(--ck-border)", padding: "0 10px" }}>
+                      {debtors.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                    </select>
+                    <CreditWarning left={leftOf(saleDebtor)} amountCents={parseMoneyToCents(salePrice)} currency={currency} />
+                  </>
                 )}
                 <button type="submit" style={{ minHeight: 46, borderRadius: 12, border: 0, background: "var(--ck-emerald-700)", color: "#fff", fontWeight: 800 }}>
                   تأكيد وحفظ الفاتورة
@@ -791,6 +840,7 @@ export default function DebtChargingView({
                 setErr("اختر اسم المدين");
                 return;
               }
+              if (saleMethod === "DEBT" && !confirmOverLimit(saleDebtor?.name ?? "", leftOf(saleDebtor), doneTarget.totalCents, currency)) return;
               onCompleteCharging(
                 doneTarget.id,
                 saleMethod,
@@ -823,9 +873,12 @@ export default function DebtChargingView({
               debtors.length === 0 ? (
                 <div style={{ fontSize: 12, color: "var(--ck-danger)", fontWeight: 700 }}>أضف مديناً أولاً من زر «إضافة مدين»</div>
               ) : (
-                <select value={saleDebtorId} onChange={(e) => setSaleDebtorId(e.target.value)} style={{ minHeight: 42, borderRadius: 10, border: "1px solid var(--ck-border)", padding: "0 10px" }}>
-                  {debtors.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                </select>
+                <>
+                  <select value={saleDebtorId} onChange={(e) => setSaleDebtorId(e.target.value)} style={{ minHeight: 42, borderRadius: 10, border: "1px solid var(--ck-border)", padding: "0 10px" }}>
+                    {debtors.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                  </select>
+                  <CreditWarning left={leftOf(saleDebtor)} amountCents={doneTarget.totalCents} currency={currency} />
+                </>
               )
             )}
             <button type="submit" style={{ minHeight: 46, borderRadius: 12, border: 0, background: "#1c8a5f", color: "#fff", fontWeight: 800 }}>

@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
 import type { Role } from "@/lib/permissions";
 import type { BusinessType } from "@/lib/business";
+import { creditLeft } from "@/lib/debtor";
+import { loadCreditLimits, loadOwingSince } from "@/lib/debtor-insights";
 import { signSubscriptionPayload, type SubscriptionPlan } from "@/lib/subscription";
 
 const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
@@ -105,8 +107,8 @@ export async function authenticateMobileBearer(req: Request): Promise<MobileAuth
  */
 export async function loadBranchSnapshot(branchId: string, viewer: { id: string; role: Role }) {
   const seller = viewer.role === "WAITER";
-  const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
-  const [categories, products, tables, debtors, debtEntries, chargingTickets, invoices, expenses, purchases, lastInvoice] =
+  const since90 = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
+  const [categories, products, tables, debtors, debtEntries, chargingTickets, invoices, expenses, purchases, lastInvoice, limits, owing] =
     await Promise.all([
       db.category.findMany({ where: { branchId, deleted: false }, orderBy: { sortOrder: "asc" } }),
       db.product.findMany({ where: { branchId, deleted: false } }),
@@ -120,22 +122,29 @@ export async function loadBranchSnapshot(branchId: string, viewer: { id: string;
         },
       }),
       db.debtor.findMany({ where: { branchId }, orderBy: { updatedAt: "desc" } }),
-      seller ? [] : db.debtEntry.findMany({ where: { branchId, createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take: 500 }),
+      seller ? [] : db.debtEntry.findMany({
+        // Everything for customers who still owe, so their statement is complete
+        where: { branchId, OR: [{ createdAt: { gte: since90 } }, { debtor: { balanceCents: { lt: 0 } } }] },
+        orderBy: { createdAt: "desc" },
+        take: 2000,
+      }),
       db.chargingTicket.findMany({ where: { branchId, status: "CHARGING" }, orderBy: { createdAt: "desc" } }),
       db.invoice.findMany({
-        where: { branchId, createdAt: { gte: since }, ...(seller ? { createdById: viewer.id } : {}) },
+        where: { branchId, createdAt: { gte: since90 }, ...(seller ? { createdById: viewer.id } : {}) },
         orderBy: { number: "desc" },
         take: 300,
         include: { items: true, payments: true },
       }),
-      seller ? [] : db.expense.findMany({ where: { branchId, spentAt: { gte: since } }, orderBy: { spentAt: "desc" }, take: 200 }),
+      seller ? [] : db.expense.findMany({ where: { branchId, spentAt: { gte: since90 } }, orderBy: { spentAt: "desc" }, take: 200 }),
       seller ? [] : db.purchase.findMany({
-        where: { branchId, purchasedAt: { gte: since } },
+        where: { branchId, purchasedAt: { gte: since90 } },
         orderBy: { purchasedAt: "desc" },
         take: 200,
         include: { supplier: { select: { name: true } } },
       }),
       db.invoice.aggregate({ where: { branchId }, _max: { number: true } }),
+      loadCreditLimits(branchId),
+      seller ? new Map<string, string>() : loadOwingSince(branchId),
     ]);
 
   return {
@@ -181,6 +190,9 @@ export async function loadBranchSnapshot(branchId: string, viewer: { id: string;
       name: d.name,
       phone: seller ? undefined : (d.phone ?? undefined),
       balanceCents: seller ? 0 : d.balanceCents,
+      // A seller gets only what is left of the limit, which is enough for the warning
+      creditLimitCents: (seller ? creditLeft(limits.get(d.id), d.balanceCents) : limits.get(d.id)) ?? undefined,
+      owingSince: owing.get(d.id),
       createdAt: d.createdAt.toISOString(),
       updatedAt: d.updatedAt.toISOString(),
     })),

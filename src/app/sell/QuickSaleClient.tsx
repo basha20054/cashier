@@ -9,6 +9,8 @@ import { withNetworkTimeout } from "@/lib/net";
 import { enqueueSyncItem, saveOfflineInvoice, setOfflineCache } from "@/lib/offline-db";
 import BarcodeScanButton from "@/components/BarcodeScanButton";
 import BankProviderPicker from "@/components/BankProviderPicker";
+import CreditWarning from "@/components/CreditWarning";
+import { confirmOverLimit } from "@/lib/debtor";
 import type { PaymentProviderId } from "@/lib/payment-providers";
 import { createQuickSale } from "./actions";
 
@@ -68,7 +70,7 @@ export default function QuickSaleClient({
   branchName: string;
   cashierName: string;
   currency?: string;
-  debtors?: { id: string; name: string }[];
+  debtors?: { id: string; name: string; creditLeftCents: number | null }[];
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -212,6 +214,7 @@ export default function QuickSaleClient({
         return;
       }
       const chosenDebtor = debtors.find((d) => d.id === debtorId);
+      if (method === "DEBT" && !confirmOverLimit(chosenDebtor?.name ?? "", chosenDebtor?.creditLeftCents, totalCents, currency)) return;
       payId.current ??= newUuid();
       const uuid = payId.current;
       const payload = {
@@ -638,6 +641,9 @@ export default function QuickSaleClient({
                     ))}
                   </select>
                 )
+              )}
+              {confirm === "DEBT" && (
+                <CreditWarning left={debtors.find((d) => d.id === debtorId)?.creditLeftCents} amountCents={totalCents} currency={currency} />
               )}
               <div className="flex gap-2">
                 <button

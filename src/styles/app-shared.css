@@ -656,6 +656,66 @@
 .ck-glass .ck-header__top .ck-skel { background: rgba(var(--teal), 0.16); }
 @keyframes ckSkel { from { opacity: 0.55; } to { opacity: 1; } }
 
+/* Debt book: limit warning, late customers, WhatsApp statement */
+.ck-credit-warning {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgb(var(--red));
+  background: rgba(var(--red), 0.12);
+  border: 1px solid rgba(var(--red), 0.45);
+}
+.ck-badge--late { color: rgb(var(--red)); background: rgba(var(--red), 0.13); border: 1px solid rgba(var(--red), 0.35); white-space: nowrap; }
+.cashier-app .ck-glass .ck-card.is-late { border-color: rgba(var(--red), 0.45); }
+.cashier-app .ck-late-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  color: rgb(var(--red));
+  background: rgba(var(--red), 0.10);
+  border: 1px solid rgba(var(--red), 0.35);
+}
+.cashier-app .ck-late-filter.is-on { background: rgba(var(--red), 0.22); }
+.cashier-app .ck-wa-send {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  text-align: start;
+  text-decoration: none;
+  color: var(--ck-text);
+  background: linear-gradient(270deg, rgba(var(--emerald), 0.22), rgba(var(--emerald), 0.08)), var(--glass);
+  border: 1px solid rgba(var(--emerald), 0.42);
+  box-shadow: 0 14px 30px -16px rgba(var(--emerald), 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+}
+.cashier-app .ck-wa-send:active { transform: scale(0.98); }
+.ck-wa-send--off { opacity: 0.72; }
+.ck-wa-send__text { flex: 1; min-width: 0; }
+.ck-wa-send__text b { display: block; font-size: 14px; }
+.ck-wa-send__text small { font-size: 12px; color: var(--ck-text-muted); }
+.ck-debtor-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ck-debtor-form label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: var(--ck-text-muted); }
+.ck-debtor-form input { width: 100%; min-width: 0; text-align: left; }
+.ck-debtor-form > button, .ck-debtor-form > p { grid-column: 1 / -1; margin: 0; }
+.ck-debtor-form__left, .ck-debtor-form__note { font-size: 12px; font-weight: 700; }
+.ck-debtor-form__left { color: rgb(var(--emerald)); }
+.ck-debtor-form__left.is-out, .ck-debtor-form__note { color: rgb(var(--red)); }
+.ck-debtor-form__note.is-ok { color: rgb(var(--emerald)); }
+
 /* Products beside the cart / order when there is room */
 .ck-split { display: grid; gap: var(--ck-space-3); grid-template-columns: minmax(0, 1fr); }
 .ck-split > * { min-width: 0; }

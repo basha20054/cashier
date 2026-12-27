@@ -2,17 +2,27 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { formatMoney } from "@/lib/money";
+import { lateDays } from "@/lib/debtor";
+import { loadOwingSince } from "@/lib/debtor-insights";
 import AppShell from "@/components/AppShell";
+import { LateBadge } from "@/components/CreditWarning";
 import { createDebtor } from "./actions";
 
-export default async function DebtsPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
+export default async function DebtsPage({ searchParams }: { searchParams: Promise<{ e?: string; late?: string }> }) {
   const user = await requirePermission("invoices:read_all");
-  const { e } = await searchParams;
-  const debtors = await db.debtor.findMany({
+  const { e, late } = await searchParams;
+  const nowMs = new Date().getTime();
+  const [debtors, since] = await Promise.all([
+    db.debtor.findMany({
     where: { branchId: user.branchId },
     orderBy: [{ balanceCents: "asc" }, { updatedAt: "desc" }],
     include: { _count: { select: { entries: true } } },
-  });
+    }),
+    loadOwingSince(user.branchId),
+  ]);
+  const daysLate = new Map(debtors.map((d) => [d.id, lateDays(since.get(d.id), nowMs)]));
+  const lateCount = [...daysLate.values()].filter(Boolean).length;
+  const shown = late ? debtors.filter((d) => daysLate.get(d.id)) : debtors;
 
   const totalDebt = debtors.reduce((s, d) => s + (d.balanceCents < 0 ? d.balanceCents : 0), 0);
 
@@ -54,23 +64,30 @@ export default async function DebtsPage({ searchParams }: { searchParams: Promis
         </button>
       </form>
 
+      {lateCount > 0 && (
+        <Link href={late ? "/invoices/debts" : "/invoices/debts?late=1"} className={`ck-late-filter ${late ? "is-on" : ""}`}>
+          <span>زبائن متأخرون ({lateCount})</span>
+          <span>{late ? "عرض الكل" : "عرضهم"} ‹</span>
+        </Link>
+      )}
+
       {debtors.length === 0 ? (
         <div className="ck-card text-sm text-[#547276]">
           أضف أسماء الزبائن هنا أولاً لتتمكن من اختيارهم عند الدفع بـ «دين».
         </div>
       ) : (
         <div className="flex flex-col gap-2">
-          {debtors.map((d) => (
+          {shown.map((d) => (
             <Link
               key={d.id}
               href={`/invoices/debts/${d.id}`}
-              className="ck-card ck-card--interactive flex items-center justify-between gap-3"
+              className={`ck-card ck-card--interactive flex items-center justify-between gap-3 ${daysLate.get(d.id) ? "is-late" : ""}`}
             >
               <div className="min-w-0">
                 <b className="block truncate text-sm text-[#0b2a2e]">{d.name}</b>
                 <span className="text-xs text-[#547276]">
                   {d.phone ? <span dir="ltr">{d.phone} · </span> : null}
-                  {d._count.entries} حركة
+                  {d._count.entries} حركة <LateBadge days={daysLate.get(d.id)} />
                 </span>
               </div>
               <b className={`ck-num text-base ${d.balanceCents < 0 ? "text-[#c95224]" : "text-[#1c8a5f]"}`}>
