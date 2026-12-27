@@ -7,6 +7,7 @@ import AppShell from "@/components/AppShell";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import ConfirmButton from "@/app/menu/ConfirmButton";
 import UserForm from "./UserForm";
+import { AddMemberForm, MemberRoleForm } from "./MemberForms";
 import {
   approvePaymentRequest,
   deleteSubscriber,
@@ -67,7 +68,18 @@ export default async function UsersPage() {
   const nowMs = subscribers.reduce((m) => m, 0) || new Date().getTime();
   const nowDate = new Date(nowMs);
 
-  const activeCount = subscribers.filter((u) => u.active).length;
+  // One card per shop: the oldest manager is the main sign-in, the rest are listed inside it
+  const byBranch = new Map<string, typeof subscribers>();
+  for (const u of subscribers) byBranch.set(u.branch.id, [...(byBranch.get(u.branch.id) ?? []), u]);
+  const shops = [...byBranch.values()].map((users) => {
+    const oldestFirst = [...users].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+    const main = oldestFirst.find((u) => u.role === "ADMIN") ?? oldestFirst[0];
+    return { main, members: [main, ...oldestFirst.filter((u) => u.id !== main.id)] };
+  });
+  const activeDevices = (u: (typeof subscribers)[number]) =>
+    new Set(u.sessions.filter((x) => x.expiresAt >= nowDate).map((x) => x.deviceId ?? x.id)).size;
+
+  const activeCount = shops.filter((shop) => shop.main.active).length;
 
   return (
     <AppShell user={admin} title="إدارة المشتركين">
@@ -78,7 +90,7 @@ export default async function UsersPage() {
       <div className="grid grid-cols-3 gap-2">
         <div className="ck-card text-center">
           <div className="text-[11px] font-bold text-[#547276]">المشتركون</div>
-          <b className="ck-num text-xl text-[#0b888f]">{subscribers.length}</b>
+          <b className="ck-num text-xl text-[#0b888f]">{shops.length}</b>
         </div>
         <div className="ck-card text-center">
           <div className="text-[11px] font-bold text-[#547276]">الفعّالون</div>
@@ -86,7 +98,7 @@ export default async function UsersPage() {
         </div>
         <div className="ck-card text-center">
           <div className="text-[11px] font-bold text-[#547276]">الموقوفون</div>
-          <b className="ck-num text-xl text-[#d64545]">{subscribers.length - activeCount}</b>
+          <b className="ck-num text-xl text-[#d64545]">{shops.length - activeCount}</b>
         </div>
       </div>
 
@@ -228,7 +240,7 @@ export default async function UsersPage() {
 
       <div className="ck-section-head">
         <h2 className="ck-section-title">المستخدمون المسجلون</h2>
-        <span className="text-xs text-[#547276]">{subscribers.length} حساب</span>
+        <span className="text-xs text-[#547276]">{shops.length} محل · {subscribers.length} حساب</span>
       </div>
 
       {subscribers.length === 0 ? (
@@ -237,15 +249,15 @@ export default async function UsersPage() {
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          {subscribers.map((u) => {
+          {shops.map(({ main: u, members }) => {
             const biz = getBusinessConfig(u.branch.businessType);
             const daysJoined = Math.max(0, Math.floor((nowMs - u.createdAt.getTime()) / 86_400_000));
             const lastLog = u.logs[0]?.createdAt ?? null;
             const lastSess = u.sessions[0]?.createdAt ?? null;
             const lastUsed = lastLog && lastSess ? (lastLog > lastSess ? lastLog : lastSess) : (lastLog ?? lastSess);
-            const activeDeviceCount = new Set(
-              u.sessions.filter((s) => s.expiresAt >= nowDate).map((s) => s.deviceId ?? s.id),
-            ).size;
+            const activeDeviceCount = activeDevices(u);
+            const invoiceCount = members.reduce((sum, m) => sum + m._count.invoices, 0);
+            const canBeSeller = u.branch.businessType !== "DEBT_BOOK";
             return (
               <div key={u.id} className="ck-card flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-2">
@@ -265,7 +277,7 @@ export default async function UsersPage() {
                         المدة: {daysJoined === 0 ? "اليوم" : `${daysJoined} يوم`}
                       </span>
                       <span className="rounded-lg bg-[#f2fbf8] px-2 py-0.5">
-                        الاستخدام: <b className="ck-num text-[#0b888f]">{u._count.invoices}</b> فاتورة · <b className="ck-num text-[#0b888f]">{u._count.logs}</b> نشاط
+                        الاستخدام: <b className="ck-num text-[#0b888f]">{invoiceCount}</b> فاتورة · <b className="ck-num text-[#0b888f]">{u._count.logs}</b> نشاط
                       </span>
                       <span className="rounded-lg bg-[#f2fbf8] px-2 py-0.5">
                         آخر دخول/نشاط: {lastUsed ? <span dir="ltr">{fmtDateTime(lastUsed)}</span> : "لم يستخدم بعد"}
@@ -279,6 +291,7 @@ export default async function UsersPage() {
                     <form action={setUserActive}>
                       <input type="hidden" name="id" value={u.id} />
                       <input type="hidden" name="active" value={u.active ? "0" : "1"} />
+                      <input type="hidden" name="wholeShop" value="1" />
                       <button
                         className={`min-h-9 rounded-xl border px-3 text-xs font-bold ${
                           u.active
@@ -291,8 +304,9 @@ export default async function UsersPage() {
                     </form>
                     <form action={deleteSubscriber}>
                       <input type="hidden" name="id" value={u.id} />
+                      <input type="hidden" name="wholeShop" value="1" />
                       <ConfirmButton
-                        message={`هل أنت متأكد من حذف حساب «${u.branch.name}» (${u.username}) نهائياً؟`}
+                        message={`هل أنت متأكد من حذف محل «${u.branch.name}» وكل حساباته (${members.length}) نهائياً؟`}
                         className="min-h-9 rounded-xl border border-[#f5c6cf] bg-[#fde8ec] px-3 text-xs font-bold text-[#c0334d]"
                       >
                         حذف
@@ -329,19 +343,6 @@ export default async function UsersPage() {
                     <option value="ILS">₪ شيكل</option>
                     <option value="EUR">€ يورو</option>
                   </select>
-                  <label className="flex items-center gap-1 rounded-xl border border-[#d7ece7] bg-[#f2fbf8]/60 px-2 text-[11px] font-bold text-[#547276]">
-                    أجهزة:
-                    <input
-                      name="maxDevices"
-                      type="number"
-                      min={1}
-                      max={20}
-                      defaultValue={u.maxDevices}
-                      dir="ltr"
-                      aria-label="عدد الأجهزة المسموح بها"
-                      className="min-h-8 w-12 rounded-lg border border-[#d7ece7] bg-white px-1 text-center text-xs font-bold text-[#0b2a2e]"
-                    />
-                  </label>
                   <button className="min-h-10 rounded-xl bg-[#0b888f] px-3 text-xs font-bold text-white">
                     حفظ الخدمة
                   </button>
@@ -372,6 +373,54 @@ export default async function UsersPage() {
                     </button>
                   </form>
                 )}
+
+                <section className="flex flex-col gap-2 border-t border-[#d7ece7] pt-2.5" aria-label={`حسابات ${u.branch.name}`}>
+                  <h3 className="text-xs font-black text-[#0b2a2e]">حسابات المحل ({members.length})</h3>
+                  {members.map((m) => {
+                    const isMain = m.id === u.id;
+                    const online = activeDevices(m);
+                    return (
+                      <div key={m.id} className="flex flex-col gap-2 rounded-xl border border-[#d7ece7] bg-[#f2fbf8]/60 p-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
+                            <b className="text-[#0b2a2e]">{m.name}</b>
+                            <span dir="ltr" className="text-[#547276]">{m.username}</span>
+                            <span className="ck-badge ck-badge--info">{m.role === "WAITER" ? "بيّاع فقط" : "مدير وبيّاع"}</span>
+                            {!m.active && <span className="ck-badge ck-badge--unpaid">موقوف</span>}
+                          </div>
+                          {!isMain && (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {online > 0 && (
+                                <form action={revokeUserSessions}>
+                                  <input type="hidden" name="id" value={m.id} />
+                                  <button className="min-h-8 rounded-lg border border-[#d7ece7] px-2.5 text-[11px] font-bold text-[#547276]">تسجيل خروج ({online})</button>
+                                </form>
+                              )}
+                              <form action={setUserActive}>
+                                <input type="hidden" name="id" value={m.id} />
+                                <input type="hidden" name="active" value={m.active ? "0" : "1"} />
+                                <button className={`min-h-8 rounded-lg border px-2.5 text-[11px] font-bold ${m.active ? "border-[#ffc7ad] bg-[#fff0ea] text-[#c95224]" : "border-[#a9e5d7] bg-[#e8faf5] text-[#0b888f]"}`}>
+                                  {m.active ? "إيقاف" : "تفعيل"}
+                                </button>
+                              </form>
+                              <form action={deleteSubscriber}>
+                                <input type="hidden" name="id" value={m.id} />
+                                <ConfirmButton
+                                  message={`حذف حساب «${m.name}» (${m.username})؟ فواتيره القديمة بتضل محفوظة.`}
+                                  className="min-h-8 rounded-lg border border-[#f5c6cf] bg-[#fde8ec] px-2.5 text-[11px] font-bold text-[#c0334d]"
+                                >
+                                  حذف
+                                </ConfirmButton>
+                              </form>
+                            </div>
+                          )}
+                        </div>
+                        <MemberRoleForm id={m.id} role={m.role === "WAITER" ? "WAITER" : "ADMIN"} maxDevices={m.maxDevices} canBeSeller={canBeSeller} />
+                      </div>
+                    );
+                  })}
+                  <AddMemberForm branchId={u.branch.id} canBeSeller={canBeSeller} />
+                </section>
               </div>
             );
           })}

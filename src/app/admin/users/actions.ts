@@ -7,14 +7,29 @@ import { requirePermission } from "@/lib/auth";
 import { hashPassword } from "@/lib/password";
 import { SUBSCRIPTION_PLANS } from "@/lib/subscription";
 
+const usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9._-]{3,30}$/);
+const devicesSchema = z.coerce.number().int().min(1).max(20).default(1);
+
+/** A second sign-in for the same shop. ADMIN = manager who also sells, WAITER = seller only. */
+const memberSchema = z.object({
+  name: z.string().trim().min(2).max(60),
+  username: usernameSchema,
+  password: z.string().min(8).max(200),
+  role: z.enum(["ADMIN", "WAITER"]),
+  maxDevices: devicesSchema,
+});
+const MEMBER_ERROR = "تحقق من بيانات الحساب: الاسم، واسم دخول إنجليزي (3 أحرف فأكثر)، وكلمة مرور 8 أحرف فأكثر";
+const LEDGER_ERROR = "دفتر الديون ما فيه بيّاع لحال، لأن كل شاشاته للمدير. اختر «مدير وبيّاع»";
+
 const createSchema = z.object({
   name: z.string().trim().min(2).max(60),
   shopName: z.string().trim().max(60).optional(),
-  username: z.string().trim().toLowerCase().regex(/^[a-z0-9._-]{3,30}$/),
+  username: usernameSchema,
   password: z.string().min(8).max(200),
   businessType: z.enum(["RESTAURANT", "SHOP", "PRODUCE", "PHARMACY", "DEBT_BOOK", "CHARGING_POINT"]),
   currency: z.enum(["ILS", "EUR"]).default("ILS"),
-  maxDevices: z.coerce.number().int().min(1).max(20).default(1),
+  maxDevices: devicesSchema,
+  accountMode: z.enum(["ONE", "TWO"]).default("ONE"),
 });
 
 export type UserFormState = { error?: string; ok?: boolean } | undefined;
@@ -25,11 +40,27 @@ export async function createUser(_prev: UserFormState, fd: FormData): Promise<Us
   if (!parsed.success) {
     return { error: "تحقق من البيانات: الاسم، واسم دخول إنجليزي (3 أحرف فأكثر)، وكلمة مرور 8 أحرف فأكثر، ونوع الخدمة" };
   }
-  const { name, shopName, username, password, businessType, currency, maxDevices } = parsed.data;
+  const { name, shopName, username, password, businessType, currency, maxDevices, accountMode } = parsed.data;
   const branchName = shopName?.trim() || name;
+
+  let seller: z.infer<typeof memberSchema> | null = null;
+  if (accountMode === "TWO") {
+    if (businessType === "DEBT_BOOK") return { error: LEDGER_ERROR };
+    const sellerParsed = memberSchema.safeParse({
+      name: fd.get("sellerName"),
+      username: fd.get("sellerUsername"),
+      password: fd.get("sellerPassword"),
+      role: "WAITER",
+      maxDevices: fd.get("sellerMaxDevices") ?? 1,
+    });
+    if (!sellerParsed.success) return { error: `حساب البيّاع: ${MEMBER_ERROR}` };
+    seller = sellerParsed.data;
+    if (seller.username === username) return { error: "اسم دخول البيّاع لازم يكون غير اسم دخول المدير" };
+  }
 
   try {
     const passwordHash = await hashPassword(password);
+    const sellerHash = seller ? await hashPassword(seller.password) : null;
     await db.$transaction(async (tx) => {
       const branch = await tx.branch.create({
         data: { name: branchName, currency, businessType },
@@ -55,12 +86,117 @@ export async function createUser(_prev: UserFormState, fd: FormData): Promise<Us
           details: { username, shopName: branchName, businessType },
         },
       });
+      if (seller && sellerHash) {
+        const sellerUser = await tx.user.create({
+          data: {
+            branchId: branch.id,
+            name: seller.name,
+            username: seller.username,
+            role: "WAITER",
+            passwordHash: sellerHash,
+            maxDevices: seller.maxDevices,
+            grants: [],
+          },
+        });
+        await tx.activityLog.create({
+          data: {
+            branchId: branch.id,
+            userId: admin.id,
+            action: "MEMBER_CREATED",
+            entity: "User",
+            entityId: sellerUser.id,
+            details: { username: seller.username, role: "WAITER" },
+          },
+        });
+      }
     });
   } catch (e) {
     if ((e as { code?: string }).code === "P2002") return { error: "اسم الدخول مستخدم مسبقاً" };
     throw e;
   }
 
+  revalidatePath("/admin/users");
+  return { ok: true };
+}
+
+/** Adds another sign-in to an existing shop. */
+export async function addMember(_prev: UserFormState, fd: FormData): Promise<UserFormState> {
+  const admin = await requirePermission("users:manage");
+  const branchId = String(fd.get("branchId") ?? "");
+  const parsed = memberSchema.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return { error: MEMBER_ERROR };
+  const { name, username, password, role, maxDevices } = parsed.data;
+
+  const branch = await db.branch.findFirst({
+    where: { id: branchId, users: { some: { role: { not: "SUPER_ADMIN" }, deleted: false } } },
+    select: { id: true, businessType: true },
+  });
+  if (!branch) return { error: "المحل غير موجود" };
+  if (role === "WAITER" && branch.businessType === "DEBT_BOOK") return { error: LEDGER_ERROR };
+
+  try {
+    const passwordHash = await hashPassword(password);
+    await db.$transaction(async (tx) => {
+      const created = await tx.user.create({
+        data: { branchId: branch.id, name, username, role, passwordHash, maxDevices, grants: [] },
+      });
+      await tx.activityLog.create({
+        data: {
+          branchId: branch.id,
+          userId: admin.id,
+          action: "MEMBER_CREATED",
+          entity: "User",
+          entityId: created.id,
+          details: { username, role },
+        },
+      });
+    });
+  } catch (e) {
+    if ((e as { code?: string }).code === "P2002") return { error: "اسم الدخول مستخدم مسبقاً" };
+    throw e;
+  }
+  revalidatePath("/admin/users");
+  return { ok: true };
+}
+
+/** Changes what one sign-in may do. A shop always keeps at least one manager. */
+export async function updateMember(_prev: UserFormState, fd: FormData): Promise<UserFormState> {
+  const admin = await requirePermission("users:manage");
+  const parsed = z
+    .object({ id: z.string().min(1), role: z.enum(["ADMIN", "WAITER"]), maxDevices: devicesSchema })
+    .safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return { error: "بيانات غير صالحة" };
+  const { id, role, maxDevices } = parsed.data;
+
+  const error = await db.$transaction(async (tx) => {
+    const target = await tx.user.findUnique({
+      where: { id },
+      select: { role: true, branchId: true, deleted: true, branch: { select: { businessType: true } } },
+    });
+    if (!target || target.deleted || target.role === "SUPER_ADMIN") return "الحساب غير موجود";
+    // Two changes at once must not leave the shop without a manager
+    await tx.$queryRaw`SELECT id FROM "Branch" WHERE id = ${target.branchId} FOR UPDATE`;
+    if (role === "WAITER") {
+      if (target.branch.businessType === "DEBT_BOOK") return LEDGER_ERROR;
+      const otherManagers = await tx.user.count({
+        where: { branchId: target.branchId, role: "ADMIN", active: true, deleted: false, id: { not: id } },
+      });
+      if (otherManagers === 0) return "لازم يضل بالمحل مدير واحد فعّال على الأقل";
+    }
+    await tx.user.update({ where: { id }, data: { role, maxDevices } });
+    await tx.activityLog.create({
+      data: {
+        branchId: target.branchId,
+        userId: admin.id,
+        action: "MEMBER_UPDATED",
+        entity: "User",
+        entityId: id,
+        details: { from: target.role, to: role, maxDevices },
+      },
+    });
+    return null;
+  });
+  if (error) return { error };
   revalidatePath("/admin/users");
   return { ok: true };
 }
@@ -125,14 +261,24 @@ export async function setUserActive(fd: FormData): Promise<void> {
   const admin = await requirePermission("users:manage");
   const id = String(fd.get("id") ?? "");
   const active = fd.get("active") === "1";
+  const wholeShop = fd.get("wholeShop") === "1";
   if (!id || id === admin.id) return;
 
   const target = await db.user.findUnique({ where: { id }, select: { id: true, role: true, branchId: true } });
   if (!target || target.role === "SUPER_ADMIN") return;
 
   await db.$transaction([
-    db.user.update({ where: { id }, data: { active } }),
-    ...(!active ? [db.session.deleteMany({ where: { userId: id } })] : []),
+    // "wholeShop" stops every sign-in of the shop. Starting again only starts this one,
+    // so a seller who was stopped on purpose stays stopped.
+    ...(!active && wholeShop
+      ? [
+          db.user.updateMany({ where: { branchId: target.branchId, role: { not: "SUPER_ADMIN" } }, data: { active: false } }),
+          db.session.deleteMany({ where: { user: { branchId: target.branchId, role: { not: "SUPER_ADMIN" } } } }),
+        ]
+      : [
+          db.user.update({ where: { id }, data: { active } }),
+          ...(!active ? [db.session.deleteMany({ where: { userId: id } })] : []),
+        ]),
     db.activityLog.create({
       data: {
         branchId: target.branchId,
@@ -154,6 +300,27 @@ export async function deleteSubscriber(fd: FormData): Promise<void> {
   const target = await db.user.findUnique({ where: { id }, select: { id: true, role: true, branchId: true, username: true } });
   if (!target || target.role === "SUPER_ADMIN") return;
 
+  // Deleting the shop removes its other sign-ins first, then the main one
+  if (fd.get("wholeShop") === "1") {
+    const others = await db.user.findMany({
+      where: { branchId: target.branchId, id: { not: target.id }, role: { not: "SUPER_ADMIN" }, deleted: false },
+      select: { id: true, role: true, branchId: true, username: true },
+    });
+    for (const other of others) await removeUser(other, admin.id);
+  } else if (target.role === "ADMIN") {
+    const otherManagers = await db.user.count({
+      where: { branchId: target.branchId, role: "ADMIN", deleted: false, id: { not: target.id } },
+    });
+    if (otherManagers === 0) return;
+  }
+  await removeUser(target, admin.id);
+  revalidatePath("/admin/users");
+}
+
+async function removeUser(
+  target: { id: string; branchId: string; username: string },
+  adminId: string,
+): Promise<void> {
   await db.$transaction(async (tx) => {
     const [otherUsers, branchInvoices, userOrders, userInvoices] = await Promise.all([
       tx.user.count({ where: { branchId: target.branchId, id: { not: target.id } } }),
@@ -185,7 +352,7 @@ export async function deleteSubscriber(fd: FormData): Promise<void> {
       await tx.activityLog.create({
         data: {
           branchId: null,
-          userId: admin.id,
+          userId: adminId,
           action: "SUBSCRIBER_DELETED",
           entity: "User",
           entityId: target.id,
@@ -198,7 +365,7 @@ export async function deleteSubscriber(fd: FormData): Promise<void> {
       await tx.activityLog.create({
         data: {
           branchId: target.branchId,
-          userId: admin.id,
+          userId: adminId,
           action: "SUBSCRIBER_DELETED",
           entity: "User",
           entityId: target.id,
@@ -214,7 +381,7 @@ export async function deleteSubscriber(fd: FormData): Promise<void> {
       await tx.activityLog.create({
         data: {
           branchId: target.branchId,
-          userId: admin.id,
+          userId: adminId,
           action: "SUBSCRIBER_DELETED",
           entity: "User",
           entityId: target.id,
@@ -223,8 +390,6 @@ export async function deleteSubscriber(fd: FormData): Promise<void> {
       });
     }
   });
-
-  revalidatePath("/admin/users");
 }
 
 export async function generateActivationCode(fd: FormData) {
@@ -278,7 +443,8 @@ export async function approvePaymentRequest(fd: FormData) {
         },
       });
       await tx.user.updateMany({
-        where: { branchId: reqRow.branchId, deleted: false },
+        // Managers only: a stopped seller must not come back with a renewal
+        where: { branchId: reqRow.branchId, role: "ADMIN", deleted: false },
         data: { maxDevices: SUBSCRIPTION_PLANS[planKey].maxDevices, active: true },
       });
     }
@@ -315,7 +481,8 @@ export async function extendBranchSubscription(fd: FormData) {
     data: { isTrial: false, subscriptionPlan: plan, subscriptionEndDate: newEnd, isActive: true },
   });
   await db.user.updateMany({
-    where: { branchId, deleted: false },
+    // Managers only: a stopped seller must not come back with a renewal
+    where: { branchId, role: "ADMIN", deleted: false },
     data: { maxDevices: SUBSCRIPTION_PLANS[plan].maxDevices, active: true },
   });
   revalidatePath("/admin/users");
