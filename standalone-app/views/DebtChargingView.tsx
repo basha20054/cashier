@@ -17,6 +17,7 @@ const CHARGING_DEVICES = ["جوال", "لابتوب", "كشاف", "باور با
 
 export default function DebtChargingView({
   mode,
+  seller = false,
   debtors,
   entries,
   tickets,
@@ -32,6 +33,8 @@ export default function DebtChargingView({
   onCancelCharging,
 }: {
   mode: "DEBT_BOOK" | "CHARGING_POINT";
+  /** Sellers charge and sell. Debtors, balances and payments are the manager's. */
+  seller?: boolean;
   debtors: Debtor[];
   entries: DebtEntry[];
   tickets: ChargingTicket[];
@@ -206,52 +209,56 @@ export default function DebtChargingView({
 
   return (
     <div className="ck-stack" style={{ paddingBottom: 40 }}>
-      {/* زر عائم في أسفل يسار الشاشة */}
-      <button
-        type="button"
-        onClick={() => {
-          setErr("");
-          setAddDebtorOpen(true);
-        }}
-        style={{
-          position: "fixed",
-          left: 16,
-          bottom: "calc(var(--ck-nav-height) + var(--ck-safe-bottom) + 18px)",
-          zIndex: 40,
-          width: 64,
-          height: 64,
-          borderRadius: 999,
-          border: "3px solid var(--ck-surface)",
-          background: "linear-gradient(135deg, var(--ck-emerald-700), var(--ck-emerald-900))",
-          color: "#fff",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 2,
-          boxShadow: "0 10px 24px rgba(0,0,0,0.22)",
-        }}
-      >
-        <span style={{ fontSize: 20, lineHeight: 1, fontWeight: 800 }}>+</span>
-        <span style={{ fontSize: 10, fontWeight: 800, lineHeight: 1 }}>
-          {isCharging ? "إضافة مدين" : "إضافة زبون"}
-        </span>
-      </button>
+      {!seller && (
+        <>
+          {/* زر عائم في أسفل يسار الشاشة */}
+          <button
+            type="button"
+            onClick={() => {
+              setErr("");
+              setAddDebtorOpen(true);
+            }}
+            style={{
+              position: "fixed",
+              left: 16,
+              bottom: "calc(var(--ck-nav-height) + var(--ck-safe-bottom) + 18px)",
+              zIndex: 40,
+              width: 64,
+              height: 64,
+              borderRadius: 999,
+              border: "3px solid var(--ck-surface)",
+              background: "linear-gradient(135deg, var(--ck-emerald-700), var(--ck-emerald-900))",
+              color: "#fff",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 2,
+              boxShadow: "0 10px 24px rgba(0,0,0,0.22)",
+            }}
+          >
+            <span style={{ fontSize: 20, lineHeight: 1, fontWeight: 800 }}>+</span>
+            <span style={{ fontSize: 10, fontWeight: 800, lineHeight: 1 }}>
+              {isCharging ? "إضافة مدين" : "إضافة زبون"}
+            </span>
+          </button>
 
-      {/* إجمالي الديون */}
-      <div
-            className="ck-banner ck-banner--orange"
-            style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
-      >
-        <div>
-          <div style={{ fontSize: 12, opacity: 0.9 }}>إجمالي الديون المستحقة</div>
-          <b className="ck-num" style={{ fontSize: 28 }}>{formatMoney(totalDebt, currency)}</b>
-        </div>
-        <div style={{ padding: "6px 12px", borderRadius: 12, background: "rgba(var(--c), 0.16)", textAlign: "center" }}>
-          <div style={{ fontSize: 10 }}>{isCharging ? "المدينين" : "الزبائن"}</div>
-          <b className="ck-num" style={{ fontSize: 16 }}>{debtors.length}</b>
-        </div>
-      </div>
+          {/* إجمالي الديون */}
+          <div
+                className="ck-banner ck-banner--orange"
+                style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
+          >
+            <div>
+              <div style={{ fontSize: 12, opacity: 0.9 }}>إجمالي الديون المستحقة</div>
+              <b className="ck-num" style={{ fontSize: 28 }}>{formatMoney(totalDebt, currency)}</b>
+            </div>
+            <div style={{ padding: "6px 12px", borderRadius: 12, background: "rgba(var(--c), 0.16)", textAlign: "center" }}>
+              <div style={{ fontSize: 10 }}>{isCharging ? "المدينين" : "الزبائن"}</div>
+              <b className="ck-num" style={{ fontSize: 16 }}>{debtors.length}</b>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* زر شحن جديد / بيع حر */}
       <button
@@ -334,75 +341,79 @@ export default function DebtChargingView({
         </div>
       )}
 
-      {/* بحث */}
-      <input
-        type="search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder={isCharging ? "ابحث باسم المدين أو الجوال..." : "ابحث باسم الزبون أو رقم الجوال..."}
-        style={{ minHeight: 44, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 12px" }}
-      />
+      {!seller && (
+        <>
+          {/* بحث */}
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={isCharging ? "ابحث باسم المدين أو الجوال..." : "ابحث باسم الزبون أو رقم الجوال..."}
+            style={{ minHeight: 44, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 12px" }}
+          />
 
-      {/* قائمة الزبائن / المدينين */}
-      {filtered.length === 0 ? (
-        <div className="ck-card" style={{ textAlign: "center", fontSize: 13, color: "var(--ck-text-muted)" }}>
-          {debtors.length === 0 ? "اضغط على الزر الدائري بالأسفل لإضافة أول اسم." : "لا توجد نتائج."}
-        </div>
-      ) : (
-        <div className="ck-list">
-          {filtered.map((d) => {
-            const count = entries.filter((e) => e.debtorId === d.id).length;
-            return (
-              <div key={d.id} className="ck-card ck-stack ck-stack-sm">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
-                  <div onClick={() => setHistoryTargetId(d.id)} style={{ flex: 1, minWidth: 0, cursor: "pointer" }}>
-                    <b style={{ fontSize: 15, display: "block" }}>{d.name}</b>
-                    <span style={{ fontSize: 12, color: "var(--ck-text-muted)" }}>
-                      {d.phone ? <span dir="ltr">{d.phone} · </span> : null}
-                      {count} حركة
-                    </span>
+          {/* قائمة الزبائن / المدينين */}
+          {filtered.length === 0 ? (
+            <div className="ck-card" style={{ textAlign: "center", fontSize: 13, color: "var(--ck-text-muted)" }}>
+              {debtors.length === 0 ? "اضغط على الزر الدائري بالأسفل لإضافة أول اسم." : "لا توجد نتائج."}
+            </div>
+          ) : (
+            <div className="ck-list">
+              {filtered.map((d) => {
+                const count = entries.filter((e) => e.debtorId === d.id).length;
+                return (
+                  <div key={d.id} className="ck-card ck-stack ck-stack-sm">
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
+                      <div onClick={() => setHistoryTargetId(d.id)} style={{ flex: 1, minWidth: 0, cursor: "pointer" }}>
+                        <b style={{ fontSize: 15, display: "block" }}>{d.name}</b>
+                        <span style={{ fontSize: 12, color: "var(--ck-text-muted)" }}>
+                          {d.phone ? <span dir="ltr">{d.phone} · </span> : null}
+                          {count} حركة
+                        </span>
+                      </div>
+                      <b className="ck-num" style={{ fontSize: 17, color: d.balanceCents < 0 ? "var(--ck-payable-text)" : "var(--ck-success)" }}>
+                        {formatMoney(d.balanceCents, currency)}
+                      </b>
+                    </div>
+                    <div style={{ display: "grid", gridTemplateColumns: isCharging ? "1fr 1fr" : "1fr 1fr 1fr", gap: 6 }}>
+                      {!isCharging && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setErr("");
+                            setDebtTarget(d);
+                          }}
+                          style={{ minHeight: 38, borderRadius: 10, border: 0, background: "var(--ck-payable-bg)", color: "var(--ck-payable-text)", fontWeight: 800, fontSize: 12 }}
+                        >
+                          + تسجيل دين
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setErr("");
+                          setPayAmount("");
+                          setPayNote("");
+                          setPayTarget(d);
+                        }}
+                        style={{ minHeight: 38, borderRadius: 10, border: 0, background: "var(--ck-success-bg)", color: "var(--ck-success)", fontWeight: 800, fontSize: 12 }}
+                      >
+                        سداد
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHistoryTargetId(d.id)}
+                        style={{ minHeight: 38, borderRadius: 10, border: 0, background: "var(--ck-emerald-50)", color: "var(--ck-accent-strong)", fontWeight: 800, fontSize: 12 }}
+                      >
+                        السجل والفواتير
+                      </button>
+                    </div>
                   </div>
-                  <b className="ck-num" style={{ fontSize: 17, color: d.balanceCents < 0 ? "var(--ck-payable-text)" : "var(--ck-success)" }}>
-                    {formatMoney(d.balanceCents, currency)}
-                  </b>
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: isCharging ? "1fr 1fr" : "1fr 1fr 1fr", gap: 6 }}>
-                  {!isCharging && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setErr("");
-                        setDebtTarget(d);
-                      }}
-                      style={{ minHeight: 38, borderRadius: 10, border: 0, background: "var(--ck-payable-bg)", color: "var(--ck-payable-text)", fontWeight: 800, fontSize: 12 }}
-                    >
-                      + تسجيل دين
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setErr("");
-                      setPayAmount("");
-                      setPayNote("");
-                      setPayTarget(d);
-                    }}
-                    style={{ minHeight: 38, borderRadius: 10, border: 0, background: "var(--ck-success-bg)", color: "var(--ck-success)", fontWeight: 800, fontSize: 12 }}
-                  >
-                    سداد
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setHistoryTargetId(d.id)}
-                    style={{ minHeight: 38, borderRadius: 10, border: 0, background: "var(--ck-emerald-50)", color: "var(--ck-accent-strong)", fontWeight: 800, fontSize: 12 }}
-                  >
-                    السجل والفواتير
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
 
       {/* Modal: إضافة زبون / مدين */}

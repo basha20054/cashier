@@ -27,6 +27,8 @@ export type LocalAccount = {
   subscriptionEndDate?: string | null;
   isActive?: boolean;
   subscriptionSig?: string;
+  /** Highest invoice number in the shop. A seller only holds their own invoices. */
+  lastInvoiceNumber?: number;
   createdAt: string;
 };
 
@@ -70,6 +72,7 @@ export type AccountBackupPayload = {
 };
 
 export type MobileSnapshot = {
+  lastInvoiceNumber?: number;
   categories: Category[];
   products: Product[];
   tables: DiningTable[];

@@ -9,6 +9,9 @@ import { computeSubscriptionStatus } from "@/lib/subscription";
 
 const isUnique = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
 
+/** What a seller's app may change. Everything else belongs to the manager. */
+const SELLER_KINDS = new Set(["SALE", "TABLE_CREATE", "CHARGING_START"]);
+
 const saleSchema = z.object({
   clientUuid: z.string().uuid(),
   method: z.enum(["CASH", "DIGITAL", "DEBT"]),
@@ -44,6 +47,12 @@ export async function POST(req: Request) {
 
   const { kind, payload } = body;
 
+  // Not a 403: older app versions sign the user out on 403 and drop the sales still waiting.
+  // The change is refused here, and the next pull puts the app back in line with the server.
+  if (user.role === "WAITER" && !SELLER_KINDS.has(kind ?? "")) {
+    return mobileJson({ ok: false, skipped: true, error: "هذا التعديل للمدير فقط" });
+  }
+
   try {
     if (kind === "SALE") {
       const sub = computeSubscriptionStatus({
@@ -61,6 +70,21 @@ export async function POST(req: Request) {
       const data = parsed.data;
       const existing = await db.invoice.findUnique({ where: { clientUuid: data.clientUuid } });
       if (existing && existing.branchId === user.branchId) return mobileJson({ ok: true, invoiceId: existing.id });
+
+      if (user.role === "WAITER") {
+        // A seller's app has no costs, so take them from the products to keep the manager's profit right
+        const ids = data.items.flatMap((it) => (it.productId ? [it.productId] : []));
+        const products = await db.product.findMany({
+          where: { branchId: user.branchId, id: { in: ids } },
+          select: { id: true, costCents: true, stripsPerBox: true },
+        });
+        const byId = new Map(products.map((p) => [p.id, p]));
+        for (const it of data.items) {
+          const p = it.productId ? byId.get(it.productId) : undefined;
+          const isStrip = p && p.stripsPerBox > 1 && it.name.endsWith("(شريط)");
+          it.unitCostCents = !p ? 0 : isStrip ? Math.round(p.costCents / p.stripsPerBox) : p.costCents;
+        }
+      }
 
       const subtotal = data.items.reduce((s, it) => s + Math.round(it.qty * it.unitPriceCents), 0);
       const cogs = data.items.reduce((s, it) => s + Math.round(it.qty * it.unitCostCents), 0);

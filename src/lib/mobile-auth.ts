@@ -99,9 +99,14 @@ export async function authenticateMobileBearer(req: Request): Promise<MobileAuth
   };
 }
 
-export async function loadBranchSnapshot(branchId: string) {
+/**
+ * What one person's app may hold. A seller gets their own invoices and no costs, balances,
+ * expenses or purchases: data hidden only by the screen could still be read on the device.
+ */
+export async function loadBranchSnapshot(branchId: string, viewer: { id: string; role: Role }) {
+  const seller = viewer.role === "WAITER";
   const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
-  const [categories, products, tables, debtors, debtEntries, chargingTickets, invoices, expenses, purchases] =
+  const [categories, products, tables, debtors, debtEntries, chargingTickets, invoices, expenses, purchases, lastInvoice] =
     await Promise.all([
       db.category.findMany({ where: { branchId, deleted: false }, orderBy: { sortOrder: "asc" } }),
       db.product.findMany({ where: { branchId, deleted: false } }),
@@ -115,24 +120,26 @@ export async function loadBranchSnapshot(branchId: string) {
         },
       }),
       db.debtor.findMany({ where: { branchId }, orderBy: { updatedAt: "desc" } }),
-      db.debtEntry.findMany({ where: { branchId, createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take: 500 }),
+      seller ? [] : db.debtEntry.findMany({ where: { branchId, createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take: 500 }),
       db.chargingTicket.findMany({ where: { branchId, status: "CHARGING" }, orderBy: { createdAt: "desc" } }),
       db.invoice.findMany({
-        where: { branchId, createdAt: { gte: since } },
+        where: { branchId, createdAt: { gte: since }, ...(seller ? { createdById: viewer.id } : {}) },
         orderBy: { number: "desc" },
         take: 300,
         include: { items: true, payments: true },
       }),
-      db.expense.findMany({ where: { branchId, spentAt: { gte: since } }, orderBy: { spentAt: "desc" }, take: 200 }),
-      db.purchase.findMany({
+      seller ? [] : db.expense.findMany({ where: { branchId, spentAt: { gte: since } }, orderBy: { spentAt: "desc" }, take: 200 }),
+      seller ? [] : db.purchase.findMany({
         where: { branchId, purchasedAt: { gte: since } },
         orderBy: { purchasedAt: "desc" },
         take: 200,
         include: { supplier: { select: { name: true } } },
       }),
+      db.invoice.aggregate({ where: { branchId }, _max: { number: true } }),
     ]);
 
   return {
+    lastInvoiceNumber: lastInvoice._max.number ?? 0,
     categories: categories.map((c) => ({ id: c.id, accountId: branchId, name: c.name })),
     products: products.map((p) => ({
       id: p.id,
@@ -141,7 +148,7 @@ export async function loadBranchSnapshot(branchId: string) {
       name: p.name,
       unit: p.unit,
       priceCents: p.priceCents,
-      costCents: p.costCents,
+      costCents: seller ? 0 : p.costCents,
       stockQty: Number(p.stockQty),
       tracksStock: p.tracksStock,
       barcode: p.barcode ?? undefined,
@@ -172,8 +179,8 @@ export async function loadBranchSnapshot(branchId: string) {
       id: d.id,
       accountId: branchId,
       name: d.name,
-      phone: d.phone ?? undefined,
-      balanceCents: d.balanceCents,
+      phone: seller ? undefined : (d.phone ?? undefined),
+      balanceCents: seller ? 0 : d.balanceCents,
       createdAt: d.createdAt.toISOString(),
       updatedAt: d.updatedAt.toISOString(),
     })),
@@ -201,7 +208,7 @@ export async function loadBranchSnapshot(branchId: string) {
       number: i.number,
       tableName: i.tableName,
       totalCents: i.totalCents,
-      cogsCents: i.cogsCents,
+      cogsCents: seller ? 0 : i.cogsCents,
       method: i.payments[0]?.method ?? "CASH",
       provider: i.payments[0]?.provider ?? undefined,
       status: i.status,
@@ -210,7 +217,7 @@ export async function loadBranchSnapshot(branchId: string) {
         name: it.productName,
         qty: Number(it.qty),
         unitPriceCents: it.unitPriceCents,
-        unitCostCents: it.unitCostCents,
+        unitCostCents: seller ? 0 : it.unitCostCents,
       })),
       createdAt: i.createdAt.toISOString(),
     })),

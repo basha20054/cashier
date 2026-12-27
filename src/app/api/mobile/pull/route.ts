@@ -8,7 +8,9 @@ export async function GET(req: Request) {
   const auth = await authenticateMobileBearer(req);
   if (auth instanceof Response) return auth;
 
-  const snapshot = await loadBranchSnapshot(auth.branchId);
+  // "only=account" is the light check the app repeats to notice a role change
+  const accountOnly = new URL(req.url).searchParams.get("only") === "account";
+  const snapshot = accountOnly ? undefined : await loadBranchSnapshot(auth.branchId, auth);
   return mobileJson({
     account: {
       id: auth.branchId,

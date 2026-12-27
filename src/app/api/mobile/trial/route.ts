@@ -158,7 +158,7 @@ export async function POST(req: Request) {
     },
   });
 
-  const snapshot = await loadBranchSnapshot(result.branchId);
+  const snapshot = await loadBranchSnapshot(result.branchId, { id: result.userId, role: "ADMIN" });
 
   return mobileJson({
     token,

@@ -14,6 +14,7 @@ import {
 } from "./types";
 import {
   API_BASE,
+  canSend,
   formatMoney,
   getLocalSubscriptionStatus,
   getNextInvoiceNumber,
@@ -31,9 +32,13 @@ import TablesView from "./views/TablesView";
 import SellView from "./views/SellView";
 import DebtChargingView from "./views/DebtChargingView";
 import InvoicesView from "./views/InvoicesView";
+import MyInvoicesView from "./views/MyInvoicesView";
 import { MenuView, MoreView, PurchasesView } from "./views/MenuPurchasesMoreView";
 
 type Tab = "home" | "menu" | "sell" | "debts" | "invoices" | "purchases" | "more";
+
+const SELLER_TABS: readonly Tab[] = ["home", "sell", "invoices", "more"];
+const ROLE_CHECK_MS = 2 * 60 * 1000;
 
 /** Lets the tile light up for a moment before its screen opens */
 const TILE_FLASH_MS = 170;
@@ -41,7 +46,10 @@ const TILE_FLASH_MS = 170;
 export default function App() {
   const [splashDone, setSplashDone] = useState(false);
   const [db, setDb] = useState<LocalDB>(() => loadDB());
-  const [tab, setTab] = useState<Tab>("home");
+  const [wantedTab, setTab] = useState<Tab>("home");
+  // Set by the platform admin per account: a manager sees everything, a seller only sells
+  const isSeller = db.accounts.find((a) => a.id === db.activeAccountId)?.role === "WAITER";
+  const tab = isSeller && !SELLER_TABS.includes(wantedTab) ? "home" : wantedTab;
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [moreNotice, setMoreNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [showSubModal, setShowSubModal] = useState(false);
@@ -133,8 +141,9 @@ export default function App() {
       try {
         const current = loadDB();
         const allQueue = current.pendingSync ?? [];
-        const queue = allQueue.filter((q) => !q.accountId || q.accountId === activeId);
-        const otherQueues = allQueue.filter((q) => q.accountId && q.accountId !== activeId);
+        const me = current.accounts.find((a) => a.id === activeId);
+        const queue = allQueue.filter((q) => canSend(q, me));
+        const otherQueues = allQueue.filter((q) => !canSend(q, me));
         const remaining: PendingSyncItem[] = [];
         let blockedMsg: string | null = null;
 
@@ -194,7 +203,7 @@ export default function App() {
             };
             if (!cancelled && data.account && data.snapshot) {
               updateDb((prev) => {
-                const stillMine = (prev.pendingSync ?? []).some((q) => !q.accountId || q.accountId === activeId);
+                const stillMine = (prev.pendingSync ?? []).some((q) => canSend(q, prev.accounts.find((a) => a.id === activeId)));
                 if (stillMine) return prev;
                 return mergeSnapshotIntoDB(prev, data.account!, data.snapshot!);
               });
@@ -216,6 +225,55 @@ export default function App() {
       window.removeEventListener("online", onOnline);
     };
   }, [db.activeAccountId, db.authToken, db.pendingSync?.length]);
+
+  // The admin can change a person's role or stop them at any time, so ask now and then
+  useEffect(() => {
+    const token = db.authToken;
+    const activeId = db.activeAccountId;
+    if (!token || !activeId) return;
+    let cancelled = false;
+    let busy = false;
+
+    const get = async (query: string) => {
+      const res = await fetch(`${API_BASE}/api/mobile/pull${query}`, { headers: { Authorization: `Bearer ${token}` } });
+      const data = (await res.json().catch(() => ({}))) as { account?: LocalAccount; snapshot?: MobileSnapshot; error?: string };
+      return { status: res.status, ...data };
+    };
+    const check = async () => {
+      if (busy || cancelled || document.hidden || !navigator.onLine) return;
+      busy = true;
+      try {
+        const light = await get("?only=account");
+        if (cancelled) return;
+        if (light.status === 401) {
+          setAuthNotice(light.error || "تم إيقاف الحساب أو انتهت صلاحيته.");
+          updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
+          return;
+        }
+        const mine = loadDB().accounts.find((a) => a.id === activeId);
+        if (!light.account || !mine || (light.account.role ?? "ADMIN") === (mine.role ?? "ADMIN")) return;
+        const full = await get("");
+        if (cancelled || !full.account || !full.snapshot) return;
+        // Open table orders live on this device only, so keep them
+        updateDb((prev) => ({ ...mergeSnapshotIntoDB(prev, full.account!, full.snapshot!), tables: prev.tables }));
+      } catch {
+        // Offline: keep working and ask again later
+      } finally {
+        busy = false;
+      }
+    };
+
+    const id = window.setInterval(() => void check(), ROLE_CHECK_MS);
+    const onShow = () => void check();
+    window.addEventListener("focus", onShow);
+    document.addEventListener("visibilitychange", onShow);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+      window.removeEventListener("focus", onShow);
+      document.removeEventListener("visibilitychange", onShow);
+    };
+  }, [db.activeAccountId, db.authToken]);
 
   const account = db.accounts.find((a) => a.id === db.activeAccountId) ?? null;
 
@@ -342,7 +400,8 @@ export default function App() {
   };
 
   const today = todayYmd();
-  const todayPaid = accInvoices.filter((i) => i.createdAt.slice(0, 10) === today && i.method !== "DEBT");
+  const todayInvoices = accInvoices.filter((i) => i.createdAt.slice(0, 10) === today);
+  const todayPaid = todayInvoices.filter((i) => i.method !== "DEBT");
   const todaySales = todayPaid.reduce((s, i) => s + i.totalCents, 0);
   const todayCogs = todayPaid.reduce((s, i) => s + i.cogsCents, 0);
   const todayExpenses = accExpenses.filter((e) => e.spentAt.slice(0, 10) === today).reduce((s, e) => s + e.amountCents, 0);
@@ -350,13 +409,14 @@ export default function App() {
   const todayCash = todayPaid.filter((i) => i.method === "CASH").reduce((s, i) => s + i.totalCents, 0);
   const todayDigital = todayPaid.filter((i) => i.method === "DIGITAL").reduce((s, i) => s + i.totalCents, 0);
   const totalDebtDue = accDebtors.reduce((s, d) => s + (d.balanceCents < 0 ? Math.abs(d.balanceCents) : 0), 0);
+  const homeInvoices = isSeller ? todayInvoices : accInvoices;
   const isHomeHero = tab === "home" && !isRestaurant && !isLedgerOnly;
 
   const pageTitle =
     tab === "menu" ? (isRestaurant ? "المنيو" : "الأصناف")
       : tab === "sell" ? "بيع سريع"
         : tab === "debts" ? "دفتر الديون"
-          : tab === "invoices" ? "الفواتير"
+          : tab === "invoices" ? (isSeller ? "فواتيري اليوم" : "الفواتير")
             : tab === "purchases" ? "المشتريات والمصاريف"
               : tab === "more" ? "المزيد"
                 : isRestaurant ? "الطاولات"
@@ -364,7 +424,7 @@ export default function App() {
                     : isDebtBook ? "دفتر الديون"
                       : account.shopName;
 
-  const navItems: { id: Tab; label: string; icon: NavIconId }[] = isLedgerOnly
+  const allNavItems: { id: Tab; label: string; icon: NavIconId }[] = isLedgerOnly
     ? [
         { id: "home", label: isCharging ? "نقطة الشحن" : "دفتر الديون", icon: "invoices" },
         { id: "invoices", label: "الفواتير", icon: "invoices" },
@@ -384,6 +444,8 @@ export default function App() {
           { id: "invoices", label: "الفواتير", icon: "invoices" },
           { id: "more", label: "المزيد", icon: "more" },
         ];
+  // Same bar as the website: a seller has no items or full invoices tab
+  const navItems = isSeller ? allNavItems.filter((it) => it.id !== "menu" && it.id !== "invoices") : allNavItems;
 
   return (
     <>
@@ -447,7 +509,7 @@ export default function App() {
               <>
                 <div className="ck-stats">
                   <div className="ck-stat ck-stat--sales">
-                    <span className="ck-stat__label ck-hero__label">مبيعات اليوم</span>
+                    <span className="ck-stat__label ck-hero__label">{isSeller ? "مبيعاتي اليوم" : "مبيعات اليوم"}</span>
                     <span className="ck-hero__amount">{formatMoney(todaySales, account.currency)}</span>
                   </div>
                   <div className="ck-stat ck-stat--cash">
@@ -459,8 +521,10 @@ export default function App() {
                     <span className="ck-stat__value ck-num">{formatMoney(todayDigital, account.currency)}</span>
                   </div>
                   <div className="ck-stat ck-stat--profit">
-                    <span className="ck-stat__label">صافي الربح</span>
-                    <span className="ck-stat__value ck-num">{formatMoney(todayProfit, account.currency)}</span>
+                    <span className="ck-stat__label">{isSeller ? "الفواتير" : "صافي الربح"}</span>
+                    <span className="ck-stat__value ck-num">
+                      {isSeller ? todayInvoices.length : formatMoney(todayProfit, account.currency)}
+                    </span>
                   </div>
                 </div>
               </>
@@ -578,6 +642,7 @@ export default function App() {
           )}
           {tab === "home" && isRestaurant && (
             <TablesView
+              canDelete={!isSeller}
               tables={accTables}
               categories={accCategories}
               products={accProducts}
@@ -648,6 +713,7 @@ export default function App() {
 
           {tab === "home" && isLedgerOnly && (
             <DebtChargingView
+              seller={isSeller}
               mode={account.businessType as "DEBT_BOOK" | "CHARGING_POINT"}
               debtors={accDebtors}
               entries={accEntries}
@@ -800,29 +866,33 @@ export default function App() {
                     <span className="ck-tile__hint">فاتورة فورية</span>
                   </button>
 
-                  <button type="button" onClick={(e) => openTile(e.currentTarget, "purchases")} className="ck-tile ck-tile--purchase">
-                    <span className="ck-tile__icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="9" cy="20" r="1.5" />
-                        <circle cx="18" cy="20" r="1.5" />
-                        <path d="M3 4h2l2.4 11h11l2-8H6.5" />
-                      </svg>
-                    </span>
-                    <span className="ck-tile__title">المشتريات</span>
-                    <span className="ck-tile__hint">موردين ومصاريف</span>
-                  </button>
+                  {!isSeller && (
+                    <>
+                    <button type="button" onClick={(e) => openTile(e.currentTarget, "purchases")} className="ck-tile ck-tile--purchase">
+                      <span className="ck-tile__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="9" cy="20" r="1.5" />
+                          <circle cx="18" cy="20" r="1.5" />
+                          <path d="M3 4h2l2.4 11h11l2-8H6.5" />
+                        </svg>
+                      </span>
+                      <span className="ck-tile__title">المشتريات</span>
+                      <span className="ck-tile__hint">موردين ومصاريف</span>
+                    </button>
 
-                  <button type="button" onClick={(e) => openTile(e.currentTarget, "debts")} className="ck-tile ck-tile--menu">
-                    <span className="ck-tile__icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                        <path d="M9 8h6M9 12h4" />
-                      </svg>
-                    </span>
-                    <span className="ck-tile__title">دفتر الديون</span>
-                    <span className="ck-tile__hint">{formatMoney(totalDebtDue, account.currency)}</span>
-                  </button>
+                    <button type="button" onClick={(e) => openTile(e.currentTarget, "debts")} className="ck-tile ck-tile--menu">
+                      <span className="ck-tile__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                          <path d="M9 8h6M9 12h4" />
+                        </svg>
+                      </span>
+                      <span className="ck-tile__title">دفتر الديون</span>
+                      <span className="ck-tile__hint">{formatMoney(totalDebtDue, account.currency)}</span>
+                    </button>
+                    </>
+                  )}
 
                   <button type="button" onClick={(e) => openTile(e.currentTarget, "invoices")} className="ck-tile ck-tile--debts">
                     <span className="ck-tile__icon" aria-hidden="true">
@@ -831,26 +901,26 @@ export default function App() {
                         <path d="M9 8h6M9 12h6" />
                       </svg>
                     </span>
-                    <span className="ck-tile__title">الفواتير</span>
-                    <span className="ck-tile__hint">{accInvoices.length} فاتورة</span>
+                    <span className="ck-tile__title">{isSeller ? "فواتيري اليوم" : "الفواتير"}</span>
+                    <span className="ck-tile__hint">{isSeller ? todayInvoices.length : accInvoices.length} فاتورة</span>
                   </button>
                 </div>
               </section>
 
               <section>
                 <div className="ck-section-head">
-                  <h2 className="ck-section-title">الفواتير</h2>
+                  <h2 className="ck-section-title">{isSeller ? "فواتيري اليوم" : "الفواتير"}</h2>
                   <button type="button" onClick={() => setTab("invoices")} className="ck-section-link" style={{ border: 0, background: "none" }}>
                     عرض الكل ‹
                   </button>
                 </div>
-                {accInvoices.length === 0 ? (
+                {homeInvoices.length === 0 ? (
                   <div className="ck-card" style={{ textAlign: "center", fontSize: 13, color: "var(--ck-text-muted)" }}>
                     لا توجد فواتير بعد
                   </div>
                 ) : (
                   <div className="ck-stack ck-stack-sm">
-                    {accInvoices.slice(0, 5).map((inv) => (
+                    {homeInvoices.slice(0, 5).map((inv) => (
                       <button
                         key={inv.id}
                         type="button"
@@ -1103,7 +1173,11 @@ export default function App() {
             />
           )}
 
-          {tab === "invoices" && (
+          {tab === "invoices" && isSeller && (
+            <MyInvoicesView invoices={todayInvoices} shopName={account.shopName} currency={account.currency} />
+          )}
+
+          {tab === "invoices" && !isSeller && (
             <InvoicesView
               businessType={account.businessType}
               shopName={account.shopName}
@@ -1155,7 +1229,7 @@ export default function App() {
           {tab === "more" && (
             <MoreView
               account={account}
-              pendingSyncCount={(db.pendingSync ?? []).filter((q) => !q.accountId || q.accountId === accId).length}
+              pendingSyncCount={(db.pendingSync ?? []).filter((q) => canSend(q, account)).length}
               statusNotice={moreNotice}
               onClearNotice={() => setMoreNotice(null)}
               onSwitchAccount={() => {
@@ -1163,9 +1237,11 @@ export default function App() {
                 setMoreNotice(null);
                 updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
               }}
-              onOpenPurchases={isLedgerOnly ? undefined : () => setTab("purchases")}
-              onOpenDebts={isLedgerOnly ? undefined : () => setTab("debts")}
-              onOpenSubscription={() => setShowSubModal(true)}
+              onOpenPurchases={isLedgerOnly || isSeller ? undefined : () => setTab("purchases")}
+              onOpenDebts={isLedgerOnly || isSeller ? undefined : () => setTab("debts")}
+              onOpenSubscription={isSeller ? undefined : () => setShowSubModal(true)}
+              onOpenMyInvoices={isSeller ? () => setTab("invoices") : undefined}
+              canBackup={!isSeller}
               onExportBackup={async () => {
                 const filename = `cashier-${account.username || accId.slice(0, 6)}-${todayYmd()}.json`;
                 const backupPayload: AccountBackupPayload = {

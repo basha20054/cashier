@@ -552,6 +552,8 @@ export function MoreView({
   onOpenPurchases,
   onOpenDebts,
   onOpenSubscription,
+  onOpenMyInvoices,
+  canBackup = true,
   onExportBackup,
   onImportBackup,
 }: {
@@ -563,6 +565,8 @@ export function MoreView({
   onOpenPurchases?: () => void;
   onOpenDebts?: () => void;
   onOpenSubscription?: () => void;
+  onOpenMyInvoices?: () => void;
+  canBackup?: boolean;
   onExportBackup: () => void;
   onImportBackup: (rawJson: string) => void;
 }) {
@@ -636,6 +640,18 @@ export function MoreView({
         </button>
       )}
 
+      {onOpenMyInvoices && (
+        <button
+          type="button"
+          onClick={onOpenMyInvoices}
+          className="ck-card ck-card--interactive"
+          style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", textAlign: "start", fontWeight: 800 }}
+        >
+          <span>فواتيري اليوم</span>
+          <span>‹</span>
+        </button>
+      )}
+
       {onOpenDebts && (
         <button
           type="button"
@@ -660,42 +676,46 @@ export function MoreView({
         </button>
       )}
 
-      <button
-        type="button"
-        onClick={onExportBackup}
-        className="ck-card ck-card--interactive"
-        style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", textAlign: "start", fontWeight: 800 }}
-      >
-        <span>نسخ احتياطي للبيانات (JSON)</span>
-        <span>⬇</span>
-      </button>
+      {canBackup && (
+        <>
+          <button
+            type="button"
+            onClick={onExportBackup}
+            className="ck-card ck-card--interactive"
+            style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", textAlign: "start", fontWeight: 800 }}
+          >
+            <span>نسخ احتياطي للبيانات (JSON)</span>
+            <span>⬇</span>
+          </button>
 
-      <input
-        ref={fileRef}
-        type="file"
-        accept=".json,application/json"
-        style={{ display: "none" }}
-        onChange={async (e) => {
-          const file = e.target.files?.[0];
-          e.target.value = "";
-          if (!file) return;
-          try {
-            const text = await file.text();
-            onImportBackup(text);
-          } catch {
-            window.alert("تعذر قراءة الملف المختار.");
-          }
-        }}
-      />
-      <button
-        type="button"
-        onClick={() => fileRef.current?.click()}
-        className="ck-card ck-card--interactive"
-        style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", textAlign: "start", fontWeight: 800 }}
-      >
-        <span>استرجاع نسخة احتياطية (JSON)</span>
-        <span>⬆</span>
-      </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".json,application/json"
+            style={{ display: "none" }}
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              try {
+                const text = await file.text();
+                onImportBackup(text);
+              } catch {
+                window.alert("تعذر قراءة الملف المختار.");
+              }
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            className="ck-card ck-card--interactive"
+            style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", textAlign: "start", fontWeight: 800 }}
+          >
+            <span>استرجاع نسخة احتياطية (JSON)</span>
+            <span>⬆</span>
+          </button>
+        </>
+      )}
 
       <button
         type="button"

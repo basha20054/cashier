@@ -103,7 +103,7 @@ export async function POST(req: Request) {
     data: { branchId: user.branchId, userId: user.id, action: "MOBILE_LOGIN", entity: "auth", entityId: username },
   });
 
-  const snapshot = await loadBranchSnapshot(user.branchId);
+  const snapshot = await loadBranchSnapshot(user.branchId, user);
 
   return mobileJson({
     token,

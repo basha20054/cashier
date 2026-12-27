@@ -17,6 +17,7 @@ export default function TablesView({
   products,
   debtors,
   currency,
+  canDelete,
   onAddTable,
   onDeleteTable,
   onUpdateTableItems,
@@ -28,6 +29,7 @@ export default function TablesView({
   products: Product[];
   debtors: Debtor[];
   currency: CurrencyCode;
+  canDelete: boolean;
   onAddTable: (name: string) => void;
   onDeleteTable: (tableId: string) => void;
   onUpdateTableItems: (tableId: string, items: DiningTable["items"]) => void;
@@ -387,7 +389,7 @@ export default function TablesView({
                   <p className="ck-table__meta">{st.label}</p>
                   <span className="ck-table__amount ck-num">{total > 0 ? formatMoney(total, currency) : "—"}</span>
                 </button>
-                {t.items.length === 0 && (
+                {canDelete && t.items.length === 0 && (
                   <button
                     type="button"
                     onClick={() => onDeleteTable(t.id)}

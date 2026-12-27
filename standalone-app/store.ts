@@ -1,4 +1,4 @@
-import type { LocalDB, LocalAccount, MobileSnapshot, CurrencyCode } from "./types";
+import type { LocalDB, LocalAccount, MobileSnapshot, CurrencyCode, PendingSyncItem } from "./types";
 
 export const API_BASE = "https://cashier-pied.vercel.app";
 const STORAGE_KEY = "cashier_standalone_db_v1";
@@ -65,7 +65,7 @@ export function mergeSnapshotIntoDB(
   const otherAccounts = db.accounts.filter((a) => a.id !== accId);
   return {
     ...db,
-    accounts: [...otherAccounts, account],
+    accounts: [...otherAccounts, { ...account, lastInvoiceNumber: snapshot.lastInvoiceNumber }],
     activeAccountId: accId,
     authToken: extra?.authToken !== undefined ? extra.authToken : db.authToken,
     deviceId: extra?.deviceId !== undefined ? extra.deviceId : db.deviceId,
@@ -160,9 +160,18 @@ export function fmtDateTime(iso: string): string {
   }).format(new Date(iso));
 }
 
+const SELLER_KINDS: readonly PendingSyncItem["kind"][] = ["SALE", "TABLE_CREATE", "CHARGING_START"];
+
+/** Changes this person can send. On a shared device the manager's changes wait for the manager. */
+export function canSend(item: PendingSyncItem, account: LocalAccount | undefined): boolean {
+  if (item.accountId && item.accountId !== account?.id) return false;
+  return account?.role !== "WAITER" || SELLER_KINDS.includes(item.kind);
+}
+
 export function getNextInvoiceNumber(db: LocalDB, accountId: string): number {
   const nums = db.invoices.filter((i) => i.accountId === accountId).map((i) => i.number);
-  return nums.length === 0 ? 1 : Math.max(...nums) + 1;
+  const last = db.accounts.find((a) => a.id === accountId)?.lastInvoiceNumber ?? 0;
+  return Math.max(last, ...nums) + 1;
 }
 
 export type LocalSubscriptionState = "ACTIVE" | "EXPIRING_SOON" | "GRACE_PERIOD" | "READ_ONLY" | "SUSPENDED";
