@@ -132,7 +132,11 @@ struct CashierWebView: UIViewRepresentable {
                 let filename = (dict["filename"] as? String) ?? "cashier-backup.json"
                 let content = (dict["content"] as? String) ?? "{}"
                 let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
-                try? content.write(to: tempURL, atomically: true, encoding: .utf8)
+                if let base64 = dict["base64"] as? String, let data = Data(base64Encoded: base64) {
+                    try? data.write(to: tempURL, options: .atomic)
+                } else {
+                    try? content.write(to: tempURL, atomically: true, encoding: .utf8)
+                }
 
                 DispatchQueue.main.async {
                     guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,

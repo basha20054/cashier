@@ -1,16 +1,9 @@
 import ExcelJS from "exceljs";
 import { db } from "@/lib/db";
-import { addDays, fmtDateTime, startOfDay, TZ } from "@/lib/time";
+import { EXPORT_TYPES, type ExportType } from "@/lib/export-types";
+import { addDays, fmtDateTime, startOfDay, todayYmd, TZ } from "@/lib/time";
 
-export const EXPORT_TYPES = {
-  invoices: "الفواتير",
-  sales: "المبيعات اليومية",
-  purchases: "المشتريات",
-  expenses: "المصروفات",
-  payments: "طرق الدفع",
-  full: "التقرير المالي الشامل",
-} as const;
-export type ExportType = keyof typeof EXPORT_TYPES;
+export { EXPORT_TYPES, type ExportType };
 
 export type InvoiceRow = { number: number; createdAt: Date; tableName: string; cashier: string; methods: string; status: "PAID" | "VOID"; totalCents: number; cogsCents: number; cashCents: number; digitalCents: number };
 export type PurchaseRow = { purchasedAt: Date; supplier: string; method: "CASH" | "DIGITAL" | "DEBT"; notes: string; items: { name: string; qty: number; unitCostCents: number; totalCents: number }[] };
@@ -228,4 +221,26 @@ export async function loadExportData(branchId: string, type: ExportType, from: s
     })),
     expenses: expenses.map((e) => ({ spentAt: e.spentAt, title: e.title, amountCents: e.amountCents, notes: e.notes ?? "" })),
   };
+}
+
+const ymd = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
+
+/** The Excel download asked for by type, from and to. The caller checks who is asking. */
+export async function exportResponse(branchId: string, sp: URLSearchParams, headers: Record<string, string> = {}): Promise<Response> {
+  const type = sp.get("type") as ExportType;
+  if (!(type in EXPORT_TYPES)) return Response.json({ error: "invalid type" }, { status: 400, headers });
+  const from = ymd(sp.get("from")) ?? todayYmd();
+  const to = ymd(sp.get("to")) ?? from;
+  if (to < from) return Response.json({ error: "invalid range" }, { status: 400, headers });
+  if (addDays(from, 366) < to) return Response.json({ error: "range too long (max one year)" }, { status: 400, headers });
+
+  const file = await buildWorkbook(type, await loadExportData(branchId, type, from, to));
+  return new Response(new Uint8Array(file), {
+    headers: {
+      ...headers,
+      "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Disposition": `attachment; filename="cashier-${type}-${from}_${to}.xlsx"`,
+      "Cache-Control": "no-store",
+    },
+  });
 }

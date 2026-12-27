@@ -116,6 +116,8 @@ export type DiningTable = {
   name: string;
   status: TableStatus;
   items: { productId: string; name: string; qty: number; unitPriceCents: number }[];
+  /** The open order was entered on this device. The server does not have it. */
+  localOrder?: boolean;
 };
 
 export type InvoiceItem = {

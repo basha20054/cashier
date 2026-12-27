@@ -32,11 +32,12 @@ import { SubscriptionModal } from "./views/SubscriptionModal";
 import TablesView from "./views/TablesView";
 import SellView from "./views/SellView";
 import DebtChargingView from "./views/DebtChargingView";
+import ReportsView from "./views/ReportsView";
 import InvoicesView from "./views/InvoicesView";
 import MyInvoicesView from "./views/MyInvoicesView";
 import { MenuView, MoreView, PurchasesView } from "./views/MenuPurchasesMoreView";
 
-type Tab = "home" | "menu" | "sell" | "debts" | "invoices" | "purchases" | "more";
+type Tab = "home" | "menu" | "sell" | "debts" | "invoices" | "purchases" | "reports" | "more";
 
 const SELLER_TABS: readonly Tab[] = ["home", "sell", "invoices", "more"];
 const ROLE_CHECK_MS = 2 * 60 * 1000;
@@ -255,8 +256,7 @@ export default function App() {
         if (!light.account || !mine || (light.account.role ?? "ADMIN") === (mine.role ?? "ADMIN")) return;
         const full = await get("");
         if (cancelled || !full.account || !full.snapshot) return;
-        // Open table orders live on this device only, so keep them
-        updateDb((prev) => ({ ...mergeSnapshotIntoDB(prev, full.account!, full.snapshot!), tables: prev.tables }));
+        updateDb((prev) => mergeSnapshotIntoDB(prev, full.account!, full.snapshot!));
       } catch {
         // Offline: keep working and ask again later
       } finally {
@@ -305,6 +305,7 @@ export default function App() {
   const isCharging = account.businessType === "CHARGING_POINT";
   const isLedgerOnly = isDebtBook || isCharging;
 
+  const pendingCount = (db.pendingSync ?? []).filter((q) => canSend(q, account)).length;
   const accCategories = db.categories.filter((c) => c.accountId === accId);
   const accProducts = db.products.filter((p) => p.accountId === accId);
   const accTables = db.tables.filter((t) => t.accountId === accId);
@@ -435,6 +436,7 @@ export default function App() {
         : tab === "debts" ? "دفتر الديون"
           : tab === "invoices" ? (isSeller ? "فواتيري اليوم" : "الفواتير")
             : tab === "purchases" ? "المشتريات والمصاريف"
+              : tab === "reports" ? "التقارير"
               : tab === "more" ? "المزيد"
                 : isRestaurant ? "الطاولات"
                   : isCharging ? "دفتر نقطة شحن"
@@ -691,14 +693,14 @@ export default function App() {
                 updateDb((prev) => ({
                   ...prev,
                   tables: prev.tables.map((t) =>
-                    t.id === tid ? { ...t, items, status: items.length === 0 ? "AVAILABLE" : "OCCUPIED" } : t,
+                    t.id === tid ? { ...t, items, status: items.length === 0 ? "AVAILABLE" : "OCCUPIED", localOrder: items.length > 0 } : t,
                   ),
                 }))
               }
               onSetTableStatus={(tid, status) =>
                 updateDb((prev) => ({
                   ...prev,
-                  tables: prev.tables.map((t) => (t.id === tid ? { ...t, status } : t)),
+                  tables: prev.tables.map((t) => (t.id === tid ? { ...t, status, localOrder: t.items.length > 0 } : t)),
                 }))
               }
               onPayTable={(tid, method, provider, debtorId) => {
@@ -722,7 +724,7 @@ export default function App() {
                 });
                 updateDb((prev) => ({
                   ...prev,
-                  tables: prev.tables.map((t) => (t.id === tid ? { ...t, items: [], status: "AVAILABLE" } : t)),
+                  tables: prev.tables.map((t) => (t.id === tid ? { ...t, items: [], status: "AVAILABLE", localOrder: false } : t)),
                 }));
               }}
             />
@@ -1204,6 +1206,8 @@ export default function App() {
               expenses={accExpenses}
               purchases={accPurchases}
               currency={account.currency}
+              authToken={db.authToken}
+              pendingCount={pendingCount}
               onAddExpense={(title, amountCents) =>
                 updateDb((prev) => ({
                   ...prev,
@@ -1245,10 +1249,12 @@ export default function App() {
             />
           )}
 
+          {tab === "reports" && <ReportsView token={db.authToken} pendingCount={pendingCount} />}
+
           {tab === "more" && (
             <MoreView
               account={account}
-              pendingSyncCount={(db.pendingSync ?? []).filter((q) => canSend(q, account)).length}
+              pendingSyncCount={pendingCount}
               statusNotice={moreNotice}
               onClearNotice={() => setMoreNotice(null)}
               onSwitchAccount={() => {
@@ -1257,6 +1263,7 @@ export default function App() {
                 updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
               }}
               onOpenPurchases={isLedgerOnly || isSeller ? undefined : () => setTab("purchases")}
+              onOpenReports={isSeller ? undefined : () => setTab("reports")}
               onOpenDebts={isLedgerOnly || isSeller ? undefined : () => setTab("debts")}
               onOpenSubscription={isSeller ? undefined : () => setShowSubModal(true)}
               onOpenMyInvoices={isSeller ? () => setTab("invoices") : undefined}

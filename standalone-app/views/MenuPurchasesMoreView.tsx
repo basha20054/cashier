@@ -550,6 +550,7 @@ export function MoreView({
   onClearNotice,
   onSwitchAccount,
   onOpenPurchases,
+  onOpenReports,
   onOpenDebts,
   onOpenSubscription,
   onOpenMyInvoices,
@@ -563,6 +564,7 @@ export function MoreView({
   onClearNotice?: () => void;
   onSwitchAccount: () => void;
   onOpenPurchases?: () => void;
+  onOpenReports?: () => void;
   onOpenDebts?: () => void;
   onOpenSubscription?: () => void;
   onOpenMyInvoices?: () => void;
@@ -672,6 +674,18 @@ export function MoreView({
           style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", textAlign: "start", fontWeight: 800 }}
         >
           <span>المشتريات والمصاريف</span>
+          <span>‹</span>
+        </button>
+      )}
+
+      {onOpenReports && (
+        <button
+          type="button"
+          onClick={onOpenReports}
+          className="ck-card ck-card--interactive"
+          style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", textAlign: "start", fontWeight: 800 }}
+        >
+          <span>تصدير التقارير (Excel)</span>
           <span>‹</span>
         </button>
       )}

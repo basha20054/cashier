@@ -7,6 +7,7 @@ import {
   type Invoice,
   type Purchase,
 } from "../types";
+import { ExportPeriodButton } from "./ReportsView";
 import InvoiceDetail from "../components/InvoiceDetail";
 import { addDaysYmd, fmtTime, formatMoney, parseMoneyToCents, todayYmd } from "../store";
 
@@ -20,6 +21,8 @@ export default function InvoicesView({
   purchases,
   currency,
   onAddExpense,
+  authToken,
+  pendingCount,
 }: {
   businessType: BusinessType;
   shopName: string;
@@ -28,6 +31,8 @@ export default function InvoicesView({
   purchases: Purchase[];
   currency: CurrencyCode;
   onAddExpense: (title: string, amountCents: number) => void;
+  authToken: string | null | undefined;
+  pendingCount: number;
 }) {
   const today = todayYmd();
   const [from, setFrom] = useState(today);
@@ -297,6 +302,8 @@ export default function InvoicesView({
           {isLedgerOnly && <option value="DEBT">دين</option>}
         </select>
       </div>
+
+      <ExportPeriodButton token={authToken} pendingCount={pendingCount} from={from} to={to} />
 
       {rangeInvoices.length === 0 ? (
         <div className="ck-card" style={{ fontSize: 13, color: "var(--ck-text-muted)" }}>لا توجد فواتير في هذه الفترة</div>

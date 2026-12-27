@@ -1,4 +1,4 @@
-import type { LocalDB, LocalAccount, MobileSnapshot, CurrencyCode, Debtor, PendingSyncItem } from "./types";
+import type { LocalDB, LocalAccount, MobileSnapshot, CurrencyCode, Debtor, DiningTable, PendingSyncItem } from "./types";
 
 export const API_BASE = "https://cashier-pied.vercel.app";
 const STORAGE_KEY = "cashier_standalone_db_v1";
@@ -55,6 +55,21 @@ export function loadDB(): LocalDB {
   }
 }
 
+/** Server tables, with the unpaid orders that exist only on this device put back on them. */
+function mergeTables(local: DiningTable[], server: DiningTable[], accId: string): DiningTable[] {
+  const open = local.filter((t) => t.localOrder);
+  const kept = new Set<string>();
+  const merged = server.map((t) => {
+    // A table added here gets its real id from the server, so the name is the second key
+    const mine = open.find((o) => o.id === t.id) ?? open.find((o) => o.name === t.name && !server.some((s) => s.id === o.id));
+    if (!mine) return { ...t, accountId: accId };
+    kept.add(mine.id);
+    return { ...t, accountId: accId, items: mine.items, status: mine.status, localOrder: true };
+  });
+  // The table was deleted elsewhere while its order is still unpaid
+  return [...merged, ...open.filter((o) => !kept.has(o.id))];
+}
+
 export function mergeSnapshotIntoDB(
   db: LocalDB,
   account: LocalAccount,
@@ -79,7 +94,7 @@ export function mergeSnapshotIntoDB(
     ],
     tables: [
       ...db.tables.filter((t) => t.accountId !== accId),
-      ...(snapshot.tables ?? []).map((t) => ({ ...t, accountId: accId })),
+      ...mergeTables(db.tables.filter((t) => t.accountId === accId), snapshot.tables ?? [], accId),
     ],
     debtors: [
       ...db.debtors.filter((d) => d.accountId !== accId),
