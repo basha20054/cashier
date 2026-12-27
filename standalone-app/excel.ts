@@ -46,7 +46,11 @@ export async function downloadReport(token: string | null | undefined, type: Exp
       headers: { Authorization: `Bearer ${token ?? ""}` },
     });
   } catch {
-    return { ok: false, text: "تصدير Excel بده إنترنت. شبك الجهاز وجرّب مرة ثانية." };
+    // A server that is down, or older than this app, also ends up here
+    return {
+      ok: false,
+      text: navigator.onLine ? "ما قدرنا نوصل لخدمة Excel على السيرفر. جرّب بعد شوي." : "تصدير Excel بده إنترنت. شبك الجهاز وجرّب مرة ثانية.",
+    };
   }
   if (!res.ok) {
     const data = (await res.json().catch(() => ({}))) as { error?: string };
