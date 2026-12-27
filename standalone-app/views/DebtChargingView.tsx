@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import InvoiceDetail from "../components/InvoiceDetail";
 import {
   PAYMENT_PROVIDERS,
   type ChargingTicket,
@@ -19,6 +20,7 @@ export default function DebtChargingView({
   debtors,
   entries,
   tickets,
+  shopName,
   invoices,
   currency,
   onAddDebtor,
@@ -33,6 +35,7 @@ export default function DebtChargingView({
   debtors: Debtor[];
   entries: DebtEntry[];
   tickets: ChargingTicket[];
+  shopName: string;
   invoices: Invoice[];
   currency: CurrencyCode;
   onAddDebtor: (name: string, phone?: string) => string | null;
@@ -61,6 +64,7 @@ export default function DebtChargingView({
   onCancelCharging: (ticketId: string) => void;
 }) {
   const isCharging = mode === "CHARGING_POINT";
+  const [openInvoice, setOpenInvoice] = useState<Invoice | null>(null);
   const [query, setQuery] = useState("");
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
@@ -99,6 +103,18 @@ export default function DebtChargingView({
 
   const totalDebt = debtors.reduce((s, d) => s + (d.balanceCents < 0 ? d.balanceCents : 0), 0);
   const historyTarget = debtors.find((d) => d.id === historyTargetId) ?? null;
+
+  if (openInvoice) {
+    return (
+      <InvoiceDetail
+        invoice={openInvoice}
+        shopName={shopName}
+        currency={currency}
+        backLabel="رجوع"
+        onBack={() => setOpenInvoice(null)}
+      />
+    );
+  }
 
   if (historyTarget) {
     const targetEntries = entries.filter((e) => e.debtorId === historyTarget.id);
@@ -148,7 +164,16 @@ export default function DebtChargingView({
                       {prov && (
                         <span className="ck-badge ck-badge--info">{prov.label}</span>
                       )}
-                      {inv && <span className="ck-num" style={{ fontSize: 11, color: "var(--ck-text-muted)" }}>#{String(inv.number).padStart(4, "0")}</span>}
+                      {inv && (
+                        <button
+                          type="button"
+                          onClick={() => setOpenInvoice(inv)}
+                          className="ck-num"
+                          style={{ border: 0, background: "none", padding: "4px 6px", fontSize: 11, fontWeight: 700, color: "var(--ck-accent)", textDecoration: "underline" }}
+                        >
+                          فاتورة #{String(inv.number).padStart(4, "0")}
+                        </button>
+                      )}
                     </div>
                     {en.note && <div style={{ fontSize: 12, fontWeight: 700, marginTop: 4 }}>{en.note}</div>}
                     <div style={{ fontSize: 11, color: "var(--ck-text-muted)", marginTop: 2 }}>{fmtDateTime(en.createdAt)}</div>

@@ -7,7 +7,8 @@ import {
   type Invoice,
   type Purchase,
 } from "../types";
-import { addDaysYmd, fmtDateTime, fmtTime, formatMoney, parseMoneyToCents, todayYmd } from "../store";
+import InvoiceDetail from "../components/InvoiceDetail";
+import { addDaysYmd, fmtTime, formatMoney, parseMoneyToCents, todayYmd } from "../store";
 
 const METHOD_AR = { CASH: "نقدي", DIGITAL: "إلكتروني", DEBT: "دين" } as const;
 
@@ -101,63 +102,14 @@ export default function InvoicesView({
   }
 
   if (selectedInvoice) {
-    const prov = PAYMENT_PROVIDERS.find((p) => p.id === selectedInvoice.provider);
     return (
-      <div className="ck-stack">
-        <button
-          type="button"
-          onClick={() => setSelectedInvoice(null)}
-          style={{ alignSelf: "flex-start", border: 0, background: "none", color: "var(--ck-accent)", fontWeight: 800, fontSize: 13 }}
-        >
-          ‹ العودة للفواتير
-        </button>
-        <div className="ck-card ck-stack ck-stack-sm">
-          <div style={{ textAlign: "center" }}>
-            <h2 style={{ margin: 0, fontSize: 19, fontWeight: 800 }}>{shopName}</h2>
-            <div style={{ fontSize: 13, color: "var(--ck-text-muted)" }}>
-              فاتورة #{String(selectedInvoice.number).padStart(4, "0")}
-            </div>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "var(--ck-text-muted)" }}>
-            <span>{selectedInvoice.tableName}</span>
-            <span>{fmtDateTime(selectedInvoice.createdAt)}</span>
-          </div>
-          {selectedInvoice.customerPhone && (
-            <div style={{ fontSize: 12, fontWeight: 700 }}>
-              رقم الزبون: <span dir="ltr">{selectedInvoice.customerPhone}</span>
-            </div>
-          )}
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-            <thead>
-              <tr style={{ borderBottom: "1px solid var(--ck-border)", color: "var(--ck-text-muted)", textAlign: "right" }}>
-                <th style={{ padding: "6px 0" }}>الصنف</th>
-                <th>الكمية</th>
-                <th>السعر</th>
-                <th>المجموع</th>
-              </tr>
-            </thead>
-            <tbody>
-              {selectedInvoice.items.map((it, idx) => (
-                <tr key={idx} style={{ borderBottom: "1px solid var(--ck-border)" }}>
-                  <td style={{ padding: "6px 0" }}>{it.name}</td>
-                  <td className="ck-num">{it.qty}</td>
-                  <td className="ck-num">{formatMoney(it.unitPriceCents, currency)}</td>
-                  <td className="ck-num" style={{ fontWeight: 700 }}>{formatMoney(Math.round(it.qty * it.unitPriceCents), currency)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 19, fontWeight: 800 }}>
-            <span>الإجمالي</span>
-            <span className="ck-num" style={{ color: "var(--ck-accent)" }}>
-              {formatMoney(selectedInvoice.totalCents, currency)}
-            </span>
-          </div>
-          <div style={{ fontSize: 12, color: "var(--ck-text-muted)" }}>
-            طريقة الدفع: {METHOD_AR[selectedInvoice.method]} {prov ? `(${prov.label})` : ""}
-          </div>
-        </div>
-      </div>
+      <InvoiceDetail
+        invoice={selectedInvoice}
+        shopName={shopName}
+        currency={currency}
+        backLabel="العودة للفواتير"
+        onBack={() => setSelectedInvoice(null)}
+      />
     );
   }
 

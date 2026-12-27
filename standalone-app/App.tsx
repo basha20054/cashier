@@ -652,6 +652,7 @@ export default function App() {
               debtors={accDebtors}
               entries={accEntries}
               tickets={accTickets}
+              shopName={account.shopName}
               invoices={accInvoices}
               currency={account.currency}
               onAddDebtor={(name, phone) => {
@@ -880,6 +881,7 @@ export default function App() {
               debtors={accDebtors}
               entries={accEntries}
               tickets={accTickets}
+              shopName={account.shopName}
               invoices={accInvoices}
               currency={account.currency}
               onAddDebtor={(name, phone) => {

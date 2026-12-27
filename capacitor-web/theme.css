@@ -1757,3 +1757,37 @@ html, body {
 @media (min-width: 1024px) {
   :root { --ck-max-width: 1240px; }
 }
+
+/* Invoice table: numbers and headings stay on one line, item names wrap */
+.ck-print th,
+.ck-print td.ck-num { white-space: nowrap; padding-inline-end: 8px !important; }
+
+/* Printed invoice: only the invoice itself, dark text on white in both modes */
+@media print {
+  .cashier-app,
+  .cashier-app .ck-glass {
+    --ck-text: #0b2a2e;
+    --ck-text-muted: #47666a;
+    --ck-border: #cfdedb;
+    --ck-accent: #0a6c78;
+    color-scheme: light;
+    color: #0b2a2e;
+    background: #ffffff !important;
+  }
+  .cashier-app { padding: 0; }
+  .ck-no-print,
+  .cashier-app .ck-header,
+  .cashier-app .ck-bottom-nav,
+  .ck-glass__glow { display: none !important; }
+  .cashier-app .ck-glass { display: block !important; min-height: 0 !important; }
+  .cashier-app .ck-glass main { max-width: none; padding: 0 !important; }
+  .cashier-app .ck-glass .ck-print {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .ck-print tr { break-inside: avoid; }
+  /* Trial and subscription notices */
+  .cashier-app .ck-glass main > :not(:has(.ck-print)) { display: none !important; }
+}

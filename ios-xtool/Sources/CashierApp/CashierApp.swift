@@ -101,6 +101,7 @@ struct CashierWebView: UIViewRepresentable {
         config.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
         config.userContentController.add(context.coordinator, name: "cashierShare")
         config.userContentController.add(context.coordinator, name: "cashierNotify")
+        config.userContentController.add(context.coordinator, name: "cashierPrint")
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
@@ -145,6 +146,21 @@ struct CashierWebView: UIViewRepresentable {
                         pop.permittedArrowDirections = []
                     }
                     rootVC.present(activityVC, animated: true)
+                }
+            } else if message.name == "cashierPrint", let webView = message.webView {
+                let dict = message.body as? [String: Any]
+                let info = UIPrintInfo.printInfo()
+                info.outputType = .general
+                info.jobName = (dict?["jobName"] as? String) ?? "كاشير"
+
+                let controller = UIPrintInteractionController.shared
+                controller.printInfo = info
+                controller.printFormatter = webView.viewPrintFormatter()
+                if UIDevice.current.userInterfaceIdiom == .pad {
+                    let middle = CGRect(x: webView.bounds.midX, y: webView.bounds.midY, width: 1, height: 1)
+                    controller.present(from: middle, in: webView, animated: true, completionHandler: nil)
+                } else {
+                    controller.present(animated: true, completionHandler: nil)
                 }
             } else if message.name == "cashierNotify", let dict = message.body as? [String: Any] {
                 let loggedIn = (dict["loggedIn"] as? Bool) ?? false
