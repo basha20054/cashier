@@ -28,24 +28,62 @@ import UserNotifications
         shopName: String,
         salesText: String,
         invoicesCount: Int,
-        debtText: String
+        debtText: String,
+        customMessages: [[String: String]]? = nil
     ) {
         let center = UNUserNotificationCenter.current()
-        let identifier = "cashier.reminder.30m"
-        center.removePendingNotificationRequests(withIdentifiers: [identifier])
+        let idsToClear = ["cashier.reminder.30m"] + (0..<12).map { "cashier.reminder.slot.\($0)" }
+        center.removePendingNotificationRequests(withIdentifiers: idsToClear)
 
-        let content = UNMutableNotificationContent()
-        content.sound = .default
-
-        if loggedIn {
-            content.title = "ملخص حساباتك · \(shopName)"
-            content.body = "مبيعات اليوم: \(salesText) · الفواتير: \(invoicesCount) · الديون المستحقة: \(debtText). افتح كاشير لمتابعة يومك!"
-        } else {
-            content.title = "كاشير · ابدأ الآن"
-            content.body = "نظّم مبيعاتك وفواتيرك ودفتر الديون بسهولة وبدون إنترنت! جرّب النظام مجاناً لمدة شهر."
+        var list: [(String, String)] = []
+        if let customMessages, !customMessages.isEmpty {
+            for item in customMessages {
+                if let t = item["title"], let b = item["body"], !t.isEmpty, !b.isEmpty {
+                    list.append((t, b))
+                }
+            }
         }
 
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1800, repeats: true)
+        if list.isEmpty {
+            if loggedIn {
+                list = [
+                    ("ملخص حساباتك · \(shopName)", "مبيعات اليوم: \(salesText) · الفواتير: \(invoicesCount). افتح كاشير لمتابعة يومك!"),
+                    ("متابعة الديون · \(shopName)", "إجمالي الديون المستحقة الآن: \(debtText). راجع دفتر الديون وتابع الزبائن المتأخرين."),
+                    ("نصيحة سريعة · \(shopName)", "سجّل مصاريفك ومشترياتك أولاً بأول لتحصل على صافي ربح دقيق."),
+                    ("بياناتك في أمان", "كل فواتيرك تُحفظ محلياً وتُزامن تلقائياً مع حسابك فور توفر الإنترنت.")
+                ]
+            } else {
+                list = [
+                    ("كاشير · ابدأ شهرك المجاني", "نظّم مبيعاتك وفواتيرك ودفتر الديون بسهولة وبدون إنترنت! جرّب النظام مجاناً لمدة شهر."),
+                    ("وداعاً للدفاتر الورقية!", "سجّل كل فاتورة ودين وسداد بضغطة زر واعرف أرباحك الصافية بدقة."),
+                    ("يعمل حتى بدون إنترنت", "انقطع النت؟ لا مشكلة! كاشير يستمر في البيع ويزامن البيانات تلقائياً لاحقاً."),
+                    ("دفتر ديون ذكي", "أضف زبائنك وحدّد سقف الدين وأرسل كشف حساب عبر واتساب بضغطة واحدة.")
+                ]
+            }
+        }
+
+        let slotCount = min(12, max(list.count, 8))
+        for i in 0..<slotCount {
+            let pair = list[i % list.count]
+            let content = UNMutableNotificationContent()
+            content.sound = .default
+            content.title = pair.0
+            content.body = pair.1
+            let delay = TimeInterval((i + 1) * 1800)
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)
+            let req = UNNotificationRequest(identifier: "cashier.reminder.slot.\(i)", content: content, trigger: trigger)
+            center.add(req)
+        }
+    }
+
+    func notifyNow(title: String, body: String, id: String? = nil) {
+        let center = UNUserNotificationCenter.current()
+        let content = UNMutableNotificationContent()
+        content.sound = .default
+        content.title = title
+        content.body = body
+        let identifier = id ?? "cashier.alert.\(Int(Date().timeIntervalSince1970 * 1000))"
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
         let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
         center.add(request)
     }
@@ -101,6 +139,7 @@ struct CashierWebView: UIViewRepresentable {
         config.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
         config.userContentController.add(context.coordinator, name: "cashierShare")
         config.userContentController.add(context.coordinator, name: "cashierNotify")
+        config.userContentController.add(context.coordinator, name: "cashierNotifyNow")
         config.userContentController.add(context.coordinator, name: "cashierPrint")
 
         let webView = WKWebView(frame: .zero, configuration: config)
@@ -172,13 +211,22 @@ struct CashierWebView: UIViewRepresentable {
                 let salesText = (dict["salesText"] as? String) ?? ""
                 let invoicesCount = (dict["invoicesCount"] as? Int) ?? 0
                 let debtText = (dict["debtText"] as? String) ?? ""
+                let customMessages = dict["messages"] as? [[String: String]]
                 NotificationManager.shared.scheduleReminder(
                     loggedIn: loggedIn,
                     shopName: shopName,
                     salesText: salesText,
                     invoicesCount: invoicesCount,
-                    debtText: debtText
+                    debtText: debtText,
+                    customMessages: customMessages
                 )
+            } else if message.name == "cashierNotifyNow", let dict = message.body as? [String: Any] {
+                let title = (dict["title"] as? String) ?? "كاشير"
+                let body = (dict["body"] as? String) ?? ""
+                let id = dict["id"] as? String
+                if !body.isEmpty {
+                    NotificationManager.shared.notifyNow(title: title, body: body, id: id)
+                }
             }
         }
 

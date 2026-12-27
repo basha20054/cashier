@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import type { LocalAccount } from "../types";
 import { API_BASE } from "../store";
 import { MANAGER_TRANSFER_ACCOUNTS, type TransferMethodId } from "../paymentConfig";
+import { addTrackedReceipt } from "../appVersion";
 
 const PLANS = [
   { id: "BASIC" as const, name: "الباقة الأساسية", desc: "محل واحد · جهاز واحد", monthly: 149, yearly: 799 },
@@ -163,6 +164,14 @@ export function SubscriptionModal({
       if (!res.ok || !data.ok) {
         setMsg({ type: "err", text: data.error || "تعذر إرسال الإيصال" });
         return;
+      }
+      if (data.requestId) {
+        addTrackedReceipt({
+          id: data.requestId,
+          shopName: account?.shopName || shopInput.trim() || "عميل جديد",
+          planLabel: selectedPlan.name,
+          cycleLabel: cycle === "YEARLY" ? "سنوي" : "شهري",
+        });
       }
       openWhatsAppWithReceipt(data.requestId);
       setMsg({ type: "ok", text: "تم إرسال الإيصال لصفحة المدير وتوجيهك للواتساب بنجاح!" });

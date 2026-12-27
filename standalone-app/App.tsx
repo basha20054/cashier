@@ -27,6 +27,16 @@ import {
 } from "./store";
 import { AnimatedSplash } from "./components/SharedUI";
 import { UserAccountMenu } from "./components/UserAccountMenu";
+import {
+  CURRENT_APP_BUILD,
+  buildRotatingMessages,
+  getNotifiedUpdateBuild,
+  loadTrackedReceipts,
+  saveTrackedReceipts,
+  scheduleDeviceReminders,
+  setNotifiedUpdateBuild,
+  showDeviceNotification,
+} from "./appVersion";
 import { AuthView } from "./views/AuthView";
 import { SubscriptionModal } from "./views/SubscriptionModal";
 import TablesView from "./views/TablesView";
@@ -55,6 +65,8 @@ export default function App() {
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [moreNotice, setMoreNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [showSubModal, setShowSubModal] = useState(false);
+  const [updateBanner, setUpdateBanner] = useState<{ version: string; title: string; message: string; url: string } | null>(null);
+  const [receiptAlert, setReceiptAlert] = useState<{ status: "APPROVED" | "REJECTED"; text: string } | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const syncingRef = useRef(false);
   const navInnerRef = useRef<HTMLDivElement | null>(null);
@@ -97,37 +109,152 @@ export default function App() {
     const salesText = acc ? formatMoney(salesCents, acc.currency) : "";
     const debtText = acc ? formatMoney(debtCents, acc.currency) : "";
 
-    const wk = (window as unknown as {
-      webkit?: { messageHandlers?: { cashierNotify?: { postMessage: (msg: unknown) => void } } };
-    }).webkit;
-    try {
-      wk?.messageHandlers?.cashierNotify?.postMessage({
-        loggedIn: isLoggedIn,
-        shopName: acc?.shopName ?? "كاشير",
-        salesText,
-        invoicesCount: accInvs.length,
-        debtText,
-      });
-    } catch {
-      // ignore bridge errors
-    }
+    const messages = buildRotatingMessages({
+      loggedIn: isLoggedIn,
+      shopName: acc?.shopName ?? "كاشير",
+      salesText,
+      invoicesCount: accInvs.length,
+      debtText,
+    });
 
+    scheduleDeviceReminders(messages, {
+      loggedIn: isLoggedIn,
+      shopName: acc?.shopName ?? "كاشير",
+      salesText,
+      invoicesCount: accInvs.length,
+      debtText,
+    });
+
+    let msgIdx = 0;
     const timer = window.setInterval(() => {
-      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-        const title = isLoggedIn ? `ملخص يومك · ${acc?.shopName ?? "كاشير"}` : "كاشير · ابدأ الآن";
-        const body = isLoggedIn
-          ? `مبيعات اليوم: ${salesText} · الفواتير: ${accInvs.length} · الديون المستحقة: ${debtText}`
-          : "نظّم مبيعاتك وفواتيرك ودفتر الديون بسهولة وبدون إنترنت! جرّب النظام مجاناً لمدة شهر.";
-        try {
-          new Notification(title, { body });
-        } catch {
-          // ignore
-        }
-      }
+      const m = messages[msgIdx % messages.length];
+      msgIdx += 1;
+      showDeviceNotification(m.title, m.body, 4000 + (msgIdx % 8));
     }, 30 * 60 * 1000);
 
     return () => window.clearInterval(timer);
   }, [db.activeAccountId, db.authToken, db.accounts, db.invoices, db.debtors]);
+
+  // Check for newly published app updates whenever online
+  useEffect(() => {
+    let cancelled = false;
+    const checkUpdate = async () => {
+      if (cancelled || (typeof navigator !== "undefined" && !navigator.onLine)) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/mobile/version`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json().catch(() => null)) as {
+          version?: string;
+          build?: number;
+          title?: string;
+          message?: string;
+          url?: string;
+        } | null;
+        if (!data || typeof data.build !== "number" || data.build <= CURRENT_APP_BUILD) return;
+        if (cancelled) return;
+        const title = data.title || "تحديث جديد لتطبيق كاشير";
+        const message = data.message || "تم نشر تعديلات جديدة للتطبيق.";
+        const version = data.version || String(data.build);
+        const url = data.url || API_BASE;
+        setUpdateBanner({ version, title, message, url });
+        if (getNotifiedUpdateBuild() < data.build) {
+          setNotifiedUpdateBuild(data.build);
+          showDeviceNotification(title, `${message} (الإصدار ${version})`, 9001);
+        }
+      } catch {
+        // Offline or unreachable — retry next time online
+      }
+    };
+    void checkUpdate();
+    const onOnline = () => void checkUpdate();
+    window.addEventListener("online", onOnline);
+    window.addEventListener("focus", onOnline);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("focus", onOnline);
+    };
+  }, []);
+
+  // Poll status of any payment receipts submitted from this device (works before and after login)
+  useEffect(() => {
+    let cancelled = false;
+    let busy = false;
+    const checkReceipts = async () => {
+      if (busy || cancelled || (typeof navigator !== "undefined" && !navigator.onLine)) return;
+      const list = loadTrackedReceipts();
+      const pending = list.filter((r) => !r.notified);
+      if (pending.length === 0) return;
+      busy = true;
+      try {
+        const ids = pending.map((r) => r.id).join(",");
+        const res = await fetch(`${API_BASE}/api/mobile/subscription/receipt?ids=${encodeURIComponent(ids)}`, {
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const data = (await res.json().catch(() => null)) as {
+          statuses?: { id: string; status: string; plan: string; billingCycle: string; shopName: string }[];
+        } | null;
+        if (!data?.statuses || cancelled) return;
+
+        let changed = false;
+        let sawApproved = false;
+        const nextList = list.map((item) => {
+          const remote = data.statuses!.find((s) => s.id === item.id);
+          if (!remote || remote.status === "PENDING" || item.notified) return item;
+          changed = true;
+          const approved = remote.status === "APPROVED";
+          if (approved) sawApproved = true;
+          const planLbl = remote.plan === "PRO" ? "الباقة المتقدمة" : "الباقة الأساسية";
+          const cycleLbl = remote.billingCycle === "YEARLY" ? "سنوي" : "شهري";
+          const title = approved ? "تم قبول إيصال الدفع ✅" : "تم رفض إيصال الدفع";
+          const body = approved
+            ? `تم قبول إيصال (${planLbl} · ${cycleLbl}) وتفعيل اشتراكك بنجاح!`
+            : `تعذر قبول إيصال (${planLbl} · ${cycleLbl}). تواصل مع الإدارة عبر واتساب للمراجعة.`;
+          showDeviceNotification(title, body, 8000 + Math.floor(Math.random() * 900));
+          setReceiptAlert({ status: approved ? "APPROVED" : "REJECTED", text: body });
+          return { ...item, status: (approved ? "APPROVED" : "REJECTED") as "APPROVED" | "REJECTED", notified: true };
+        });
+
+        if (changed) {
+          saveTrackedReceipts(nextList);
+          const token = loadDB().authToken;
+          if (sawApproved && token) {
+            const pullRes = await fetch(`${API_BASE}/api/mobile/pull`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            if (pullRes.ok) {
+              const pData = (await pullRes.json().catch(() => null)) as {
+                account?: LocalAccount;
+                snapshot?: MobileSnapshot;
+              } | null;
+              if (!cancelled && pData?.account && pData?.snapshot) {
+                updateDb((prev) => mergeSnapshotIntoDB(prev, pData.account!, pData.snapshot!));
+              }
+            }
+          }
+        }
+      } catch {
+        // Offline — retry on next tick or online event
+      } finally {
+        busy = false;
+      }
+    };
+
+    void checkReceipts();
+    const id = window.setInterval(() => void checkReceipts(), 60_000);
+    const onCheck = () => void checkReceipts();
+    window.addEventListener("online", onCheck);
+    window.addEventListener("focus", onCheck);
+    document.addEventListener("visibilitychange", onCheck);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+      window.removeEventListener("online", onCheck);
+      window.removeEventListener("focus", onCheck);
+      document.removeEventListener("visibilitychange", onCheck);
+    };
+  }, []);
 
   useEffect(() => {
     const token = db.authToken;
@@ -278,10 +405,97 @@ export default function App() {
 
   const account = db.accounts.find((a) => a.id === db.activeAccountId) ?? null;
 
+  const renderAlertBanners = () => {
+    if (!updateBanner && !receiptAlert) return null;
+    return (
+      <div
+        style={{
+          position: "fixed",
+          top: "calc(var(--ck-safe-top) + 8px)",
+          left: 12,
+          right: 12,
+          zIndex: 9500,
+          display: "flex",
+          flexDirection: "column",
+          gap: 8,
+          maxWidth: 480,
+          marginInline: "auto",
+        }}
+      >
+        {receiptAlert && (
+          <div
+            style={{
+              padding: "12px 14px",
+              borderRadius: 16,
+              background: receiptAlert.status === "APPROVED" ? "#059669" : "#dc2626",
+              color: "#fff",
+              fontSize: 12,
+              fontWeight: 800,
+              boxShadow: "0 12px 28px rgba(0,0,0,0.28)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 10,
+            }}
+          >
+            <span>{receiptAlert.text}</span>
+            <button
+              type="button"
+              onClick={() => setReceiptAlert(null)}
+              style={{ border: 0, borderRadius: 10, padding: "4px 10px", background: "rgba(255,255,255,0.22)", color: "#fff", fontWeight: 900, fontSize: 11, flexShrink: 0 }}
+            >
+              إغلاق
+            </button>
+          </div>
+        )}
+        {updateBanner && (
+          <div
+            style={{
+              padding: "12px 14px",
+              borderRadius: 16,
+              background: "linear-gradient(90deg, #0b888f, #04c297)",
+              color: "#fff",
+              fontSize: 12,
+              fontWeight: 800,
+              boxShadow: "0 12px 28px rgba(0,0,0,0.28)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 10,
+            }}
+          >
+            <div style={{ minWidth: 0 }}>
+              <div>{updateBanner.title} (v{updateBanner.version})</div>
+              <div style={{ fontSize: 11, opacity: 0.92, marginTop: 2 }}>{updateBanner.message}</div>
+            </div>
+            <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+              <a
+                href={updateBanner.url}
+                target="_blank"
+                rel="noreferrer"
+                style={{ textDecoration: "none", borderRadius: 10, padding: "5px 10px", background: "#fff", color: "#0b888f", fontWeight: 900, fontSize: 11 }}
+              >
+                فتح
+              </a>
+              <button
+                type="button"
+                onClick={() => setUpdateBanner(null)}
+                style={{ border: 0, borderRadius: 10, padding: "5px 8px", background: "rgba(255,255,255,0.22)", color: "#fff", fontWeight: 900, fontSize: 11 }}
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   if (!account || !db.authToken) {
     return (
       <>
         {!splashDone && <AnimatedSplash onDone={() => setSplashDone(true)} />}
+        {renderAlertBanners()}
         <AuthView
           db={db}
           notice={authNotice}
@@ -469,6 +683,7 @@ export default function App() {
   return (
     <>
       {!splashDone && <AnimatedSplash onDone={() => setSplashDone(true)} />}
+      {renderAlertBanners()}
       <div className="ck-glass" style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
         <div className="ck-glass__glow" aria-hidden="true"><i /><i /></div>
         <header className="ck-header">

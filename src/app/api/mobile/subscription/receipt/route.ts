@@ -16,6 +16,49 @@ export function OPTIONS() {
   return mobileOptions();
 }
 
+const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const raw = url.searchParams.get("ids") ?? "";
+  const ids = raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => uuidRegex.test(s))
+    .slice(0, 10);
+
+  if (ids.length === 0) {
+    return mobileJson({ statuses: [] });
+  }
+
+  try {
+    const rows = await db.subscriptionPaymentRequest.findMany({
+      where: { id: { in: ids } },
+      select: {
+        id: true,
+        status: true,
+        plan: true,
+        billingCycle: true,
+        senderShopName: true,
+        reviewedAt: true,
+      },
+    });
+    return mobileJson({
+      statuses: rows.map((r) => ({
+        id: r.id,
+        status: r.status,
+        plan: r.plan,
+        billingCycle: r.billingCycle,
+        shopName: r.senderShopName ?? "",
+        reviewedAt: r.reviewedAt ? r.reviewedAt.toISOString() : null,
+      })),
+    });
+  } catch (err) {
+    console.error("receipt status check error", err);
+    return mobileJson({ statuses: [] }, 500);
+  }
+}
+
 export async function POST(req: Request) {
   let branchId: string | null = null;
   let defaultShopName: string | null = null;
