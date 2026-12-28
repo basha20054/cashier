@@ -114,6 +114,9 @@ export async function createPurchase(input: PurchaseInput): Promise<{ ok?: true;
 
 export async function payPurchaseBalance(fd: FormData): Promise<void> {
   const user = await requirePermission("purchases:manage");
+  if (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN") {
+    return back("التعديل وسداد المشتريات ذات الدفعة الجزئية متاح لحساب المدير فقط");
+  }
   const id = String(fd.get("id") ?? "");
   const amount = parseMoneyToCents(String(fd.get("amount") ?? ""));
   if (!id || amount === null || amount <= 0) return back("أدخل مبلغ سداد صالحاً");
@@ -136,6 +139,63 @@ export async function payPurchaseBalance(fd: FormData): Promise<void> {
         entity: "Purchase",
         entityId: p.id,
         details: { amountCents: amount, remainingAfter: remaining - amount },
+      },
+    });
+  });
+
+  revalidatePath("/purchases");
+  revalidatePath("/");
+  back(errMsg);
+}
+
+export async function updatePartialPurchase(fd: FormData): Promise<void> {
+  const user = await requirePermission("purchases:manage");
+  if (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN") {
+    return back("التعديل على المشتريات ذات الدفعة الجزئية متاح لحساب المدير فقط");
+  }
+  const id = String(fd.get("id") ?? "");
+  const supplierName = String(fd.get("supplier") ?? "").trim().slice(0, 60);
+  const methodRaw = String(fd.get("method") ?? "CASH");
+  const method: "CASH" | "DIGITAL" | "DEBT" =
+    methodRaw === "DIGITAL" ? "DIGITAL" : methodRaw === "DEBT" ? "DEBT" : "CASH";
+  const totalCents = parseMoneyToCents(String(fd.get("total") ?? ""));
+  const paidCents = parseMoneyToCents(String(fd.get("paid") ?? ""));
+
+  if (!id || totalCents === null || totalCents <= 0 || paidCents === null || paidCents < 0) {
+    return back("تحقق من مبلغ الإجمالي والمدفوع");
+  }
+  if (paidCents > totalCents) {
+    return back("المبلغ المدفوع لا يمكن أن يتجاوز إجمالي الفاتورة");
+  }
+
+  let errMsg: string | undefined;
+  await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "Purchase" WHERE id = ${id} FOR UPDATE`;
+    const p = await tx.purchase.findFirst({ where: { id, branchId: user.branchId } });
+    if (!p) { errMsg = "فاتورة المشتريات غير موجودة"; return; }
+    if (p.paidCents >= p.totalCents) {
+      errMsg = "يمكن تعديل الفواتير ذات الدفعة الجزئية فقط";
+      return;
+    }
+    let supplierId: string | null = p.supplierId;
+    if (supplierName) {
+      const s =
+        (await tx.supplier.findUnique({ where: { branchId_name: { branchId: user.branchId, name: supplierName } } })) ??
+        (await tx.supplier.create({ data: { branchId: user.branchId, name: supplierName } }));
+      supplierId = s.id;
+    }
+    await tx.purchase.update({
+      where: { id: p.id },
+      data: { supplierId, method, totalCents, paidCents },
+    });
+    await tx.activityLog.create({
+      data: {
+        branchId: user.branchId,
+        userId: user.id,
+        action: "PURCHASE_UPDATED",
+        entity: "Purchase",
+        entityId: p.id,
+        details: { totalCents, paidCents, method, supplierName: supplierName || null },
       },
     });
   });

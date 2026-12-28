@@ -6,12 +6,13 @@ import AppShell from "@/components/AppShell";
 import ConfirmButton from "@/app/menu/ConfirmButton";
 import PurchaseForm from "./PurchaseForm";
 import ExpenseForm from "./ExpenseForm";
-import { deleteExpense, payPurchaseBalance } from "./actions";
+import { deleteExpense, payPurchaseBalance, updatePartialPurchase } from "./actions";
 
 const METHOD = { CASH: "نقدي", DIGITAL: "إلكتروني", DEBT: "دين" } as const;
 
 export default async function PurchasesPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
   const user = await requirePermission("purchases:manage");
+  const isManager = user.role === "ADMIN" || user.role === "SUPER_ADMIN";
   const { e } = await searchParams;
   const today = todayYmd();
   const [suppliers, tracked, purchases, expenses, totalsAgg] = await Promise.all([
@@ -64,21 +65,77 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
                 {remaining > 0 ? `المتبقي: ${formatMoney(remaining, user.currency)}` : "مدفوعة بالكامل ✓"}
               </span>
             </div>
-            {remaining > 0 && (
-              <form action={payPurchaseBalance} className="flex gap-2 pt-1">
-                <input type="hidden" name="id" value={p.id} />
-                <input
-                  name="amount"
-                  inputMode="decimal"
-                  dir="ltr"
-                  defaultValue={centsToInput(remaining)}
-                  aria-label="مبلغ السداد"
-                  className="min-h-9 min-w-0 flex-1 rounded-xl border border-[#d7ece7] bg-[#f2fbf8] px-2.5 text-left text-xs"
-                />
-                <button className="min-h-9 rounded-xl bg-[#0b888f] px-3 text-xs font-bold text-white">
-                  سداد دفعة
-                </button>
-              </form>
+            {remaining > 0 && isManager && (
+              <>
+                <form action={payPurchaseBalance} className="flex gap-2 pt-1">
+                  <input type="hidden" name="id" value={p.id} />
+                  <input
+                    name="amount"
+                    inputMode="decimal"
+                    dir="ltr"
+                    defaultValue={centsToInput(remaining)}
+                    aria-label="مبلغ السداد"
+                    className="min-h-9 min-w-0 flex-1 rounded-xl border border-[#d7ece7] bg-[#f2fbf8] px-2.5 text-left text-xs"
+                  />
+                  <button className="min-h-9 rounded-xl bg-[#0b888f] px-3 text-xs font-bold text-white">
+                    سداد دفعة
+                  </button>
+                </form>
+                <details className="rounded-xl border border-[#d7ece7] bg-[#f2fbf8]/50 p-2">
+                  <summary className="cursor-pointer select-none text-xs font-bold text-[#0b888f]">
+                    تعديل الفاتورة (للمدير فقط)
+                  </summary>
+                  <form action={updatePartialPurchase} className="mt-2 flex flex-col gap-2">
+                    <input type="hidden" name="id" value={p.id} />
+                    <input
+                      name="supplier"
+                      defaultValue={p.supplier?.name ?? ""}
+                      placeholder="اسم المورد"
+                      className="min-h-9 rounded-xl border border-[#d7ece7] bg-white px-2.5 text-xs"
+                    />
+                    <div className="flex gap-2">
+                      <input
+                        name="total"
+                        inputMode="decimal"
+                        dir="ltr"
+                        defaultValue={centsToInput(p.totalCents)}
+                        aria-label="الإجمالي"
+                        placeholder="الإجمالي"
+                        className="min-h-9 min-w-0 flex-1 rounded-xl border border-[#d7ece7] bg-white px-2.5 text-left text-xs"
+                      />
+                      <input
+                        name="paid"
+                        inputMode="decimal"
+                        dir="ltr"
+                        defaultValue={centsToInput(p.paidCents)}
+                        aria-label="المدفوع"
+                        placeholder="المدفوع"
+                        className="min-h-9 min-w-0 flex-1 rounded-xl border border-[#d7ece7] bg-white px-2.5 text-left text-xs"
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <select
+                        name="method"
+                        defaultValue={p.method}
+                        aria-label="طريقة الدفع"
+                        className="min-h-9 min-w-0 flex-1 rounded-xl border border-[#d7ece7] bg-white px-2 text-xs"
+                      >
+                        <option value="CASH">نقدي</option>
+                        <option value="DIGITAL">إلكتروني</option>
+                        <option value="DEBT">ذمة / آجل</option>
+                      </select>
+                      <button className="min-h-9 rounded-xl bg-[#0b888f] px-3 text-xs font-bold text-white">
+                        حفظ التعديل
+                      </button>
+                    </div>
+                  </form>
+                </details>
+              </>
+            )}
+            {remaining > 0 && !isManager && (
+              <div className="text-[11px] font-bold text-[#547276]">
+                التعديل على الفواتير ذات الدفعة الجزئية متاح لحساب المدير فقط
+              </div>
             )}
           </div>
         );

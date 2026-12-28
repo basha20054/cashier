@@ -247,33 +247,28 @@ export default function DebtChargingView({
     <div className="ck-stack" style={{ paddingBottom: 40 }}>
       {!seller && (
         <>
-          {/* زر عائم في أسفل يسار الشاشة */}
+          {/* زر عائم زجاجي في أسفل يسار الشاشة */}
           <button
             type="button"
             onClick={() => {
               setErr("");
               setAddDebtorOpen(true);
             }}
-            style={{
-              position: "fixed",
-              left: 16,
-              bottom: "calc(var(--ck-nav-height) + var(--ck-safe-bottom) + 18px)",
-              zIndex: 40,
-              width: 64,
-              height: 64,
-              borderRadius: 999,
-              border: "3px solid var(--ck-surface)",
-              background: "linear-gradient(135deg, var(--ck-emerald-700), var(--ck-emerald-900))",
-              color: "#fff",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 2,
-              boxShadow: "0 10px 24px rgba(0,0,0,0.22)",
-            }}
+            aria-label={isCharging ? "إضافة مدين" : "إضافة زبون"}
+            className="ck-fab-glass"
           >
-            <span style={{ fontSize: 20, lineHeight: 1, fontWeight: 800 }}>+</span>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
             <span style={{ fontSize: 10, fontWeight: 800, lineHeight: 1 }}>
               {isCharging ? "إضافة مدين" : "إضافة زبون"}
             </span>

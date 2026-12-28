@@ -456,13 +456,17 @@ export function PurchasesView({
   purchases,
   expenses,
   currency,
+  isManager = true,
   onAddPurchase,
+  onUpdatePurchase,
   onAddExpense,
 }: {
   purchases: Purchase[];
   expenses: Expense[];
   currency: CurrencyCode;
+  isManager?: boolean;
   onAddPurchase: (input: { supplier: string; method: PaymentMethod; totalCents: number; paidCents: number; note?: string }) => void;
+  onUpdatePurchase?: (id: string, input: { supplier: string; method: PaymentMethod; totalCents: number; paidCents: number; note?: string }) => void;
   onAddExpense: (title: string, amountCents: number) => void;
 }) {
   const [supplier, setSupplier] = useState("");
@@ -471,6 +475,22 @@ export function PurchasesView({
   const [method, setMethod] = useState<PaymentMethod>("CASH");
   const [expTitle, setExpTitle] = useState("");
   const [expAmount, setExpAmount] = useState("");
+  const [editingPurchaseId, setEditingPurchaseId] = useState<string | null>(null);
+  const [editSupplier, setEditSupplier] = useState("");
+  const [editTotal, setEditTotal] = useState("");
+  const [editPaid, setEditPaid] = useState("");
+  const [editMethod, setEditMethod] = useState<PaymentMethod>("CASH");
+  const [editError, setEditError] = useState("");
+
+  const startEditPurchase = (p: Purchase) => {
+    if (!isManager || p.paidCents >= p.totalCents) return;
+    setEditingPurchaseId(p.id);
+    setEditSupplier(p.supplier);
+    setEditTotal((p.totalCents / 100).toFixed(2));
+    setEditPaid((p.paidCents / 100).toFixed(2));
+    setEditMethod(p.method);
+    setEditError("");
+  };
 
   return (
     <div className="ck-stack">
@@ -521,17 +541,118 @@ export function PurchasesView({
       </form>
 
       <div className="ck-list">
-      {purchases.slice(0, 10).map((p) => (
-        <div key={p.id} className="ck-card" style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
-          <div><b>{p.supplier}</b><div style={{ fontSize: 11, color: "var(--ck-text-muted)" }}>{fmtDateTime(p.purchasedAt)}</div></div>
-          <div style={{ textAlign: "end" }}>
-            <b className="ck-num">{formatMoney(p.totalCents, currency)}</b>
-            {p.paidCents < p.totalCents && (
-              <div style={{ fontSize: 11, color: "var(--ck-payable-text)" }}>متبقي: {formatMoney(p.totalCents - p.paidCents, currency)}</div>
-            )}
+      {purchases.slice(0, 10).map((p) => {
+        const isPartial = p.paidCents < p.totalCents;
+        const isEditing = editingPurchaseId === p.id;
+        if (isEditing && isManager && isPartial) {
+          return (
+            <form
+              key={p.id}
+              className="ck-card ck-stack ck-stack-sm"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const tCents = parseMoneyToCents(editTotal);
+                const pCents = parseMoneyToCents(editPaid);
+                if (!editSupplier.trim() || !tCents || tCents <= 0 || pCents === null || pCents < 0) {
+                  setEditError("تحقق من اسم المورد والمبالغ المدخلة");
+                  return;
+                }
+                if (pCents > tCents) {
+                  setEditError("المدفوع لا يمكن أن يتجاوز الإجمالي");
+                  return;
+                }
+                onUpdatePurchase?.(p.id, {
+                  supplier: editSupplier.trim(),
+                  method: editMethod,
+                  totalCents: tCents,
+                  paidCents: pCents,
+                });
+                setEditingPurchaseId(null);
+                setEditError("");
+              }}
+            >
+              <b style={{ fontSize: 13 }}>تعديل فاتورة مشتريات (دفعة جزئية)</b>
+              <input
+                required
+                value={editSupplier}
+                onChange={(e) => setEditSupplier(e.target.value)}
+                placeholder="اسم المورد"
+                style={{ minHeight: 40, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 12px" }}
+              />
+              <div style={{ display: "flex", gap: 8 }}>
+                <input
+                  required
+                  inputMode="decimal"
+                  dir="ltr"
+                  value={editTotal}
+                  onChange={(e) => setEditTotal(e.target.value)}
+                  placeholder="الإجمالي"
+                  style={{ flex: 1, minWidth: 0, minHeight: 40, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 12px", textAlign: "left" }}
+                />
+                <input
+                  required
+                  inputMode="decimal"
+                  dir="ltr"
+                  value={editPaid}
+                  onChange={(e) => setEditPaid(e.target.value)}
+                  placeholder="المدفوع"
+                  style={{ flex: 1, minWidth: 0, minHeight: 40, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 12px", textAlign: "left" }}
+                />
+              </div>
+              <select
+                value={editMethod}
+                onChange={(e) => setEditMethod(e.target.value as PaymentMethod)}
+                style={{ minHeight: 40, borderRadius: 12, border: "1px solid var(--ck-border)", padding: "0 8px" }}
+              >
+                <option value="CASH">نقدي</option>
+                <option value="DIGITAL">إلكتروني</option>
+                <option value="DEBT">ذمة / آجل</option>
+              </select>
+              {editError && (
+                <div style={{ fontSize: 12, color: "var(--ck-danger)", fontWeight: 700 }}>{editError}</div>
+              )}
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                <button type="submit" style={{ minHeight: 38, borderRadius: 10, border: 0, background: "var(--ck-emerald-700)", color: "#fff", fontWeight: 800, fontSize: 13 }}>
+                  حفظ التعديل
+                </button>
+                <button type="button" onClick={() => setEditingPurchaseId(null)} style={{ minHeight: 38, borderRadius: 10, border: "1px solid var(--ck-border)", background: "var(--ck-surface)", color: "var(--ck-text)", fontWeight: 800, fontSize: 13 }}>
+                  إلغاء
+                </button>
+              </div>
+            </form>
+          );
+        }
+        return (
+          <div key={p.id} className="ck-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, fontSize: 13 }}>
+            <div style={{ minWidth: 0 }}>
+              <b>{p.supplier}</b>
+              <div style={{ fontSize: 11, color: "var(--ck-text-muted)" }}>{fmtDateTime(p.purchasedAt)}</div>
+              {isPartial && !isManager && (
+                <div style={{ fontSize: 10, color: "var(--ck-text-muted)", marginTop: 2 }}>
+                  تعديل الدفعة الجزئية للمدير فقط
+                </div>
+              )}
+            </div>
+            <div style={{ textAlign: "end", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, flexShrink: 0 }}>
+              <b className="ck-num">{formatMoney(p.totalCents, currency)}</b>
+              {isPartial && (
+                <div style={{ fontSize: 11, color: "var(--ck-payable-text)" }}>
+                  متبقي: {formatMoney(p.totalCents - p.paidCents, currency)}
+                </div>
+              )}
+              {isPartial && isManager && onUpdatePurchase && (
+                <button
+                  type="button"
+                  onClick={() => startEditPurchase(p)}
+                  style={{ minHeight: 30, padding: "0 10px", borderRadius: 8, border: 0, background: "var(--ck-emerald-50)", color: "var(--ck-accent)", fontWeight: 800, fontSize: 11 }}
+                >
+                  تعديل
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
       {expenses.slice(0, 10).map((ex) => (
         <div key={ex.id} className="ck-card" style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
           <span>{ex.title}</span>

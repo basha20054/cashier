@@ -2,17 +2,30 @@ import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { LocalAccount } from "../types";
 import { API_BASE } from "../store";
+import {
+  authenticateBiometric,
+  checkBiometric,
+  getBiometryLabel,
+  getPermissionStatus,
+  isBiometricEnabled,
+  requestAllPermissions,
+  setBiometricEnabled,
+  type BiometryType,
+  type PermissionStatus,
+} from "../deviceSecurity";
 
 export function UserAccountMenu({
   account,
   businessLabel,
   authToken,
+  onPermissionsGranted,
   onUpdateAccount,
   onLogout,
 }: {
   account: LocalAccount;
   businessLabel: string;
   authToken: string;
+  onPermissionsGranted?: () => void;
   onUpdateAccount: (patch: Partial<LocalAccount>) => void;
   onLogout: () => void;
 }) {
@@ -31,6 +44,59 @@ export function UserAccountMenu({
 
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [bioCap, setBioCap] = useState<{ available: boolean; biometryType: BiometryType }>({
+    available: false,
+    biometryType: "NONE",
+  });
+  const [bioOn, setBioOn] = useState<boolean>(() => isBiometricEnabled());
+  const [permStatus, setPermStatus] = useState<PermissionStatus | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    void Promise.all([checkBiometric(), getPermissionStatus()]).then(([bio, perms]) => {
+      if (!active) return;
+      setBioOn(isBiometricEnabled());
+      setBioCap(bio);
+      setPermStatus(perms);
+    });
+    return () => {
+      active = false;
+    };
+  }, [open]);
+
+  const handleToggleBiometric = async () => {
+    setMsg(null);
+    const label = getBiometryLabel(bioCap.biometryType);
+    if (bioOn) {
+      setBiometricEnabled(false);
+      setBioOn(false);
+      setMsg({ type: "ok", text: `تم إيقاف الفتح بـ${label}` });
+      return;
+    }
+    const res = await authenticateBiometric(`تفعيل الفتح عبر ${label}`);
+    if (res.ok) {
+      setBiometricEnabled(true, account.id);
+      setBioOn(true);
+      setMsg({ type: "ok", text: `تم تفعيل الفتح بـ${label} بنجاح` });
+    } else if (!res.cancelled) {
+      setMsg({ type: "err", text: res.error || `تعذر تفعيل ${label}` });
+    }
+  };
+
+  const handleRequestPerms = async () => {
+    setMsg(null);
+    const next = await requestAllPermissions();
+    setPermStatus(next);
+    if (next.notifications) {
+      onPermissionsGranted?.();
+    }
+    if (next.camera && next.notifications) {
+      setMsg({ type: "ok", text: "تم تفعيل الكاميرا والإشعارات بنجاح" });
+    } else {
+      setMsg({ type: "err", text: "بعض الأذونات غير مفعلة — يمكنك تفعيلها من إعدادات الجهاز." });
+    }
+  };
 
   const [online, setOnline] = useState(() => navigator.onLine);
   useEffect(() => {
@@ -295,6 +361,32 @@ export function UserAccountMenu({
                   <span style={{ color: "var(--ck-text-muted)" }}>تاريخ الإنشاء</span>
                   <b>{createdFormatted}</b>
                 </div>
+
+                {bioCap.available && (
+                  <div style={rowStyle}>
+                    <span style={{ color: "var(--ck-text-muted)" }}>{getBiometryLabel(bioCap.biometryType)}</span>
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleBiometric()}
+                      className={`ck-acc-sec-btn${bioOn ? " is-on" : ""}`}
+                    >
+                      {bioOn ? "مفعّل ✓" : "تفعيل"}
+                    </button>
+                  </div>
+                )}
+
+                {permStatus && (
+                  <div style={rowStyle}>
+                    <span style={{ color: "var(--ck-text-muted)" }}>الكاميرا والإشعارات</span>
+                    <button
+                      type="button"
+                      onClick={() => void handleRequestPerms()}
+                      className={`ck-acc-sec-btn${permStatus.camera && permStatus.notifications ? " is-on" : ""}`}
+                    >
+                      {permStatus.camera && permStatus.notifications ? "مفعّلة ✓" : "تفعيل"}
+                    </button>
+                  </div>
+                )}
 
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 6 }}>
                   <button

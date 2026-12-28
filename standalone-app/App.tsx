@@ -26,7 +26,18 @@ import {
   todayYmd,
 } from "./store";
 import { AnimatedSplash } from "./components/SharedUI";
+import { BiometricLockScreen, PostLoginSetupSheet } from "./components/SecurityPrompts";
 import { UserAccountMenu } from "./components/UserAccountMenu";
+import {
+  checkBiometric,
+  getBiometricAccountId,
+  getPermissionStatus,
+  isBiometricEnabled,
+  wasBiometricAsked,
+  werePermissionsAsked,
+  type BiometryType,
+  type PermissionStatus,
+} from "./deviceSecurity";
 import {
   CURRENT_APP_BUILD,
   buildRotatingMessages,
@@ -67,6 +78,19 @@ export default function App() {
   const [showSubModal, setShowSubModal] = useState(false);
   const [updateBanner, setUpdateBanner] = useState<{ version: string; title: string; message: string; url: string } | null>(null);
   const [receiptAlert, setReceiptAlert] = useState<{ status: "APPROVED" | "REJECTED"; text: string } | null>(null);
+  const [bioInfo, setBioInfo] = useState<{ checked: boolean; available: boolean; biometryType: BiometryType }>({
+    checked: false,
+    available: false,
+    biometryType: "NONE",
+  });
+  const [bioUnlocked, setBioUnlocked] = useState<boolean>(() => !isBiometricEnabled());
+  const [setupPrompt, setSetupPrompt] = useState<{
+    accountId: string;
+    initialStep: "PERMISSIONS" | "BIOMETRIC";
+    perms: PermissionStatus;
+    showBiometricStep: boolean;
+  } | null>(null);
+  const [reminderTick, setReminderTick] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const syncingRef = useRef(false);
   const navInnerRef = useRef<HTMLDivElement | null>(null);
@@ -96,6 +120,37 @@ export default function App() {
     document.documentElement.lang = "ar";
     document.documentElement.dir = "rtl";
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    void checkBiometric().then((res) => {
+      if (!active) return;
+      setBioInfo({ checked: true, available: res.available, biometryType: res.biometryType });
+      if (!res.available) {
+        setBioUnlocked(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const triggerPostLoginSetup = (accountId: string) => {
+    void (async () => {
+      const [perms, bio] = await Promise.all([getPermissionStatus(), checkBiometric()]);
+      setBioInfo({ checked: true, available: bio.available, biometryType: bio.biometryType });
+      const needsPerms = (!perms.camera || !perms.notifications) && !werePermissionsAsked();
+      const needsBio = bio.available && !isBiometricEnabled() && !wasBiometricAsked();
+      if (needsPerms || needsBio) {
+        setSetupPrompt({
+          accountId,
+          initialStep: needsPerms ? "PERMISSIONS" : "BIOMETRIC",
+          perms,
+          showBiometricStep: needsBio,
+        });
+      }
+    })();
+  };
 
   useEffect(() => {
     const acc = db.accounts.find((a) => a.id === db.activeAccountId) ?? null;
@@ -133,7 +188,7 @@ export default function App() {
     }, 30 * 60 * 1000);
 
     return () => window.clearInterval(timer);
-  }, [db.activeAccountId, db.authToken, db.accounts, db.invoices, db.debtors]);
+  }, [db.activeAccountId, db.authToken, db.accounts, db.invoices, db.debtors, reminderTick]);
 
   // Check for newly published app updates whenever online
   useEffect(() => {
@@ -503,7 +558,11 @@ export default function App() {
             saveDB(nextDb);
             setDb(nextDb);
             setAuthNotice(null);
+            setBioUnlocked(true);
             setTab("home");
+            if (nextDb.activeAccountId) {
+              triggerPostLoginSetup(nextDb.activeAccountId);
+            }
           }}
         />
       </>
@@ -683,6 +742,42 @@ export default function App() {
   return (
     <>
       {!splashDone && <AnimatedSplash onDone={() => setSplashDone(true)} />}
+      {splashDone &&
+        bioInfo.checked &&
+        bioInfo.available &&
+        isBiometricEnabled() &&
+        (!getBiometricAccountId() || getBiometricAccountId() === account.id) &&
+        !bioUnlocked && (
+        <BiometricLockScreen
+          account={account}
+          biometryType={bioInfo.biometryType}
+          onUnlocked={() => setBioUnlocked(true)}
+          onUsePassword={() => {
+            setAuthNotice(null);
+            setMoreNotice(null);
+            setBioUnlocked(true);
+            updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
+          }}
+        />
+      )}
+      {splashDone && bioUnlocked && setupPrompt && (
+        <PostLoginSetupSheet
+          accountId={setupPrompt.accountId}
+          initialStep={setupPrompt.initialStep}
+          initialPermissions={setupPrompt.perms}
+          biometryType={bioInfo.biometryType}
+          showBiometricStep={setupPrompt.showBiometricStep}
+          onPermissionsUpdated={(status) => {
+            if (status.notifications) {
+              setReminderTick((t) => t + 1);
+            }
+          }}
+          onBiometricEnabled={() => {
+            setBioUnlocked(true);
+          }}
+          onDone={() => setSetupPrompt(null)}
+        />
+      )}
       {renderAlertBanners()}
       <div className="ck-glass" style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
         <div className="ck-glass__glow" aria-hidden="true"><i /><i /></div>
@@ -725,6 +820,7 @@ export default function App() {
                 account={account}
                 businessLabel={biz.shortLabel}
                 authToken={db.authToken}
+                onPermissionsGranted={() => setReminderTick((t) => t + 1)}
                 onUpdateAccount={(patch) =>
                   updateDb((prev) => ({
                     ...prev,
@@ -1441,6 +1537,7 @@ export default function App() {
               purchases={accPurchases}
               expenses={accExpenses}
               currency={account.currency}
+              isManager={!isSeller}
               onAddPurchase={(input) =>
                 updateDb((prev) => ({
                   ...prev,
@@ -1451,6 +1548,23 @@ export default function App() {
                   ],
                 }))
               }
+              onUpdatePurchase={(id, input) => {
+                if (isSeller) return;
+                updateDb((prev) => {
+                  const target = prev.purchases.find((p) => p.id === id && p.accountId === accId);
+                  if (!target || target.paidCents >= target.totalCents) return prev;
+                  return {
+                    ...prev,
+                    purchases: prev.purchases.map((p) =>
+                      p.id === id && p.accountId === accId ? { ...p, ...input } : p
+                    ),
+                    pendingSync: [
+                      ...(prev.pendingSync ?? []),
+                      { id: newId(), accountId: accId, kind: "PURCHASE_UPDATE", payload: { id, ...input } },
+                    ],
+                  };
+                });
+              }}
               onAddExpense={(title, amountCents) =>
                 updateDb((prev) => ({
                   ...prev,

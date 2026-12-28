@@ -300,6 +300,51 @@ export async function POST(req: Request) {
       return mobileJson({ ok: true });
     }
 
+    if (kind === "PURCHASE_UPDATE") {
+      if (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN") {
+        return mobileJson({ error: "التعديل على المشتريات ذات الدفعة الجزئية متاح لحساب المدير فقط" }, 403);
+      }
+      const p = z.object({
+        id: z.string().min(1),
+        supplier: z.string().trim().min(1).max(60),
+        method: z.enum(["CASH", "DIGITAL", "DEBT"]),
+        totalCents: z.number().int().positive(),
+        paidCents: z.number().int().min(0),
+      }).safeParse(payload);
+      if (!p.success) return mobileJson({ error: "بيانات تعديل المشتريات غير صالحة" }, 400);
+      if (p.data.paidCents > p.data.totalCents) {
+        return mobileJson({ error: "المدفوع لا يمكن أن يتجاوز الإجمالي" }, 400);
+      }
+      const existing = await db.purchase.findFirst({ where: { id: p.data.id, branchId: user.branchId } });
+      if (!existing) return mobileJson({ error: "فاتورة المشتريات غير موجودة" }, 404);
+      if (existing.paidCents >= existing.totalCents) {
+        return mobileJson({ error: "يمكن تعديل الفواتير ذات الدفعة الجزئية فقط" }, 400);
+      }
+      const sup =
+        (await db.supplier.findFirst({ where: { branchId: user.branchId, name: p.data.supplier } })) ??
+        (await db.supplier.create({ data: { branchId: user.branchId, name: p.data.supplier } }));
+      await db.purchase.update({
+        where: { id: existing.id },
+        data: {
+          supplierId: sup.id,
+          method: p.data.method,
+          totalCents: p.data.totalCents,
+          paidCents: p.data.paidCents,
+        },
+      });
+      await db.activityLog.create({
+        data: {
+          branchId: user.branchId,
+          userId: user.id,
+          action: "PURCHASE_UPDATED",
+          entity: "Purchase",
+          entityId: existing.id,
+          details: { totalCents: p.data.totalCents, paidCents: p.data.paidCents, method: p.data.method },
+        },
+      });
+      return mobileJson({ ok: true });
+    }
+
     if (kind === "CATEGORY_CREATE") {
       const p = z.object({ id: z.string().optional(), name: z.string().trim().min(1).max(60) }).safeParse(payload);
       if (!p.success) return mobileJson({ error: "بيانات القسم غير صالحة" }, 400);

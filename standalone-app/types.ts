@@ -42,6 +42,7 @@ export type PendingSyncItem = {
     | "DEBT_PAY"
     | "EXPENSE"
     | "PURCHASE"
+    | "PURCHASE_UPDATE"
     | "CATEGORY_CREATE"
     | "CATEGORY_UPDATE"
     | "CATEGORY_DELETE"

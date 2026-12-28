@@ -669,6 +669,69 @@
 }
 .ck-badge--late { color: rgb(var(--red)); background: rgba(var(--red), 0.13); border: 1px solid rgba(var(--red), 0.35); white-space: nowrap; }
 .cashier-app .ck-glass .ck-card.is-late { border-color: rgba(var(--red), 0.45); }
+
+/* Floating glass action button (e.g. Add Customer in Debt Books) */
+.ck-fab-glass {
+  position: fixed;
+  left: 16px;
+  bottom: calc(var(--ck-nav-height, 68px) + var(--ck-safe-bottom, 0px) + 18px);
+  z-index: 40;
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--teal, 13, 148, 136), 0.34);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.78),
+    rgba(var(--teal, 13, 148, 136), 0.22)
+  );
+  color: var(--ck-accent-strong, #07595e);
+  box-shadow:
+    0 12px 28px -10px rgba(11, 66, 72, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(var(--teal, 13, 148, 136), 0.18);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  backdrop-filter: blur(18px) saturate(165%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.ck-fab-glass:hover {
+  border-color: rgba(var(--teal, 13, 148, 136), 0.55);
+  box-shadow:
+    0 16px 34px -10px rgba(var(--teal, 13, 148, 136), 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  transform: translateY(-2px);
+}
+.ck-fab-glass:active {
+  transform: scale(0.93);
+}
+@media (prefers-color-scheme: dark) {
+  .ck-fab-glass {
+    border-color: rgba(45, 212, 191, 0.38);
+    background: linear-gradient(
+      145deg,
+      rgba(20, 62, 68, 0.72),
+      rgba(13, 148, 136, 0.28)
+    );
+    color: #e6fffb;
+    box-shadow:
+      0 14px 32px -10px rgba(0, 0, 0, 0.68),
+      0 0 22px -6px rgba(45, 212, 191, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  .ck-fab-glass:hover {
+    border-color: rgba(45, 212, 191, 0.62);
+    box-shadow:
+      0 16px 36px -10px rgba(0, 0, 0, 0.74),
+      0 0 26px -4px rgba(45, 212, 191, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+}
 .cashier-app .ck-late-filter {
   display: flex;
   align-items: center;
@@ -741,4 +804,346 @@
   .ck-header .ck-stats,
   .ck-header .ck-hero { inset-block-start: 0; }
   .cashier-app .ck-nav-item { flex-direction: row; gap: 6px; height: calc(100% - 8px); }
+}
+
+/* ==========================================================================
+   Security Prompts (Permissions Sheet + Biometric Opt-in + Lock Screen)
+   Matches .ck-glass, .ck-auth__logo, and .ck-account-popover tokens.
+   ========================================================================== */
+.ck-sec-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--ck-safe-top) + 16px) 16px calc(var(--ck-safe-bottom) + 16px);
+  background: rgba(6, 28, 32, 0.44);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: ckSecFade 0.22s ease-out;
+}
+.ck-sec-card {
+  position: relative;
+  width: min(400px, 100%);
+  padding: 24px 20px 20px;
+  border-radius: 26px;
+  color: var(--ck-text);
+  background: rgba(255, 255, 255, 0.90);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(11, 136, 143, 0.20);
+  box-shadow:
+    0 24px 60px -18px rgba(4, 52, 58, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  animation: ckSecPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+.ck-sec-emblem {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  color: #0b888f;
+  background: linear-gradient(145deg, rgba(45, 212, 191, 0.20), rgba(11, 136, 143, 0.10));
+  border: 1px solid rgba(11, 136, 143, 0.28);
+  box-shadow: 0 12px 30px -10px rgba(11, 136, 143, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+.ck-sec-emblem::before {
+  content: "";
+  position: absolute;
+  inset: -26px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(45, 212, 191, 0.36), transparent 72%);
+  pointer-events: none;
+  z-index: -1;
+}
+.ck-sec-title {
+  margin: 0;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--ck-text);
+  line-height: 1.35;
+}
+.ck-sec-sub {
+  margin: 6px 0 16px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ck-text-muted);
+}
+.ck-sec-steps {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.ck-sec-steps i {
+  width: 8px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(11, 136, 143, 0.20);
+  transition: width 0.3s ease, background 0.3s ease;
+}
+.ck-sec-steps i.is-on {
+  width: 24px;
+  background: linear-gradient(90deg, #0b888f, #14b8b8);
+}
+.ck-perm-list {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.ck-perm-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(11, 136, 143, 0.06);
+  border: 1px solid rgba(11, 136, 143, 0.14);
+}
+.ck-perm-row__icon {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: #0b888f;
+  background: rgba(20, 184, 166, 0.14);
+  border: 1px solid rgba(20, 184, 166, 0.26);
+}
+.ck-perm-row__icon.is-ok {
+  color: #059669;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.30);
+}
+.ck-perm-row__body {
+  flex: 1;
+  min-width: 0;
+}
+.ck-perm-row__title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ck-text);
+}
+.ck-perm-row__desc {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ck-text-muted);
+  line-height: 1.4;
+}
+.ck-perm-badge {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #0b888f;
+  background: rgba(20, 184, 166, 0.14);
+  border: 1px solid rgba(20, 184, 166, 0.28);
+  white-space: nowrap;
+}
+.ck-perm-badge.is-ok {
+  color: #059669;
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.34);
+}
+.ck-sec-actions {
+  display: grid;
+  gap: 8px;
+}
+.cashier-app .ck-sec-actions .ck-btn--primary {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 15px;
+  font-size: 14px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #12a3a6, #0a7480);
+  box-shadow: 0 10px 24px -10px rgba(11, 136, 143, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+.cashier-app .ck-sec-skip {
+  width: 100%;
+  min-height: 42px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(11, 136, 143, 0.06);
+  color: var(--ck-text-muted);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.cashier-app .ck-sec-skip:active { transform: scale(0.98); }
+.ck-sec-msg {
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  color: #be123c;
+  background: rgba(225, 29, 72, 0.10);
+  border: 1px solid rgba(225, 29, 72, 0.28);
+}
+.ck-sec-msg.is-ok {
+  color: #059669;
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.32);
+}
+
+/* Full-screen Biometric Lock Screen */
+.ck-lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--ck-safe-top) + 24px) 20px calc(var(--ck-safe-bottom) + 24px);
+  background: var(--ck-bg);
+}
+.ck-lock-card {
+  width: min(380px, 100%);
+  padding: 28px 22px 22px;
+  border-radius: 28px;
+  text-align: center;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+  animation: ckSecPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ck-lock-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px auto 6px;
+  padding: 5px 14px 5px 6px;
+  border-radius: 999px;
+  background: rgba(var(--teal), 0.10);
+  border: 1px solid rgba(var(--teal), 0.24);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ck-text);
+}
+.ck-lock-user__av {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #12a3a6, #0a7480);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+}
+.cashier-app .ck-lock-bio-btn {
+  width: 82px;
+  height: 82px;
+  margin: 18px auto 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 24px;
+  color: rgb(var(--teal));
+  background: linear-gradient(145deg, rgba(var(--teal), 0.22), rgba(var(--teal), 0.08));
+  border: 1.5px solid rgba(var(--teal), 0.48);
+  box-shadow: 0 14px 32px -12px rgba(var(--teal), 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+.cashier-app .ck-lock-bio-btn:active { transform: scale(0.92); }
+.cashier-app .ck-lock-bio-btn:disabled { opacity: 0.6; }
+
+/* Compact Security & Permissions rows inside UserAccountMenu */
+.ck-acc-sec-btn {
+  border: 0;
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  background: rgba(11, 136, 143, 0.14);
+  color: var(--ck-accent-strong);
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.ck-acc-sec-btn.is-on {
+  background: rgba(16, 185, 129, 0.18);
+  color: #059669;
+}
+.ck-acc-sec-btn:active { transform: scale(0.95); }
+
+@keyframes ckSecFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ckSecPop {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .ck-sec-overlay { background: rgba(2, 16, 20, 0.62); }
+  .ck-sec-card {
+    background: rgba(12, 42, 46, 0.88);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 26px 64px -18px rgba(0, 0, 0, 0.82),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+  .ck-sec-emblem {
+    color: #5eead4;
+    background: linear-gradient(145deg, rgba(45, 212, 191, 0.20), rgba(13, 148, 136, 0.12));
+    border-color: rgba(45, 212, 191, 0.36);
+    box-shadow: 0 12px 30px -10px rgba(20, 184, 166, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+  .ck-perm-row {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.10);
+  }
+  .ck-perm-row__icon {
+    color: #5eead4;
+    background: rgba(45, 212, 191, 0.15);
+    border-color: rgba(45, 212, 191, 0.28);
+  }
+  .ck-perm-row__icon.is-ok {
+    color: #34d399;
+    background: rgba(52, 211, 153, 0.15);
+    border-color: rgba(52, 211, 153, 0.32);
+  }
+  .ck-perm-badge {
+    color: #5eead4;
+    background: rgba(45, 212, 191, 0.14);
+    border-color: rgba(45, 212, 191, 0.30);
+  }
+  .ck-perm-badge.is-ok {
+    color: #34d399;
+    background: rgba(52, 211, 153, 0.16);
+    border-color: rgba(52, 211, 153, 0.34);
+  }
+  .cashier-app .ck-sec-skip {
+    background: rgba(255, 255, 255, 0.07);
+    color: rgba(226, 248, 245, 0.78);
+  }
+  .ck-sec-msg { color: #fda4af; }
+  .ck-sec-msg.is-ok { color: #6ee7b7; }
+  .ck-acc-sec-btn {
+    background: rgba(45, 212, 191, 0.16);
+    color: #99f6e4;
+  }
+  .ck-acc-sec-btn.is-on {
+    background: rgba(52, 211, 153, 0.18);
+    color: #6ee7b7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ck-sec-overlay,
+  .ck-sec-card,
+  .ck-lock-card { animation: none; }
 }

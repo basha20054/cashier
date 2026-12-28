@@ -1,6 +1,8 @@
 import SwiftUI
 import WebKit
 import UserNotifications
+import LocalAuthentication
+import AVFoundation
 
 @MainActor final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     @MainActor static let shared = NotificationManager()
@@ -8,8 +10,8 @@ import UserNotifications
     func configure() {
         let center = UNUserNotificationCenter.current()
         center.delegate = self
-        center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
-            if granted {
+        center.getNotificationSettings { settings in
+            if settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional {
                 DispatchQueue.main.async {
                     self.scheduleReminder(
                         loggedIn: false,
@@ -20,6 +22,20 @@ import UserNotifications
                     )
                 }
             }
+        }
+    }
+
+    func requestPermission(completion: @escaping @Sendable (Bool) -> Void) {
+        let center = UNUserNotificationCenter.current()
+        center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+            completion(granted)
+        }
+    }
+
+    func getAuthorizationGranted(completion: @escaping @Sendable (Bool) -> Void) {
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            let ok = settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
+            completion(ok)
         }
     }
 
@@ -141,6 +157,7 @@ struct CashierWebView: UIViewRepresentable {
         config.userContentController.add(context.coordinator, name: "cashierNotify")
         config.userContentController.add(context.coordinator, name: "cashierNotifyNow")
         config.userContentController.add(context.coordinator, name: "cashierPrint")
+        config.userContentController.add(context.coordinator, name: "cashierDevice")
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
@@ -226,6 +243,105 @@ struct CashierWebView: UIViewRepresentable {
                 let id = dict["id"] as? String
                 if !body.isEmpty {
                     NotificationManager.shared.notifyNow(title: title, body: body, id: id)
+                }
+            } else if message.name == "cashierDevice", let dict = message.body as? [String: Any], let webView = message.webView {
+                let action = (dict["action"] as? String) ?? ""
+                let cbId = (dict["cbId"] as? String) ?? ""
+                let reason = (dict["reason"] as? String) ?? "تأكيد الهوية لفتح تطبيق كاشير"
+                self.handleDeviceAction(action: action, cbId: cbId, reason: reason, webView: webView)
+            }
+        }
+
+        @MainActor
+        private func sendDeviceReply(webView: WKWebView, cbId: String, payload: [String: Any]) {
+            guard !cbId.isEmpty,
+                  let data = try? JSONSerialization.data(withJSONObject: payload),
+                  let json = String(data: data, encoding: .utf8) else {
+                return
+            }
+            let escapedId = cbId.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+            let js = "window.__cashierDeviceResolve && window.__cashierDeviceResolve(\"\(escapedId)\", \(json));"
+            webView.evaluateJavaScript(js, completionHandler: nil)
+        }
+
+        @MainActor
+        private func handleDeviceAction(action: String, cbId: String, reason: String, webView: WKWebView) {
+            if action == "checkBiometric" {
+                let ctx = LAContext()
+                var err: NSError?
+                let available = ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &err)
+                let biometryType: String
+                if available {
+                    switch ctx.biometryType {
+                    case .faceID: biometryType = "FACE"
+                    case .touchID: biometryType = "FINGERPRINT"
+                    default: biometryType = "BIOMETRIC"
+                    }
+                } else {
+                    biometryType = "NONE"
+                }
+                sendDeviceReply(webView: webView, cbId: cbId, payload: [
+                    "available": available,
+                    "biometryType": biometryType
+                ])
+            } else if action == "authenticate" {
+                let ctx = LAContext()
+                ctx.localizedFallbackTitle = "استخدام كلمة المرور"
+                var err: NSError?
+                guard ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &err) else {
+                    sendDeviceReply(webView: webView, cbId: cbId, payload: [
+                        "ok": false,
+                        "error": "البصمة غير متوفرة حالياً على هذا الجهاز"
+                    ])
+                    return
+                }
+                ctx.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason) { success, authError in
+                    let nsErr = authError as NSError?
+                    let cancelled = nsErr?.code == LAError.userCancel.rawValue
+                        || nsErr?.code == LAError.userFallback.rawValue
+                        || nsErr?.code == LAError.systemCancel.rawValue
+                    Task { @MainActor in
+                        if success {
+                            self.sendDeviceReply(webView: webView, cbId: cbId, payload: ["ok": true])
+                        } else {
+                            self.sendDeviceReply(webView: webView, cbId: cbId, payload: [
+                                "ok": false,
+                                "cancelled": cancelled,
+                                "error": cancelled ? "تم إلغاء التحقق" : "تعذر التحقق من البصمة"
+                            ])
+                        }
+                    }
+                }
+            } else if action == "getPermissionStatus" {
+                let camOk = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
+                NotificationManager.shared.getAuthorizationGranted { notifOk in
+                    Task { @MainActor in
+                        self.sendDeviceReply(webView: webView, cbId: cbId, payload: [
+                            "camera": camOk,
+                            "notifications": notifOk
+                        ])
+                    }
+                }
+            } else if action == "requestPermissions" {
+                let currentCam = AVCaptureDevice.authorizationStatus(for: .video)
+                let requestNotif: (@Sendable (Bool) -> Void) = { camGranted in
+                    Task { @MainActor in
+                        NotificationManager.shared.requestPermission { notifGranted in
+                            Task { @MainActor in
+                                self.sendDeviceReply(webView: webView, cbId: cbId, payload: [
+                                    "camera": camGranted,
+                                    "notifications": notifGranted
+                                ])
+                            }
+                        }
+                    }
+                }
+                if currentCam == .notDetermined {
+                    AVCaptureDevice.requestAccess(for: .video) { granted in
+                        requestNotif(granted)
+                    }
+                } else {
+                    requestNotif(currentCam == .authorized)
                 }
             }
         }
