@@ -26,6 +26,16 @@ function playBeep() {
 export type ScanFeedback = {
   ok: boolean;
   text: string;
+  itemName?: string;
+  code?: string;
+  onIncrement?: () => void;
+};
+
+type LastAddedItem = {
+  code: string;
+  name: string;
+  count: number;
+  onIncrement: () => void;
 };
 
 export function BarcodeScanButton({
@@ -47,12 +57,21 @@ export function BarcodeScanButton({
   const [torchOn, setTorchOn] = useState(false);
   const [scanCount, setScanCount] = useState(0);
   const [feedback, setFeedback] = useState<ScanFeedback | null>(null);
+  const [lastAdded, setLastAdded] = useState<LastAddedItem | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const trackRef = useRef<MediaStreamTrack | null>(null);
   const onDetectedRef = useRef(onDetected);
   const lastScanRef = useRef<{ code: string; at: number }>({ code: "", at: 0 });
   const feedbackTimerRef = useRef<number | null>(null);
+
+  const showTimedFeedback = (next: ScanFeedback, durationMs = 2600) => {
+    setFeedback(next);
+    if (feedbackTimerRef.current) window.clearTimeout(feedbackTimerRef.current);
+    feedbackTimerRef.current = window.setTimeout(() => {
+      setFeedback(null);
+    }, durationMs);
+  };
 
   useEffect(() => {
     onDetectedRef.current = onDetected;
@@ -134,14 +153,20 @@ export function BarcodeScanButton({
           const res = onDetectedRef.current(code);
           setScanCount((c) => c + 1);
           if (res) {
-            setFeedback(res);
+            showTimedFeedback(res, 2600);
+            if (res.ok && res.onIncrement) {
+              const itemKey = res.code || code;
+              const itemName = res.itemName || res.text.replace(/^تمت إضافة:\s*/, "");
+              const inc = res.onIncrement;
+              setLastAdded((prev) =>
+                prev && prev.code === itemKey
+                  ? { ...prev, count: prev.count + 1, name: itemName, onIncrement: inc }
+                  : { code: itemKey, name: itemName, count: 1, onIncrement: inc },
+              );
+            }
           } else {
-            setFeedback({ ok: true, text: `تم المسح: ${code}` });
+            showTimedFeedback({ ok: true, text: `تم المسح: ${code}` }, 2600);
           }
-          if (feedbackTimerRef.current) window.clearTimeout(feedbackTimerRef.current);
-          feedbackTimerRef.current = window.setTimeout(() => {
-            if (!cancelled) setFeedback(null);
-          }, 2200);
         });
       } catch {
         if (!cancelled) {
@@ -187,7 +212,18 @@ export function BarcodeScanButton({
   const closeScanner = () => {
     setOpen(false);
     setFeedback(null);
+    setLastAdded(null);
     setErr("");
+  };
+
+  const handleIncrementLast = () => {
+    if (!lastAdded) return;
+    navigator.vibrate?.(45);
+    playBeep();
+    lastAdded.onIncrement();
+    setScanCount((c) => c + 1);
+    setLastAdded((prev) => (prev ? { ...prev, count: prev.count + 1 } : null));
+    showTimedFeedback({ ok: true, text: `تمت إضافة: ${lastAdded.name}` }, 2400);
   };
 
   return (
@@ -197,6 +233,7 @@ export function BarcodeScanButton({
         onClick={() => {
           setErr("");
           setFeedback(null);
+          setLastAdded(null);
           setScanCount(0);
           setOpen(true);
         }}
@@ -332,22 +369,88 @@ export function BarcodeScanButton({
 
               {feedback && (
                 <div
+                  role="status"
+                  aria-live="polite"
                   style={{
                     position: "absolute",
-                    bottom: "calc(var(--ck-safe-bottom) + 28px)",
+                    top: 16,
                     left: 16,
                     right: 16,
                     padding: "12px 16px",
                     borderRadius: 16,
-                    background: feedback.ok ? "rgba(16, 185, 129, 0.95)" : "rgba(239, 68, 68, 0.95)",
+                    background: feedback.ok ? "rgba(16, 185, 129, 0.94)" : "rgba(239, 68, 68, 0.94)",
+                    border: "1px solid rgba(255,255,255,0.28)",
                     color: "#fff",
                     fontSize: 14,
                     fontWeight: 900,
                     textAlign: "center",
-                    boxShadow: "0 8px 24px rgba(0,0,0,0.4)",
+                    boxShadow: "0 10px 26px rgba(0,0,0,0.42)",
+                    backdropFilter: "blur(12px)",
+                    WebkitBackdropFilter: "blur(12px)",
+                    pointerEvents: "none",
                   }}
                 >
+                  {feedback.ok ? "✓ " : "⚠ "}
                   {feedback.text}
+                </div>
+              )}
+
+              {continuous && lastAdded && !err && (
+                <div
+                  style={{
+                    position: "absolute",
+                    bottom: 18,
+                    left: 16,
+                    right: 16,
+                    padding: "12px 14px",
+                    borderRadius: 18,
+                    background: "rgba(10, 28, 32, 0.84)",
+                    border: "1px solid rgba(45, 212, 191, 0.4)",
+                    boxShadow: "0 12px 28px rgba(0,0,0,0.48)",
+                    backdropFilter: "blur(16px)",
+                    WebkitBackdropFilter: "blur(16px)",
+                    color: "#fff",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 12,
+                  }}
+                >
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ fontSize: 10, opacity: 0.78, fontWeight: 700 }}>
+                      آخر صنف ممسوح · الكمية: {lastAdded.count}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 15,
+                        fontWeight: 900,
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {lastAdded.name}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleIncrementLast}
+                    style={{
+                      minHeight: 44,
+                      padding: "0 16px",
+                      borderRadius: 12,
+                      border: "1px solid rgba(255,255,255,0.22)",
+                      background: "linear-gradient(135deg, #10b981, #0d9488)",
+                      color: "#fff",
+                      fontSize: 14,
+                      fontWeight: 900,
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                      boxShadow: "0 6px 16px rgba(16, 185, 129, 0.35)",
+                    }}
+                  >
+                    + تزويد
+                  </button>
                 </div>
               )}
 

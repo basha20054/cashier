@@ -170,7 +170,13 @@ export default function SellView({
               );
               if (found) {
                 addProduct(found);
-                return { ok: true, text: `تمت إضافة: ${found.name}` };
+                return {
+                  ok: true,
+                  text: `تمت إضافة: ${found.name}`,
+                  itemName: found.name,
+                  code: found.barcode || code,
+                  onIncrement: () => addProduct(found),
+                };
               }
               return { ok: false, text: `لا يوجد صنف للباركود: ${code}` };
             }}
