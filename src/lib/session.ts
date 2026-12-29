@@ -14,6 +14,11 @@ const DEVICE_TTL_MS = 365 * 24 * 60 * 60 * 1000; // 1 year
 // Only a SHA-256 of the token is stored: a database leak cannot be replayed as logins.
 const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
 
+export async function getDeviceIdFromCookie(): Promise<string | null> {
+  const existing = (await cookies()).get(DEVICE_COOKIE)?.value;
+  return existing && /^[a-zA-Z0-9_-]{8,64}$/.test(existing) ? existing : null;
+}
+
 export async function getOrCreateDeviceId(): Promise<string> {
   const jar = await cookies();
   const existing = jar.get(DEVICE_COOKIE)?.value;

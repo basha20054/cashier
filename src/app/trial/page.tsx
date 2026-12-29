@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { getSessionUser } from "@/lib/session";
-import { getClientIpHash } from "@/lib/trial";
+import { getDeviceIdFromCookie, getSessionUser } from "@/lib/session";
+import { hashDeviceClaim, TRIAL_DAYS } from "@/lib/trial";
 import { getLang } from "@/lib/i18n-server";
 import WhatsAppSupportCard from "@/components/WhatsAppSupportCard";
 import TrialForm from "./TrialForm";
@@ -12,8 +12,10 @@ export default async function TrialPage() {
   if (user) redirect("/");
 
   const lang = await getLang();
-  const ipHash = await getClientIpHash();
-  const claim = await db.trialClaim.findUnique({ where: { ipHash } });
+  const deviceId = await getDeviceIdFromCookie();
+  const claim = deviceId
+    ? await db.trialClaim.findUnique({ where: { ipHash: hashDeviceClaim(deviceId) } })
+    : null;
 
   return (
     <main className="ck-auth flex min-h-dvh flex-col items-center justify-center p-5">
@@ -25,7 +27,7 @@ export default async function TrialPage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-dark.png?v=5" alt="كاشير" className="hidden size-full object-cover dark:block" />
         </div>
-        <h1 className="text-xl font-extrabold text-[#0b2a2e] dark:text-[#eefaf7]">شهر مجاني · كاشير</h1>
+        <h1 className="text-xl font-extrabold text-[#0b2a2e] dark:text-[#eefaf7]">تجربة مجانية {TRIAL_DAYS} يوماً · كاشير</h1>
       </div>
 
       {claim ? (
@@ -35,13 +37,13 @@ export default async function TrialPage() {
           </div>
           <h2 className="text-base font-extrabold text-[#0b2a2e] dark:text-[#eefaf7]">
             {claim.expiresAt <= new Date()
-              ? "انتهت مدة الشهر المجاني"
+              ? "انتهت مدة التجربة المجانية"
               : "تم استخدام التجربة المجانية على هذا الجهاز"}
           </h2>
           <p className="text-xs leading-relaxed text-[#547276] dark:text-[#8cb6ba]">
             {claim.expiresAt <= new Date()
-              ? "لقد انتهت فترة التجربة المجانية (30 يوماً) المرتبطة بجهازك وشبكتك، وتم إغلاق الحساب التجريبي نهائياً. للاشتراك وتفعيل حساب دائم تواصل مع المدير العام."
-              : "تم تفعيل شهر مجاني مسبقاً من نفس عنوان الشبكة (IP)، ولا يمكن فتح أكثر من حساب تجريبي واحد."}
+              ? `لقد انتهت فترة التجربة المجانية (${TRIAL_DAYS} يوماً) المرتبطة بجهازك، وتم إغلاق الحساب التجريبي نهائياً. للاشتراك وتفعيل حساب دائم تواصل مع المدير العام.`
+              : `تم تفعيل التجربة المجانية (${TRIAL_DAYS} يوماً) مسبقاً على هذا الجهاز، ولا يمكن فتح أكثر من حساب تجريبي واحد لكل جهاز.`}
           </p>
           <WhatsAppSupportCard lang={lang} variant="guest" />
           <Link

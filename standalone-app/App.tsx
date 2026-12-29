@@ -886,7 +886,7 @@ export default function App() {
                 gap: 8,
               }}
             >
-              <span>حساب تجريبي · الشهر المجاني</span>
+              <span>حساب تجريبي · تجربة 14 يوماً</span>
               <span>متبقي {subStatus.daysRemaining} يوم</span>
             </div>
           )}

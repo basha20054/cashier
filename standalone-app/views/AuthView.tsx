@@ -38,7 +38,18 @@ export function AuthView({
     }, 1150);
   };
 
-  const ensureDeviceId = () => db.deviceId || `mob-${newId()}`;
+  const ensureDeviceId = () => {
+    const key = "cashier_device_id_v1";
+    try {
+      const stored = window.localStorage.getItem(key);
+      if (stored && stored.trim().length >= 6) return stored.trim();
+      const next = db.deviceId || `mob-${newId()}`;
+      window.localStorage.setItem(key, next);
+      return next;
+    } catch {
+      return db.deviceId || `mob-${newId()}`;
+    }
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,7 +95,7 @@ export function AuthView({
     e.preventDefault();
     setError(null);
     if (typeof navigator !== "undefined" && !navigator.onLine) {
-      setError("تفعيل الشهر المجاني يتطلب اتصالاً بالإنترنت لمرة واحدة فقط، وبعدها يعمل التطبيق بدون نت.");
+      setError("تفعيل التجربة المجانية (14 يوماً) يتطلب اتصالاً بالإنترنت لمرة واحدة فقط، وبعدها يعمل التطبيق بدون نت.");
       return;
     }
     setLoading(true);
@@ -202,7 +213,7 @@ export function AuthView({
           <div>
             <h1 style={{ margin: 0, fontSize: 24, fontWeight: 900, color: "var(--ck-text)" }}>كاشير</h1>
             <p style={{ margin: "4px 0 0", fontSize: 12, color: "var(--ck-text-muted)", lineHeight: 1.5 }}>
-              سجّل الدخول بحسابك الصادر من الإدارة أو جرّب النظام مجاناً لمدة شهر
+              سجّل الدخول بحسابك الصادر من الإدارة أو جرّب النظام مجاناً لمدة 14 يوماً
             </p>
           </div>
         </div>
@@ -212,7 +223,7 @@ export function AuthView({
         <div className="ck-card" style={{ padding: 18, borderRadius: 22 }}>
           <div className={`ck-auth__tabs ${mode === "TRIAL" ? "is-second" : ""}`}>
             <span className="ck-auth__pill" aria-hidden="true" />
-            {([["LOGIN", "تسجيل الدخول"], ["TRIAL", "شهر مجاني"]] as const).map(([id, label]) => (
+            {([["LOGIN", "تسجيل الدخول"], ["TRIAL", "تجربة 14 يوماً"]] as const).map(([id, label]) => (
               <button
                 key={id}
                 type="button"
@@ -295,7 +306,7 @@ export function AuthView({
           ) : (
             <form onSubmit={handleStartTrial} className="ck-stack" style={{ gap: 12 }}>
               <div className="ck-auth__note">
-                تجربة مجانية كاملة لمدة 30 يوماً (مرة واحدة لكل شبكة/جهاز).
+                تجربة مجانية كاملة لمدة 14 يوماً (مرة واحدة لكل جهاز).
               </div>
 
               <div>
@@ -356,7 +367,7 @@ export function AuthView({
                   boxShadow: "0 8px 18px rgba(234, 88, 12, 0.25)",
                 }}
               >
-                {loading ? "جاري تفعيل الشهر المجاني..." : "ابدأ الشهر المجاني الآن"}
+                {loading ? "جاري تفعيل التجربة المجانية..." : "ابدأ التجربة المجانية (14 يوماً)"}
               </button>
             </form>
           )}

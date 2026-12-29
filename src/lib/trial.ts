@@ -2,7 +2,13 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 
-export const TRIAL_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
+export const TRIAL_DAYS = 14;
+export const TRIAL_DURATION_MS = TRIAL_DAYS * 24 * 60 * 60 * 1000;
+
+export function hashDeviceClaim(deviceId: string): string {
+  const salt = process.env.TRIAL_SECRET || process.env.DATABASE_URL || "cashier-trial-salt-v1";
+  return createHash("sha256").update(`trial-device:${salt}:${deviceId.trim()}`).digest("hex");
+}
 
 function normalizeIp(raw: string): string {
   let ip = raw.trim();

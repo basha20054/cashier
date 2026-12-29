@@ -4,7 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { getBusinessConfig } from "@/lib/business";
 import { DUMMY_HASH } from "@/lib/password";
-import { getClientIpHash, TRIAL_DURATION_MS } from "@/lib/trial";
+import { getClientIpHash, hashDeviceClaim, TRIAL_DAYS, TRIAL_DURATION_MS } from "@/lib/trial";
 import { loadBranchSnapshot, mobileJson, mobileOptions } from "@/lib/mobile-auth";
 import { signSubscriptionPayload } from "@/lib/subscription";
 
@@ -38,9 +38,10 @@ export async function POST(req: Request) {
   const { businessType, shopName } = parsed.data;
   const biz = getBusinessConfig(businessType);
   const branchName = shopName?.trim() || `تجربة · ${biz.shortLabel}`;
-  const ipHash = await getClientIpHash();
   const expiresAt = new Date(Date.now() + TRIAL_DURATION_MS);
   const deviceId = parsed.data.deviceId || `mob-${randomBytes(8).toString("hex")}`;
+  // Key trials by persistent deviceId (not shared router IP) so each device gets one 14-day trial.
+  const claimKey = parsed.data.deviceId ? hashDeviceClaim(parsed.data.deviceId) : await getClientIpHash();
 
   let result: {
     userId: string;
@@ -54,7 +55,7 @@ export async function POST(req: Request) {
   };
   try {
     result = await db.$transaction(async (tx) => {
-      const existing = await tx.trialClaim.findUnique({ where: { ipHash } });
+      const existing = await tx.trialClaim.findUnique({ where: { ipHash: claimKey } });
       if (existing) {
         if (existing.expiresAt.getTime() <= Date.now()) {
           throw new Error("TRIAL_EXPIRED");
@@ -106,7 +107,7 @@ export async function POST(req: Request) {
       });
 
       await tx.trialClaim.create({
-        data: { ipHash, branchId: branch.id, expiresAt },
+        data: { ipHash: claimKey, branchId: branch.id, expiresAt },
       });
 
       await tx.activityLog.create({
@@ -134,13 +135,13 @@ export async function POST(req: Request) {
   } catch (e) {
     if (e instanceof Error && e.message === "TRIAL_EXPIRED") {
       return mobileJson(
-        { error: "انتهت مدة الشهر المجاني لهذا الجهاز أو الشبكة. تواصل معنا لتفعيل اشتراك دائم." },
+        { error: `انتهت مدة التجربة المجانية (${TRIAL_DAYS} يوماً) لهذا الجهاز. تواصل معنا لتفعيل اشتراك دائم.` },
         403,
       );
     }
     if ((e instanceof Error && e.message === "TRIAL_ALREADY_USED") || isUnique(e)) {
       return mobileJson(
-        { error: "تم استخدام الشهر المجاني مسبقاً من هذا الجهاز أو الشبكة، ولا يمكن فتح حساب تجريبي جديد." },
+        { error: `تم استخدام التجربة المجانية (${TRIAL_DAYS} يوماً) مسبقاً على هذا الجهاز، ولا يمكن فتح حساب تجريبي جديد.` },
         403,
       );
     }

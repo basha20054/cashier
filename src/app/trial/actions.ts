@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { getBusinessConfig } from "@/lib/business";
 import { DUMMY_HASH } from "@/lib/password";
 import { createSession, getOrCreateDeviceId } from "@/lib/session";
-import { getClientIpHash, TRIAL_DURATION_MS } from "@/lib/trial";
+import { hashDeviceClaim, TRIAL_DURATION_MS } from "@/lib/trial";
 
 const schema = z.object({
   businessType: z.enum(["RESTAURANT", "SHOP", "PRODUCE", "PHARMACY", "DEBT_BOOK", "CHARGING_POINT"]),
@@ -30,13 +30,14 @@ export async function startFreeTrial(_prev: TrialState, fd: FormData): Promise<T
   const { businessType, shopName } = parsed.data;
   const biz = getBusinessConfig(businessType);
   const branchName = shopName?.trim() || `تجربة · ${biz.shortLabel}`;
-  const ipHash = await getClientIpHash();
+  const deviceId = await getOrCreateDeviceId();
+  const claimKey = hashDeviceClaim(deviceId);
   const expiresAt = new Date(Date.now() + TRIAL_DURATION_MS);
 
   let userId = "";
   try {
     userId = await db.$transaction(async (tx) => {
-      const existing = await tx.trialClaim.findUnique({ where: { ipHash } });
+      const existing = await tx.trialClaim.findUnique({ where: { ipHash: claimKey } });
       if (existing) {
         throw new Error("TRIAL_ALREADY_USED");
       }
@@ -66,7 +67,7 @@ export async function startFreeTrial(_prev: TrialState, fd: FormData): Promise<T
 
       await tx.trialClaim.create({
         data: {
-          ipHash,
+          ipHash: claimKey,
           branchId: branch.id,
           expiresAt,
         },
@@ -88,13 +89,12 @@ export async function startFreeTrial(_prev: TrialState, fd: FormData): Promise<T
   } catch (e) {
     if ((e instanceof Error && e.message === "TRIAL_ALREADY_USED") || isUnique(e)) {
       return {
-        error: "تم استخدام الشهر المجاني مسبقاً من هذا الجهاز أو الشبكة، ولا يمكن فتح حساب تجريبي جديد.",
+        error: "تم استخدام التجربة المجانية (14 يوماً) مسبقاً على هذا الجهاز، ولا يمكن فتح حساب تجريبي جديد.",
       };
     }
     throw e;
   }
 
-  const deviceId = await getOrCreateDeviceId();
   await createSession(userId, deviceId);
   redirect("/");
 }
