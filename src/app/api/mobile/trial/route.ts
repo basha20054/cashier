@@ -135,13 +135,13 @@ export async function POST(req: Request) {
   } catch (e) {
     if (e instanceof Error && e.message === "TRIAL_EXPIRED") {
       return mobileJson(
-        { error: `انتهت مدة التجربة المجانية (${TRIAL_DAYS} يوماً) لهذا الجهاز. تواصل معنا لتفعيل اشتراك دائم.` },
+        { error: `انتهت مدة الشهر المجاني (${TRIAL_DAYS} يوماً) لهذا الجهاز. تواصل معنا لتفعيل اشتراك دائم.` },
         403,
       );
     }
     if ((e instanceof Error && e.message === "TRIAL_ALREADY_USED") || isUnique(e)) {
       return mobileJson(
-        { error: `تم استخدام التجربة المجانية (${TRIAL_DAYS} يوماً) مسبقاً على هذا الجهاز، ولا يمكن فتح حساب تجريبي جديد.` },
+        { error: `تم استخدام الشهر المجاني (${TRIAL_DAYS} يوماً) مسبقاً على هذا الجهاز، ولا يمكن فتح حساب تجريبي جديد.` },
         403,
       );
     }

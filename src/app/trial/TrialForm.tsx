@@ -12,7 +12,7 @@ export default function TrialForm() {
       <div>
         <h2 className="text-lg font-extrabold text-[#0b2a2e] dark:text-[#eefaf7]">اختر نوع الخدمة للتجربة المجانية</h2>
         <p className="mt-0.5 text-xs text-[#547276] dark:text-[#8cb6ba]">
-          تجربة مجانية كاملة (14 يوماً) لحساب واحد مرتبط بجهازك فقط. بعد انتهاء المدة يُغلق الحساب التجريبي تلقائياً.
+          شهر مجاني كامل (30 يوماً) لحساب واحد مرتبط بجهازك فقط. بعد انتهاء المدة يُغلق الحساب التجريبي تلقائياً.
         </p>
       </div>
 
@@ -59,7 +59,7 @@ export default function TrialForm() {
         disabled={pending}
         className="ck-btn ck-btn--primary"
       >
-        {pending ? "جارٍ تجهيز حسابك التجريبي..." : "ابدأ التجربة المجانية (14 يوماً)"}
+        {pending ? "جارٍ تجهيز حسابك التجريبي..." : "ابدأ الشهر المجاني الآن"}
       </button>
 
       <Link href="/login" className="text-center text-xs font-bold text-[#0b888f] underline">

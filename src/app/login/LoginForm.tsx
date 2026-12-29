@@ -74,7 +74,7 @@ export default function LoginForm({ lang }: { lang: Lang }) {
 
       <div className="ck-card ck-auth__help">
         <Link href="/trial" className="ck-help-row ck-help-row--plans">
-          <b>تجربة مجانية 14 يوماً · جرّب النظام الآن</b>
+          <b>شهر مجاني · جرّب النظام الآن</b>
           <span aria-hidden="true">‹</span>
         </Link>
         <WhatsAppSupportCard lang={lang} variant="guest" asRow />

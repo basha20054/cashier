@@ -113,7 +113,7 @@ export default async function AppShell({
       <div className="ck-glass__glow print:hidden" aria-hidden="true"><i /><i /></div>
       {user.isTrial && (
         <div className="bg-gradient-to-l from-[#d98236] to-[#e87744] px-3 py-1.5 text-center text-xs font-extrabold text-white shadow-xs print:hidden">
-          حساب تجريبي · متبقي {trialDaysLeft ?? 14} {trialDaysLeft === 1 ? "يوم" : "أيام"} من التجربة المجانية
+          حساب تجريبي · متبقي {trialDaysLeft ?? 30} {trialDaysLeft === 1 ? "يوم" : "أيام"} من الشهر المجاني
         </div>
       )}
       <header className="ck-header print:hidden">

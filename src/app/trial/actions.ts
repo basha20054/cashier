@@ -49,6 +49,9 @@ export async function startFreeTrial(_prev: TrialState, fd: FormData): Promise<T
           businessType,
           isTrial: true,
           trialExpiresAt: expiresAt,
+          subscriptionPlan: "TRIAL",
+          subscriptionEndDate: expiresAt,
+          isActive: true,
         },
       });
 
@@ -89,7 +92,7 @@ export async function startFreeTrial(_prev: TrialState, fd: FormData): Promise<T
   } catch (e) {
     if ((e instanceof Error && e.message === "TRIAL_ALREADY_USED") || isUnique(e)) {
       return {
-        error: "تم استخدام التجربة المجانية (14 يوماً) مسبقاً على هذا الجهاز، ولا يمكن فتح حساب تجريبي جديد.",
+        error: "تم استخدام الشهر المجاني (30 يوماً) مسبقاً على هذا الجهاز، ولا يمكن فتح حساب تجريبي جديد.",
       };
     }
     throw e;

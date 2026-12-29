@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 
-export const TRIAL_DAYS = 14;
+export const TRIAL_DAYS = 30;
 export const TRIAL_DURATION_MS = TRIAL_DAYS * 24 * 60 * 60 * 1000;
 
 export function hashDeviceClaim(deviceId: string): string {

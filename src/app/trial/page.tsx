@@ -27,7 +27,7 @@ export default async function TrialPage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-dark.png?v=5" alt="كاشير" className="hidden size-full object-cover dark:block" />
         </div>
-        <h1 className="text-xl font-extrabold text-[#0b2a2e] dark:text-[#eefaf7]">تجربة مجانية {TRIAL_DAYS} يوماً · كاشير</h1>
+        <h1 className="text-xl font-extrabold text-[#0b2a2e] dark:text-[#eefaf7]">شهر مجاني · كاشير</h1>
       </div>
 
       {claim ? (
@@ -37,13 +37,13 @@ export default async function TrialPage() {
           </div>
           <h2 className="text-base font-extrabold text-[#0b2a2e] dark:text-[#eefaf7]">
             {claim.expiresAt <= new Date()
-              ? "انتهت مدة التجربة المجانية"
-              : "تم استخدام التجربة المجانية على هذا الجهاز"}
+              ? "انتهت مدة الشهر المجاني"
+              : "تم استخدام الشهر المجاني على هذا الجهاز"}
           </h2>
           <p className="text-xs leading-relaxed text-[#547276] dark:text-[#8cb6ba]">
             {claim.expiresAt <= new Date()
-              ? `لقد انتهت فترة التجربة المجانية (${TRIAL_DAYS} يوماً) المرتبطة بجهازك، وتم إغلاق الحساب التجريبي نهائياً. للاشتراك وتفعيل حساب دائم تواصل مع المدير العام.`
-              : `تم تفعيل التجربة المجانية (${TRIAL_DAYS} يوماً) مسبقاً على هذا الجهاز، ولا يمكن فتح أكثر من حساب تجريبي واحد لكل جهاز.`}
+              ? `لقد انتهت فترة الشهر المجاني (${TRIAL_DAYS} يوماً) المرتبطة بجهازك، وتم إغلاق الحساب التجريبي نهائياً. للاشتراك وتفعيل حساب دائم تواصل مع المدير العام.`
+              : `تم تفعيل الشهر المجاني (${TRIAL_DAYS} يوماً) مسبقاً على هذا الجهاز، ولا يمكن فتح أكثر من حساب تجريبي واحد لكل جهاز.`}
           </p>
           <WhatsAppSupportCard lang={lang} variant="guest" />
           <Link
