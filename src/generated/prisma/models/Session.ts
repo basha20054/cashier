@@ -29,6 +29,8 @@ export type SessionMinAggregateOutputType = {
   userId: string | null
   tokenHash: string | null
   deviceId: string | null
+  activeBranchId: string | null
+  activeViewRole: string | null
   createdAt: Date | null
   expiresAt: Date | null
 }
@@ -38,6 +40,8 @@ export type SessionMaxAggregateOutputType = {
   userId: string | null
   tokenHash: string | null
   deviceId: string | null
+  activeBranchId: string | null
+  activeViewRole: string | null
   createdAt: Date | null
   expiresAt: Date | null
 }
@@ -47,6 +51,8 @@ export type SessionCountAggregateOutputType = {
   userId: number
   tokenHash: number
   deviceId: number
+  activeBranchId: number
+  activeViewRole: number
   createdAt: number
   expiresAt: number
   _all: number
@@ -58,6 +64,8 @@ export type SessionMinAggregateInputType = {
   userId?: true
   tokenHash?: true
   deviceId?: true
+  activeBranchId?: true
+  activeViewRole?: true
   createdAt?: true
   expiresAt?: true
 }
@@ -67,6 +75,8 @@ export type SessionMaxAggregateInputType = {
   userId?: true
   tokenHash?: true
   deviceId?: true
+  activeBranchId?: true
+  activeViewRole?: true
   createdAt?: true
   expiresAt?: true
 }
@@ -76,6 +86,8 @@ export type SessionCountAggregateInputType = {
   userId?: true
   tokenHash?: true
   deviceId?: true
+  activeBranchId?: true
+  activeViewRole?: true
   createdAt?: true
   expiresAt?: true
   _all?: true
@@ -158,6 +170,8 @@ export type SessionGroupByOutputType = {
   userId: string
   tokenHash: string
   deviceId: string | null
+  activeBranchId: string | null
+  activeViewRole: string | null
   createdAt: Date
   expiresAt: Date
   _count: SessionCountAggregateOutputType | null
@@ -188,6 +202,8 @@ export type SessionWhereInput = {
   userId?: Prisma.StringFilter<"Session"> | string
   tokenHash?: Prisma.StringFilter<"Session"> | string
   deviceId?: Prisma.StringNullableFilter<"Session"> | string | null
+  activeBranchId?: Prisma.StringNullableFilter<"Session"> | string | null
+  activeViewRole?: Prisma.StringNullableFilter<"Session"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Session"> | Date | string
   expiresAt?: Prisma.DateTimeFilter<"Session"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -198,6 +214,8 @@ export type SessionOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
   deviceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  activeBranchId?: Prisma.SortOrderInput | Prisma.SortOrder
+  activeViewRole?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -211,6 +229,8 @@ export type SessionWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.SessionWhereInput | Prisma.SessionWhereInput[]
   userId?: Prisma.StringFilter<"Session"> | string
   deviceId?: Prisma.StringNullableFilter<"Session"> | string | null
+  activeBranchId?: Prisma.StringNullableFilter<"Session"> | string | null
+  activeViewRole?: Prisma.StringNullableFilter<"Session"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Session"> | Date | string
   expiresAt?: Prisma.DateTimeFilter<"Session"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -221,6 +241,8 @@ export type SessionOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
   deviceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  activeBranchId?: Prisma.SortOrderInput | Prisma.SortOrder
+  activeViewRole?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   _count?: Prisma.SessionCountOrderByAggregateInput
@@ -236,6 +258,8 @@ export type SessionScalarWhereWithAggregatesInput = {
   userId?: Prisma.StringWithAggregatesFilter<"Session"> | string
   tokenHash?: Prisma.StringWithAggregatesFilter<"Session"> | string
   deviceId?: Prisma.StringNullableWithAggregatesFilter<"Session"> | string | null
+  activeBranchId?: Prisma.StringNullableWithAggregatesFilter<"Session"> | string | null
+  activeViewRole?: Prisma.StringNullableWithAggregatesFilter<"Session"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Session"> | Date | string
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"Session"> | Date | string
 }
@@ -244,6 +268,8 @@ export type SessionCreateInput = {
   id?: string
   tokenHash: string
   deviceId?: string | null
+  activeBranchId?: string | null
+  activeViewRole?: string | null
   createdAt?: Date | string
   expiresAt: Date | string
   user: Prisma.UserCreateNestedOneWithoutSessionsInput
@@ -254,6 +280,8 @@ export type SessionUncheckedCreateInput = {
   userId: string
   tokenHash: string
   deviceId?: string | null
+  activeBranchId?: string | null
+  activeViewRole?: string | null
   createdAt?: Date | string
   expiresAt: Date | string
 }
@@ -262,6 +290,8 @@ export type SessionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeViewRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSessionsNestedInput
@@ -272,6 +302,8 @@ export type SessionUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeViewRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -281,6 +313,8 @@ export type SessionCreateManyInput = {
   userId: string
   tokenHash: string
   deviceId?: string | null
+  activeBranchId?: string | null
+  activeViewRole?: string | null
   createdAt?: Date | string
   expiresAt: Date | string
 }
@@ -289,6 +323,8 @@ export type SessionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeViewRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -298,6 +334,8 @@ export type SessionUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeViewRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -317,6 +355,8 @@ export type SessionCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
+  activeBranchId?: Prisma.SortOrder
+  activeViewRole?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
 }
@@ -326,6 +366,8 @@ export type SessionMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
+  activeBranchId?: Prisma.SortOrder
+  activeViewRole?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
 }
@@ -335,6 +377,8 @@ export type SessionMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
+  activeBranchId?: Prisma.SortOrder
+  activeViewRole?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
 }
@@ -385,6 +429,8 @@ export type SessionCreateWithoutUserInput = {
   id?: string
   tokenHash: string
   deviceId?: string | null
+  activeBranchId?: string | null
+  activeViewRole?: string | null
   createdAt?: Date | string
   expiresAt: Date | string
 }
@@ -393,6 +439,8 @@ export type SessionUncheckedCreateWithoutUserInput = {
   id?: string
   tokenHash: string
   deviceId?: string | null
+  activeBranchId?: string | null
+  activeViewRole?: string | null
   createdAt?: Date | string
   expiresAt: Date | string
 }
@@ -431,6 +479,8 @@ export type SessionScalarWhereInput = {
   userId?: Prisma.StringFilter<"Session"> | string
   tokenHash?: Prisma.StringFilter<"Session"> | string
   deviceId?: Prisma.StringNullableFilter<"Session"> | string | null
+  activeBranchId?: Prisma.StringNullableFilter<"Session"> | string | null
+  activeViewRole?: Prisma.StringNullableFilter<"Session"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Session"> | Date | string
   expiresAt?: Prisma.DateTimeFilter<"Session"> | Date | string
 }
@@ -439,6 +489,8 @@ export type SessionCreateManyUserInput = {
   id?: string
   tokenHash: string
   deviceId?: string | null
+  activeBranchId?: string | null
+  activeViewRole?: string | null
   createdAt?: Date | string
   expiresAt: Date | string
 }
@@ -447,6 +499,8 @@ export type SessionUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeViewRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -455,6 +509,8 @@ export type SessionUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeViewRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -463,6 +519,8 @@ export type SessionUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeBranchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activeViewRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -474,6 +532,8 @@ export type SessionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   userId?: boolean
   tokenHash?: boolean
   deviceId?: boolean
+  activeBranchId?: boolean
+  activeViewRole?: boolean
   createdAt?: boolean
   expiresAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -484,6 +544,8 @@ export type SessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   userId?: boolean
   tokenHash?: boolean
   deviceId?: boolean
+  activeBranchId?: boolean
+  activeViewRole?: boolean
   createdAt?: boolean
   expiresAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -494,6 +556,8 @@ export type SessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   userId?: boolean
   tokenHash?: boolean
   deviceId?: boolean
+  activeBranchId?: boolean
+  activeViewRole?: boolean
   createdAt?: boolean
   expiresAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -504,11 +568,13 @@ export type SessionSelectScalar = {
   userId?: boolean
   tokenHash?: boolean
   deviceId?: boolean
+  activeBranchId?: boolean
+  activeViewRole?: boolean
   createdAt?: boolean
   expiresAt?: boolean
 }
 
-export type SessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "tokenHash" | "deviceId" | "createdAt" | "expiresAt", ExtArgs["result"]["session"]>
+export type SessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "tokenHash" | "deviceId" | "activeBranchId" | "activeViewRole" | "createdAt" | "expiresAt", ExtArgs["result"]["session"]>
 export type SessionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -529,6 +595,8 @@ export type $SessionPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     userId: string
     tokenHash: string
     deviceId: string | null
+    activeBranchId: string | null
+    activeViewRole: string | null
     createdAt: Date
     expiresAt: Date
   }, ExtArgs["result"]["session"]>
@@ -959,6 +1027,8 @@ export interface SessionFieldRefs {
   readonly userId: Prisma.FieldRef<"Session", 'String'>
   readonly tokenHash: Prisma.FieldRef<"Session", 'String'>
   readonly deviceId: Prisma.FieldRef<"Session", 'String'>
+  readonly activeBranchId: Prisma.FieldRef<"Session", 'String'>
+  readonly activeViewRole: Prisma.FieldRef<"Session", 'String'>
   readonly createdAt: Prisma.FieldRef<"Session", 'DateTime'>
   readonly expiresAt: Prisma.FieldRef<"Session", 'DateTime'>
 }

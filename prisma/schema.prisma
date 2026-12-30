@@ -20,6 +20,7 @@ enum Role {
   SUPER_ADMIN
   ADMIN
   WAITER
+  FIELD_MARKETER
 }
 enum TableStatus {
   AVAILABLE
@@ -97,13 +98,15 @@ model User {
 }
 
 model Session {
-  id        String   @id @default(uuid())
-  userId    String
-  tokenHash String   @unique // SHA-256 of the cookie token; raw token is never stored
-  deviceId  String?
-  createdAt DateTime @default(now())
-  expiresAt DateTime
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id             String   @id @default(uuid())
+  userId         String
+  tokenHash      String   @unique // SHA-256 of the cookie token; raw token is never stored
+  deviceId       String?
+  activeBranchId String?  // Set only for FIELD_MARKETER when inspecting a client branch
+  activeViewRole String?  // "ADMIN" | "WAITER" for FIELD_MARKETER session view mode
+  createdAt      DateTime @default(now())
+  expiresAt      DateTime
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([userId])
 }
 

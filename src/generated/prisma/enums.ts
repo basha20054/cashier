@@ -24,7 +24,8 @@ export type BusinessType = (typeof BusinessType)[keyof typeof BusinessType]
 export const Role = {
   SUPER_ADMIN: 'SUPER_ADMIN',
   ADMIN: 'ADMIN',
-  WAITER: 'WAITER'
+  WAITER: 'WAITER',
+  FIELD_MARKETER: 'FIELD_MARKETER'
 } as const
 
 export type Role = (typeof Role)[keyof typeof Role]

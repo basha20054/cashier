@@ -8,6 +8,8 @@ import BottomNav, { type NavItem } from "./BottomNav";
 import OfflineProvider from "./OfflineProvider";
 import UserAccountMenu from "./UserAccountMenu";
 import HeaderBackButton from "./HeaderBackButton";
+import MarketerSwitcherBar from "./MarketerSwitcherBar";
+import { AdminBellButton, AdminDrawerTrigger } from "@/app/admin/users/AdminTopBarControls";
 
 export default async function AppShell({
   user,
@@ -32,6 +34,7 @@ export default async function AppShell({
           <div className="ck-container">
             <div className="ck-header__top">
               <div className="flex items-center gap-2.5 min-w-0">
+                <AdminDrawerTrigger />
                 <div className="size-10 shrink-0 overflow-hidden rounded-xl shadow-sm">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/logo.png?v=4" alt="كاشير" className="size-full object-cover dark:hidden" />
@@ -45,17 +48,20 @@ export default async function AppShell({
                   <p className="ck-header__subtitle truncate">{t.superAdminSub} · {user.name}</p>
                 </div>
               </div>
-              <UserAccountMenu
-                user={{
-                  name: user.name,
-                  username: user.username,
-                  phone: user.phone,
-                  branchName: user.branchName,
-                  businessLabel: "الإدارة العامة",
-                  role: user.role,
-                  createdAt: user.createdAt,
-                }}
-              />
+              <div className="flex shrink-0 items-center gap-2">
+                <AdminBellButton />
+                <UserAccountMenu
+                  user={{
+                    name: user.name,
+                    username: user.username,
+                    phone: user.phone,
+                    branchName: user.branchName,
+                    businessLabel: "الإدارة العامة",
+                    role: user.role,
+                    createdAt: user.createdAt,
+                  }}
+                />
+              </div>
             </div>
           </div>
         </header>
@@ -111,6 +117,14 @@ export default async function AppShell({
   return (
     <div className="ck-glass flex min-h-dvh flex-col print:block">
       <div className="ck-glass__glow print:hidden" aria-hidden="true"><i /><i /></div>
+      {user.isMarketerSession && (
+        <MarketerSwitcherBar
+          branchName={user.branchName}
+          currentRole={user.role === "ADMIN" ? "ADMIN" : "WAITER"}
+          canAdmin={Boolean(user.marketerCanAdmin)}
+          canStaff={Boolean(user.marketerCanStaff)}
+        />
+      )}
       {user.isTrial && (
         <div className="bg-gradient-to-l from-[#d98236] to-[#e87744] px-3 py-1.5 text-center text-xs font-extrabold text-white shadow-xs print:hidden">
           حساب تجريبي · متبقي {trialDaysLeft ?? 30} {trialDaysLeft === 1 ? "يوم" : "أيام"} من الشهر المجاني

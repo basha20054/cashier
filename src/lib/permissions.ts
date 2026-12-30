@@ -1,4 +1,4 @@
-export type Role = "SUPER_ADMIN" | "ADMIN" | "WAITER";
+export type Role = "SUPER_ADMIN" | "ADMIN" | "WAITER" | "FIELD_MARKETER";
 
 // Single source of truth for what each role may do. Always enforced on the server.
 // SUPER_ADMIN is exclusively the platform owner: creates/manages subscriber accounts and their service type.

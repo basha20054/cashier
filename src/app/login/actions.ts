@@ -56,7 +56,13 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   await db.activityLog.create({
     data: { branchId: user.branchId, userId: user.id, action: "LOGIN", entity: "auth", entityId: username },
   });
-  redirect(user.role === "SUPER_ADMIN" ? "/admin/users" : "/");
+  redirect(
+    user.role === "SUPER_ADMIN"
+      ? "/admin/users"
+      : user.role === "FIELD_MARKETER"
+        ? "/marketer"
+        : "/",
+  );
 }
 
 export async function logout() {

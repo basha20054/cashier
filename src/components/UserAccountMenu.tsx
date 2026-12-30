@@ -10,7 +10,7 @@ export type AccountMenuUser = {
   phone: string | null;
   branchName: string;
   businessLabel: string;
-  role: "SUPER_ADMIN" | "ADMIN" | "WAITER";
+  role: "SUPER_ADMIN" | "ADMIN" | "WAITER" | "FIELD_MARKETER";
   createdAt: string;
 };
 
@@ -32,7 +32,14 @@ export default function UserAccountMenu({ user }: { user: AccountMenuUser }) {
 
   const initial = (user.name.trim().charAt(0) || "م").toUpperCase();
   const isAdmin = user.role === "ADMIN" || user.role === "SUPER_ADMIN";
-  const roleLabel = user.role === "SUPER_ADMIN" ? "المدير العام" : user.role === "ADMIN" ? "مدير" : "موظف";
+  const roleLabel =
+    user.role === "SUPER_ADMIN"
+      ? "المدير العام"
+      : user.role === "FIELD_MARKETER"
+        ? "مسوق ميداني"
+        : user.role === "ADMIN"
+          ? "مدير"
+          : "موظف";
   const createdFormatted = new Intl.DateTimeFormat("ar-EG", {
     year: "numeric",
     month: "short",

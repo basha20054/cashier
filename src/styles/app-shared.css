@@ -732,6 +732,131 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.28);
   }
 }
+
+/* Admin Dashboard: new receipt highlight & glow */
+.ck-receipt-new {
+  border-color: rgba(var(--amber, 202, 118, 4), 0.72) !important;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 247, 230, 0.92),
+    rgba(255, 236, 199, 0.72)
+  ) !important;
+  box-shadow:
+    0 0 0 2px rgba(245, 158, 11, 0.22),
+    0 12px 28px -10px rgba(234, 88, 12, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  animation: ckReceiptPulse 2.4s ease-in-out infinite;
+}
+@keyframes ckReceiptPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px rgba(245, 158, 11, 0.20),
+      0 12px 26px -10px rgba(234, 88, 12, 0.30),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  50% {
+    box-shadow:
+      0 0 0 4px rgba(245, 158, 11, 0.34),
+      0 16px 34px -8px rgba(234, 88, 12, 0.46),
+      inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .ck-receipt-new {
+    background: linear-gradient(
+      135deg,
+      rgba(120, 62, 14, 0.50),
+      rgba(86, 40, 12, 0.38)
+    ) !important;
+    border-color: rgba(251, 191, 36, 0.62) !important;
+    box-shadow:
+      0 0 0 2px rgba(251, 191, 36, 0.24),
+      0 12px 28px -8px rgba(245, 158, 11, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  }
+}
+
+/* Admin Dashboard: right-side slide-out drawer */
+.ck-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(6, 28, 33, 0.42);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+.ck-drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.ck-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 130;
+  width: min(320px, 86vw);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: calc(var(--ck-safe-top, 0px) + 18px) 16px calc(var(--ck-safe-bottom, 0px) + 20px);
+  background: var(--glass, rgba(255, 255, 255, 0.94));
+  border-inline-start: 1px solid var(--glass-line, rgba(11, 136, 143, 0.2));
+  box-shadow: -16px 0 42px rgba(6, 28, 33, 0.22);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  transform: translateX(100%);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-y: auto;
+}
+.ck-drawer.is-open {
+  transform: translateX(0);
+}
+@media (prefers-color-scheme: dark) {
+  .ck-drawer {
+    background: rgba(10, 34, 38, 0.92);
+    border-inline-start-color: rgba(45, 212, 191, 0.18);
+    box-shadow: -18px 0 46px rgba(0, 0, 0, 0.58);
+  }
+}
+
+/* Marketer badge pill pulse in top bar */
+.ck-bell-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-line, rgba(11, 136, 143, 0.2));
+  background: rgba(var(--teal, 13, 148, 136), 0.10);
+  color: var(--ck-text);
+  cursor: pointer;
+  transition: transform 150ms ease, background 150ms ease;
+}
+.ck-bell-btn:active { transform: scale(0.94); }
+.ck-bell-btn__badge {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(234, 88, 12, 0.45);
+  border: 2px solid var(--ck-surface, #fff);
+}
 .cashier-app .ck-late-filter {
   display: flex;
   align-items: center;

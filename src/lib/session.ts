@@ -56,10 +56,12 @@ export async function createSession(userId: string, deviceId?: string) {
 
 export type SessionUser = {
   id: string;
+  sessionId: string;
   name: string;
   phone: string | null;
   username: string;
   role: Role;
+  baseRole: Role;
   branchId: string;
   branchName: string;
   businessType: BusinessType;
@@ -68,7 +70,15 @@ export type SessionUser = {
   isTrial: boolean;
   trialExpiresAt: string | null;
   createdAt: string;
+  isMarketerSession?: boolean;
+  marketerCanAdmin?: boolean;
+  marketerCanStaff?: boolean;
 };
+
+export function marketerCanAccessBranch(grants: readonly string[], branchId: string): boolean {
+  if (grants.includes("marketer:all_branches")) return true;
+  return grants.includes(`branch:${branchId}`);
+}
 
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
@@ -85,16 +95,83 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   });
   const now = new Date();
   if (!s || s.expiresAt < now || !s.user.active || s.user.deleted) return null;
-  if (s.user.branch.isTrial && (!s.user.branch.trialExpiresAt || s.user.branch.trialExpiresAt <= now)) {
+
+  const { id, name, phone, username, role, branchId, grants, createdAt, branch } = s.user;
+
+  if (role === "FIELD_MARKETER") {
+    const canAdmin = grants.includes("marketer:view_admin");
+    const canStaff = grants.includes("marketer:view_staff");
+
+    if (s.activeBranchId && marketerCanAccessBranch(grants, s.activeBranchId)) {
+      const targetBranch = await db.branch.findUnique({
+        where: { id: s.activeBranchId },
+        select: { id: true, name: true, businessType: true, currency: true, isTrial: true, trialExpiresAt: true, isActive: true },
+      });
+      if (targetBranch && targetBranch.isActive) {
+        const requestedAdmin = s.activeViewRole === "ADMIN";
+        const effectiveRole: Role = requestedAdmin && canAdmin
+          ? "ADMIN"
+          : canStaff
+            ? "WAITER"
+            : canAdmin
+              ? "ADMIN"
+              : "FIELD_MARKETER";
+        return {
+          id,
+          sessionId: s.id,
+          name,
+          phone: phone ?? null,
+          username,
+          role: effectiveRole,
+          baseRole: "FIELD_MARKETER",
+          branchId: targetBranch.id,
+          branchName: targetBranch.name,
+          businessType: targetBranch.businessType,
+          currency: targetBranch.currency,
+          grants: [],
+          isTrial: targetBranch.isTrial,
+          trialExpiresAt: targetBranch.trialExpiresAt ? targetBranch.trialExpiresAt.toISOString() : null,
+          createdAt: createdAt.toISOString(),
+          isMarketerSession: true,
+          marketerCanAdmin: canAdmin,
+          marketerCanStaff: canStaff,
+        };
+      }
+    }
+
+    return {
+      id,
+      sessionId: s.id,
+      name,
+      phone: phone ?? null,
+      username,
+      role: "FIELD_MARKETER",
+      baseRole: "FIELD_MARKETER",
+      branchId,
+      branchName: branch.name,
+      businessType: branch.businessType,
+      currency: branch.currency,
+      grants,
+      isTrial: false,
+      trialExpiresAt: null,
+      createdAt: createdAt.toISOString(),
+      isMarketerSession: true,
+      marketerCanAdmin: canAdmin,
+      marketerCanStaff: canStaff,
+    };
+  }
+
+  if (branch.isTrial && (!branch.trialExpiresAt || branch.trialExpiresAt <= now)) {
     return null;
   }
-  const { id, name, phone, username, role, branchId, grants, createdAt, branch } = s.user;
   return {
     id,
+    sessionId: s.id,
     name,
     phone: phone ?? null,
     username,
     role,
+    baseRole: role,
     branchId,
     branchName: branch.name,
     businessType: branch.businessType,

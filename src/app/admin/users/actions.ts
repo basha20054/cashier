@@ -491,3 +491,195 @@ export async function extendBranchSubscription(fd: FormData) {
 async function txOrDbBranch(branchId: string) {
   return db.branch.findUnique({ where: { id: branchId }, select: { subscriptionEndDate: true } });
 }
+
+/* ==================== Field Marketers (المسوقون الميدانيون) ==================== */
+
+const marketerCreateSchema = z.object({
+  name: z.string().trim().min(2).max(60),
+  username: usernameSchema,
+  password: z.string().min(8).max(200),
+});
+
+function buildMarketerGrants(fd: FormData): string[] {
+  const grants: string[] = [];
+  if (fd.get("canViewAdmin") === "1") grants.push("marketer:view_admin");
+  if (fd.get("canViewStaff") === "1") grants.push("marketer:view_staff");
+  if (grants.length === 0) grants.push("marketer:view_staff");
+
+  const accessMode = String(fd.get("accessMode") ?? "ALL");
+  if (accessMode === "ALL") {
+    grants.push("marketer:all_branches");
+  } else {
+    const branchIds = fd.getAll("branchIds").map((v) => String(v).trim()).filter(Boolean);
+    for (const bid of branchIds) {
+      grants.push(`branch:${bid}`);
+    }
+  }
+  return Array.from(new Set(grants));
+}
+
+export async function createMarketer(_prev: UserFormState, fd: FormData): Promise<UserFormState> {
+  const admin = await requirePermission("users:manage");
+  const parsed = marketerCreateSchema.safeParse({
+    name: fd.get("name"),
+    username: fd.get("username"),
+    password: fd.get("password"),
+  });
+  if (!parsed.success) {
+    return { error: "تحقق من البيانات: اسم المسوق، اسم دخول إنجليزي (3 أحرف+)، وكلمة مرور (8 أحرف+)" };
+  }
+  const { name, username, password } = parsed.data;
+  const grants = buildMarketerGrants(fd);
+
+  try {
+    const passwordHash = await hashPassword(password);
+    await db.$transaction(async (tx) => {
+      const created = await tx.user.create({
+        data: {
+          branchId: admin.branchId,
+          name,
+          username,
+          passwordHash,
+          role: "FIELD_MARKETER",
+          active: true,
+          maxDevices: 3,
+          grants,
+        },
+      });
+      await tx.activityLog.create({
+        data: {
+          branchId: null,
+          userId: admin.id,
+          action: "MARKETER_CREATED",
+          entity: "User",
+          entityId: created.id,
+          details: { name, username, grants },
+        },
+      });
+    });
+  } catch (e) {
+    if ((e as { code?: string }).code === "P2002") return { error: "اسم المستخدم مستخدم مسبقاً" };
+    throw e;
+  }
+
+  revalidatePath("/admin/users");
+  return { ok: true };
+}
+
+export async function updateMarketer(_prev: UserFormState, fd: FormData): Promise<UserFormState> {
+  const admin = await requirePermission("users:manage");
+  const id = String(fd.get("id") ?? "");
+  const name = String(fd.get("name") ?? "").trim();
+  const usernameParsed = usernameSchema.safeParse(fd.get("username"));
+  if (!id || name.length < 2 || !usernameParsed.success) {
+    return { error: "تحقق من الاسم واسم المستخدم (إنجليزي 3 أحرف+)" };
+  }
+  const grants = buildMarketerGrants(fd);
+
+  const target = await db.user.findFirst({ where: { id, role: "FIELD_MARKETER", deleted: false } });
+  if (!target) return { error: "حساب المسوق غير موجود" };
+
+  try {
+    await db.$transaction([
+      db.user.update({
+        where: { id },
+        data: { name, username: usernameParsed.data, grants },
+      }),
+      db.activityLog.create({
+        data: {
+          branchId: null,
+          userId: admin.id,
+          action: "MARKETER_UPDATED",
+          entity: "User",
+          entityId: id,
+          details: { name, username: usernameParsed.data, grants },
+        },
+      }),
+    ]);
+  } catch (e) {
+    if ((e as { code?: string }).code === "P2002") return { error: "اسم المستخدم مستخدم مسبقاً" };
+    throw e;
+  }
+
+  revalidatePath("/admin/users");
+  return { ok: true };
+}
+
+export async function resetMarketerPassword(_prev: UserFormState, fd: FormData): Promise<UserFormState> {
+  const admin = await requirePermission("users:manage");
+  const id = String(fd.get("id") ?? "");
+  const password = String(fd.get("password") ?? "");
+  if (!id || password.length < 8) {
+    return { error: "كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل" };
+  }
+
+  const target = await db.user.findFirst({ where: { id, role: "FIELD_MARKETER", deleted: false } });
+  if (!target) return { error: "حساب المسوق غير موجود" };
+
+  const passwordHash = await hashPassword(password);
+  await db.$transaction([
+    db.user.update({ where: { id }, data: { passwordHash } }),
+    db.session.deleteMany({ where: { userId: id } }),
+    db.activityLog.create({
+      data: {
+        branchId: null,
+        userId: admin.id,
+        action: "MARKETER_PASSWORD_RESET",
+        entity: "User",
+        entityId: id,
+      },
+    }),
+  ]);
+
+  revalidatePath("/admin/users");
+  return { ok: true };
+}
+
+export async function setMarketerActive(fd: FormData): Promise<void> {
+  const admin = await requirePermission("users:manage");
+  const id = String(fd.get("id") ?? "");
+  const active = fd.get("active") === "1";
+  const target = await db.user.findFirst({ where: { id, role: "FIELD_MARKETER", deleted: false } });
+  if (!target) return;
+
+  await db.$transaction([
+    db.user.update({ where: { id }, data: { active } }),
+    ...(!active ? [db.session.deleteMany({ where: { userId: id } })] : []),
+    db.activityLog.create({
+      data: {
+        branchId: null,
+        userId: admin.id,
+        action: active ? "MARKETER_ACTIVATED" : "MARKETER_DEACTIVATED",
+        entity: "User",
+        entityId: id,
+      },
+    }),
+  ]);
+  revalidatePath("/admin/users");
+}
+
+export async function deleteMarketer(fd: FormData): Promise<void> {
+  const admin = await requirePermission("users:manage");
+  const id = String(fd.get("id") ?? "");
+  const target = await db.user.findFirst({ where: { id, role: "FIELD_MARKETER", deleted: false } });
+  if (!target) return;
+
+  await db.$transaction([
+    db.session.deleteMany({ where: { userId: id } }),
+    db.user.update({
+      where: { id },
+      data: { active: false, deleted: true, username: `deleted_${id}` },
+    }),
+    db.activityLog.create({
+      data: {
+        branchId: null,
+        userId: admin.id,
+        action: "MARKETER_DELETED",
+        entity: "User",
+        entityId: id,
+        details: { username: target.username },
+      },
+    }),
+  ]);
+  revalidatePath("/admin/users");
+}
