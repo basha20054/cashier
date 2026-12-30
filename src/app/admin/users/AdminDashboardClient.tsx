@@ -310,12 +310,24 @@ export default function AdminDashboardClient({
     return () => window.clearTimeout(id);
   }, [pendingReceipts]);
 
-  // Keep top bar bell badge count synced
+  // Keep top bar bell badge count & dropdown items synced
   useEffect(() => {
     window.dispatchEvent(
-      new CustomEvent("cashier:pending-receipts", { detail: { count: pendingReceipts.length } }),
+      new CustomEvent("cashier:pending-receipts", {
+        detail: {
+          count: pendingReceipts.length,
+          items: pendingReceipts.map((r) => ({
+            id: r.id,
+            displayName: r.displayName,
+            plan: r.plan,
+            billingCycle: r.billingCycle,
+            amountCents: r.amountCents,
+            createdAtLabel: r.createdAtLabel,
+          })),
+        },
+      }),
     );
-  }, [pendingReceipts.length]);
+  }, [pendingReceipts]);
 
   // Listen to header Bell & More Drawer triggers
   useEffect(() => {
@@ -324,10 +336,11 @@ export default function AdminDashboardClient({
       setDrawerOpen(open !== undefined ? open : (v) => !v);
     };
     const onTab = (e: Event) => {
-      const next = (e as CustomEvent<{ tab?: AdminSection }>).detail?.tab;
-      if (next) {
-        setSection(next);
+      const detail = (e as CustomEvent<{ tab?: AdminSection; receiptId?: string }>).detail;
+      if (detail?.tab) {
+        setSection(detail.tab);
         setDrawerOpen(false);
+        if (detail.receiptId) setOpenReceiptId(detail.receiptId);
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     };
