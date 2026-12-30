@@ -19,6 +19,9 @@ export type LocalAccount = {
   phone?: string | null;
   username?: string;
   role?: "ADMIN" | "WAITER";
+  isMarketer?: boolean;
+  marketerCanAdmin?: boolean;
+  marketerCanStaff?: boolean;
   businessType: BusinessType;
   currency: CurrencyCode;
   isTrial?: boolean;

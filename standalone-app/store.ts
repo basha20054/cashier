@@ -186,6 +186,7 @@ const SELLER_KINDS: readonly PendingSyncItem["kind"][] = ["SALE", "TABLE_CREATE"
 
 /** Changes this person can send. On a shared device the manager's changes wait for the manager. */
 export function canSend(item: PendingSyncItem, account: LocalAccount | undefined): boolean {
+  if (account?.isMarketer) return false;
   if (item.accountId && item.accountId !== account?.id) return false;
   return account?.role !== "WAITER" || SELLER_KINDS.includes(item.kind);
 }

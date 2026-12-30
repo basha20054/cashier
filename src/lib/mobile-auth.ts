@@ -29,6 +29,7 @@ export type MobileAuthUser = {
   phone: string | null;
   username: string;
   role: Role;
+  grants: string[];
   branchId: string;
   branchName: string;
   businessType: BusinessType;
@@ -87,6 +88,7 @@ export async function authenticateMobileBearer(req: Request): Promise<MobileAuth
     phone: s.user.phone ?? null,
     username: s.user.username,
     role: s.user.role,
+    grants: s.user.grants ?? [],
     branchId: s.user.branchId,
     branchName: s.user.branch.name,
     businessType: s.user.branch.businessType,

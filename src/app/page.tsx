@@ -25,6 +25,7 @@ const TABLE_STATUS = {
 export default async function Home({ searchParams }: { searchParams: Promise<{ denied?: string; e?: string }> }) {
   const user = await requireUser();
   if (user.role === "SUPER_ADMIN") redirect("/admin/users");
+  if (user.role === "FIELD_MARKETER") redirect("/marketer");
   const { denied, e } = await searchParams;
   const biz = getBusinessConfig(user.businessType);
   const lang = await getLang();

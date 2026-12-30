@@ -1756,6 +1756,300 @@ html, body {
       inset 0 1px 0 rgba(255, 255, 255, 0.28);
   }
 }
+
+/* Admin Dashboard: new receipt highlight & glow */
+.ck-receipt-new {
+  border-color: rgba(var(--amber, 202, 118, 4), 0.72) !important;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 247, 230, 0.92),
+    rgba(255, 236, 199, 0.72)
+  ) !important;
+  box-shadow:
+    0 0 0 2px rgba(245, 158, 11, 0.22),
+    0 12px 28px -10px rgba(234, 88, 12, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  animation: ckReceiptPulse 2.4s ease-in-out infinite;
+}
+@keyframes ckReceiptPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px rgba(245, 158, 11, 0.20),
+      0 12px 26px -10px rgba(234, 88, 12, 0.30),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  50% {
+    box-shadow:
+      0 0 0 4px rgba(245, 158, 11, 0.34),
+      0 16px 34px -8px rgba(234, 88, 12, 0.46),
+      inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .ck-receipt-new {
+    background: linear-gradient(
+      135deg,
+      rgba(120, 62, 14, 0.50),
+      rgba(86, 40, 12, 0.38)
+    ) !important;
+    border-color: rgba(251, 191, 36, 0.62) !important;
+    box-shadow:
+      0 0 0 2px rgba(251, 191, 36, 0.24),
+      0 12px 28px -8px rgba(245, 158, 11, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  }
+}
+
+/* Admin Dashboard: right-side slide-out drawer */
+.ck-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(6, 28, 33, 0.42);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+.ck-drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.ck-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 130;
+  width: min(320px, 86vw);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: calc(var(--ck-safe-top, 0px) + 18px) 16px calc(var(--ck-safe-bottom, 0px) + 20px);
+  background: var(--glass, rgba(255, 255, 255, 0.94));
+  border-inline-start: 1px solid var(--glass-line, rgba(11, 136, 143, 0.2));
+  box-shadow: -16px 0 42px rgba(6, 28, 33, 0.22);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  transform: translateX(100%);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-y: auto;
+}
+.ck-drawer.is-open {
+  transform: translateX(0);
+}
+@media (prefers-color-scheme: dark) {
+  .ck-drawer {
+    background: rgba(10, 34, 38, 0.92);
+    border-inline-start-color: rgba(45, 212, 191, 0.18);
+    box-shadow: -18px 0 46px rgba(0, 0, 0, 0.58);
+  }
+}
+
+/* Marketer badge pill pulse in top bar */
+.ck-bell-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-line, rgba(11, 136, 143, 0.2));
+  background: rgba(var(--teal, 13, 148, 136), 0.10);
+  color: var(--ck-text);
+  cursor: pointer;
+  transition: transform 150ms ease, background 150ms ease;
+}
+.ck-bell-btn:active { transform: scale(0.94); }
+.ck-bell-btn.is-open {
+  border-color: rgba(var(--teal, 13, 148, 136), 0.55);
+  background: rgba(var(--teal, 13, 148, 136), 0.18);
+  box-shadow: 0 0 0 3px rgba(var(--teal, 13, 148, 136), 0.14);
+}
+.ck-bell-btn.is-open svg {
+  animation: ckBellSwing 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: 12px 3px;
+}
+@keyframes ckBellSwing {
+  0% { transform: rotate(0deg); }
+  22% { transform: rotate(15deg); }
+  46% { transform: rotate(-13deg); }
+  68% { transform: rotate(8deg); }
+  86% { transform: rotate(-4deg); }
+  100% { transform: rotate(0deg); }
+}
+.ck-bell-btn__badge {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(234, 88, 12, 0.45);
+  border: 2px solid var(--ck-surface, #fff);
+}
+
+/* Admin Bell dropdown bar (drops smoothly from the notification icon) */
+.ck-notif-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 125;
+  background: rgba(6, 28, 33, 0.14);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+.ck-notif-backdrop.is-open { opacity: 1; }
+.ck-notif-panel {
+  position: fixed;
+  z-index: 135;
+  display: flex;
+  flex-direction: column;
+  width: min(336px, calc(100vw - 24px));
+  max-height: min(440px, calc(100dvh - 110px));
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(11, 136, 143, 0.22);
+  box-shadow:
+    0 20px 46px -14px rgba(6, 40, 46, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.90);
+  color: var(--ck-text);
+  overflow: visible;
+  opacity: 0;
+  transform: translateY(-12px) scaleY(0.88) scaleX(0.96);
+  pointer-events: none;
+  transition:
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+.ck-notif-panel.is-open {
+  opacity: 1;
+  transform: translateY(0) scaleY(1) scaleX(1);
+  pointer-events: auto;
+}
+.ck-notif-panel__arrow {
+  position: absolute;
+  top: -7px;
+  width: 13px;
+  height: 13px;
+  transform: translateX(-50%) rotate(45deg);
+  background: rgba(255, 255, 255, 0.94);
+  border-top: 1px solid rgba(11, 136, 143, 0.22);
+  border-left: 1px solid rgba(11, 136, 143, 0.22);
+  pointer-events: none;
+}
+.ck-notif-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(11, 136, 143, 0.14);
+}
+.ck-notif-panel__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  overflow-y: auto;
+}
+.ck-notif-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  background: rgba(254, 243, 199, 0.45);
+  text-align: start;
+  color: var(--ck-text);
+  cursor: pointer;
+  transition: transform 140ms ease, background 160ms ease, border-color 160ms ease;
+}
+.ck-notif-item:hover {
+  background: rgba(254, 243, 199, 0.78);
+  border-color: rgba(245, 158, 11, 0.52);
+}
+.ck-notif-item:active { transform: scale(0.98); }
+.ck-notif-item__dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.20);
+}
+.ck-notif-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 22px 14px;
+  text-align: center;
+  color: var(--ck-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ck-notif-panel__foot {
+  padding: 10px 12px 12px;
+  border-top: 1px solid rgba(11, 136, 143, 0.14);
+}
+.ck-notif-panel__all {
+  width: 100%;
+  min-height: 38px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #12a3a6, #0a7480);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: opacity 150ms ease, transform 140ms ease;
+}
+.ck-notif-panel__all:active { transform: scale(0.98); }
+@media (prefers-color-scheme: dark) {
+  .ck-notif-backdrop { background: rgba(0, 0, 0, 0.28); }
+  .ck-notif-panel {
+    background: rgba(10, 36, 42, 0.94);
+    border-color: rgba(94, 234, 212, 0.22);
+    box-shadow:
+      0 22px 48px -12px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .ck-notif-panel__arrow {
+    background: rgba(10, 36, 42, 0.94);
+    border-top-color: rgba(94, 234, 212, 0.22);
+    border-left-color: rgba(94, 234, 212, 0.22);
+  }
+  .ck-notif-panel__head,
+  .ck-notif-panel__foot { border-color: rgba(94, 234, 212, 0.14); }
+  .ck-notif-item {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(251, 191, 36, 0.28);
+  }
+  .ck-notif-item:hover {
+    background: rgba(245, 158, 11, 0.20);
+    border-color: rgba(251, 191, 36, 0.50);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ck-bell-btn.is-open svg { animation: none; }
+  .ck-notif-backdrop,
+  .ck-notif-panel { transition: none; }
+}
 .cashier-app .ck-late-filter {
   display: flex;
   align-items: center;

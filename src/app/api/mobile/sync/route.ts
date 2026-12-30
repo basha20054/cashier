@@ -38,6 +38,9 @@ export function OPTIONS() {
 export async function POST(req: Request) {
   const user = await authenticateMobileBearer(req);
   if (user instanceof Response) return user;
+  if (user.role === "FIELD_MARKETER") {
+    return mobileJson({ error: "حساب العرض الوهمي يعمل محلياً فقط ولا يرسل بيانات للسيرفر" }, 403);
+  }
 
   let body: { kind?: string; payload?: unknown };
   try {

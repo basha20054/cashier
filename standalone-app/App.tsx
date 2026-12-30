@@ -49,7 +49,9 @@ import {
   showDeviceNotification,
 } from "./appVersion";
 import { AuthView } from "./views/AuthView";
+import { MarketerDemoView } from "./views/MarketerDemoView";
 import { SubscriptionModal } from "./views/SubscriptionModal";
+import { seedMarketerDemoIntoDB } from "./marketerDemo";
 import TablesView from "./views/TablesView";
 import SellView from "./views/SellView";
 import DebtChargingView from "./views/DebtChargingView";
@@ -76,6 +78,7 @@ export default function App() {
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [moreNotice, setMoreNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [showSubModal, setShowSubModal] = useState(false);
+  const [showMarketerPicker, setShowMarketerPicker] = useState(false);
   const [updateBanner, setUpdateBanner] = useState<{ version: string; title: string; message: string; url: string } | null>(null);
   const [receiptAlert, setReceiptAlert] = useState<{ status: "APPROVED" | "REJECTED"; text: string } | null>(null);
   const [bioInfo, setBioInfo] = useState<{ checked: boolean; available: boolean; biometryType: BiometryType }>({
@@ -326,6 +329,8 @@ export default function App() {
         const current = loadDB();
         const allQueue = current.pendingSync ?? [];
         const me = current.accounts.find((a) => a.id === activeId);
+        // Marketer demo accounts stay 100% local and never sync to server.
+        if (me?.isMarketer) return;
         const queue = allQueue.filter((q) => canSend(q, me));
         const otherQueues = allQueue.filter((q) => !canSend(q, me));
         const remaining: PendingSyncItem[] = [];
@@ -435,6 +440,33 @@ export default function App() {
           return;
         }
         const mine = loadDB().accounts.find((a) => a.id === activeId);
+        if (mine?.isMarketer) {
+          if (light.account) {
+            const nextCanAdmin = light.account.marketerCanAdmin;
+            const nextCanStaff = light.account.marketerCanStaff;
+            const nextName = light.account.ownerName;
+            if (
+              nextCanAdmin !== mine.marketerCanAdmin ||
+              nextCanStaff !== mine.marketerCanStaff ||
+              (nextName && nextName !== mine.ownerName)
+            ) {
+              updateDb((prev) => ({
+                ...prev,
+                accounts: prev.accounts.map((a) =>
+                  a.id === activeId
+                    ? {
+                        ...a,
+                        ...(nextName ? { ownerName: nextName } : {}),
+                        marketerCanAdmin: nextCanAdmin ?? a.marketerCanAdmin,
+                        marketerCanStaff: nextCanStaff ?? a.marketerCanStaff,
+                      }
+                    : a,
+                ),
+              }));
+            }
+          }
+          return;
+        }
         if (!light.account || !mine || (light.account.role ?? "ADMIN") === (mine.role ?? "ADMIN")) return;
         const full = await get("");
         if (cancelled || !full.account || !full.snapshot) return;
@@ -555,13 +587,23 @@ export default function App() {
           db={db}
           notice={authNotice}
           onAuthSuccess={(nextDb) => {
-            saveDB(nextDb);
-            setDb(nextDb);
+            const loggedAcc = nextDb.accounts.find((a) => a.id === nextDb.activeAccountId);
+            const finalDb = loggedAcc?.isMarketer
+              ? seedMarketerDemoIntoDB(
+                  nextDb,
+                  loggedAcc.id,
+                  loggedAcc.businessType || "SHOP",
+                  loggedAcc.marketerCanAdmin !== false ? "ADMIN" : "WAITER",
+                )
+              : nextDb;
+            saveDB(finalDb);
+            setDb(finalDb);
             setAuthNotice(null);
             setBioUnlocked(true);
+            setShowMarketerPicker(Boolean(loggedAcc?.isMarketer));
             setTab("home");
-            if (nextDb.activeAccountId) {
-              triggerPostLoginSetup(nextDb.activeAccountId);
+            if (finalDb.activeAccountId) {
+              triggerPostLoginSetup(finalDb.activeAccountId);
             }
           }}
         />
@@ -569,7 +611,74 @@ export default function App() {
     );
   }
 
-  const subStatus = getLocalSubscriptionStatus(account, nowMs);
+  const isMarketer = Boolean(account.isMarketer);
+
+  if (isMarketer && showMarketerPicker) {
+    return (
+      <>
+        {!splashDone && <AnimatedSplash onDone={() => setSplashDone(true)} />}
+        {splashDone &&
+          bioInfo.checked &&
+          bioInfo.available &&
+          isBiometricEnabled() &&
+          (!getBiometricAccountId() || getBiometricAccountId() === account.id) &&
+          !bioUnlocked && (
+            <BiometricLockScreen
+              account={account}
+              biometryType={bioInfo.biometryType}
+              onUnlocked={() => setBioUnlocked(true)}
+              onUsePassword={() => {
+                setAuthNotice(null);
+                setMoreNotice(null);
+                setBioUnlocked(true);
+                setShowMarketerPicker(false);
+                updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
+              }}
+            />
+          )}
+        {splashDone && bioUnlocked && setupPrompt && (
+          <PostLoginSetupSheet
+            accountId={setupPrompt.accountId}
+            initialStep={setupPrompt.initialStep}
+            initialPermissions={setupPrompt.perms}
+            biometryType={bioInfo.biometryType}
+            showBiometricStep={setupPrompt.showBiometricStep}
+            onPermissionsUpdated={(status) => {
+              if (status.notifications) setReminderTick((t) => t + 1);
+            }}
+            onBiometricEnabled={() => setBioUnlocked(true)}
+            onDone={() => setSetupPrompt(null)}
+          />
+        )}
+        {renderAlertBanners()}
+        <MarketerDemoView
+          account={account}
+          onSelect={(businessType, role) => {
+            updateDb((prev) => seedMarketerDemoIntoDB(prev, account.id, businessType, role));
+            setShowMarketerPicker(false);
+            setTab("home");
+          }}
+          onLogout={() => {
+            setAuthNotice(null);
+            setMoreNotice(null);
+            setShowMarketerPicker(false);
+            updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
+          }}
+        />
+      </>
+    );
+  }
+
+  const subStatus = isMarketer
+    ? {
+        plan: "PRO" as const,
+        endDateIso: null,
+        state: "ACTIVE" as const,
+        daysRemaining: 999,
+        graceDaysLeft: 0,
+        canCreateInvoices: true,
+      }
+    : getLocalSubscriptionStatus(account, nowMs);
 
   const accId = account.id;
   const biz = BUSINESS_OPTIONS.find((b) => b.value === account.businessType)!;
@@ -781,7 +890,111 @@ export default function App() {
       {renderAlertBanners()}
       <div className="ck-glass" style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
         <div className="ck-glass__glow" aria-hidden="true"><i /><i /></div>
-        <header className="ck-header">
+        {isMarketer && (
+          <div
+            style={{
+              position: "relative",
+              zIndex: 40,
+              padding: "calc(var(--ck-safe-top) + 6px) 12px 6px",
+              background: "var(--glass)",
+              borderBottom: "1px solid var(--glass-line)",
+              WebkitBackdropFilter: "blur(16px)",
+              backdropFilter: "blur(16px)",
+            }}
+          >
+            <div
+              className="ck-container"
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 6,
+                fontSize: 11,
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+                <span className="ck-badge ck-badge--awaiting">عرض وهمي أوفلاين</span>
+                <b className="ck-truncate" style={{ color: "var(--ck-text)" }}>
+                  {biz.shortLabel} ({account.role === "WAITER" ? "موظف" : "مدير"})
+                </b>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                {account.marketerCanAdmin !== false &&
+                  account.marketerCanStaff !== false &&
+                  account.businessType !== "DEBT_BOOK" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateDb((prev) => ({
+                          ...prev,
+                          accounts: prev.accounts.map((a) =>
+                            a.id === accId
+                              ? { ...a, role: a.role === "WAITER" ? "ADMIN" : "WAITER" }
+                              : a,
+                          ),
+                        }))
+                      }
+                      style={{
+                        border: "1px solid var(--glass-line)",
+                        borderRadius: 9,
+                        padding: "5px 9px",
+                        background: "rgba(var(--teal), 0.12)",
+                        color: "rgb(var(--teal))",
+                        fontSize: 11,
+                        fontWeight: 800,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {account.role === "WAITER" ? "واجهة المدير" : "واجهة الموظف"}
+                    </button>
+                  )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateDb((prev) =>
+                      seedMarketerDemoIntoDB(
+                        prev,
+                        accId,
+                        account.businessType,
+                        account.role === "WAITER" ? "WAITER" : "ADMIN",
+                      ),
+                    )
+                  }
+                  style={{
+                    border: "1px solid rgba(234, 88, 12, 0.35)",
+                    borderRadius: 9,
+                    padding: "5px 9px",
+                    background: "rgba(245, 158, 11, 0.12)",
+                    color: "#c95224",
+                    fontSize: 11,
+                    fontWeight: 800,
+                    cursor: "pointer",
+                  }}
+                >
+                  تصفير
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowMarketerPicker(true)}
+                  style={{
+                    border: 0,
+                    borderRadius: 9,
+                    padding: "5px 10px",
+                    background: "linear-gradient(135deg, #12a3a6, #0a7480)",
+                    color: "#fff",
+                    fontSize: 11,
+                    fontWeight: 800,
+                    cursor: "pointer",
+                  }}
+                >
+                  تبديل الواجهة
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+        <header className="ck-header" style={isMarketer ? { paddingBlockStart: 10 } : undefined}>
           <div className="ck-container">
             <div className="ck-header__top">
               <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
@@ -1594,7 +1807,7 @@ export default function App() {
               onOpenPurchases={isLedgerOnly || isSeller ? undefined : () => setTab("purchases")}
               onOpenReports={isSeller ? undefined : () => setTab("reports")}
               onOpenDebts={isLedgerOnly || isSeller ? undefined : () => setTab("debts")}
-              onOpenSubscription={isSeller ? undefined : () => setShowSubModal(true)}
+              onOpenSubscription={isSeller || isMarketer ? undefined : () => setShowSubModal(true)}
               onOpenMyInvoices={isSeller ? () => setTab("invoices") : undefined}
               canBackup={!isSeller}
               onExportBackup={async () => {

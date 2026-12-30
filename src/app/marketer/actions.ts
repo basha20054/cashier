@@ -57,21 +57,33 @@ export async function enterMarketerDemo(fd: FormData): Promise<void> {
           ? "WAITER"
           : "ADMIN";
 
-  const { branchId, isNewOrSwitched } = await ensureMarketerDemoBranch(rawMarketer.id, businessType);
+  let errorRedirect: string | null = null;
+  try {
+    const { branchId, isNewOrSwitched } = await ensureMarketerDemoBranch(rawMarketer.id, businessType);
 
-  const productCount = await db.product.count({ where: { branchId } });
-  const debtorCount = await db.debtor.count({ where: { branchId } });
-  const invoiceCount = await db.invoice.count({ where: { branchId } });
-  const needsSeed = isNewOrSwitched || (productCount === 0 && debtorCount === 0 && invoiceCount === 0);
+    const [productCount, debtorCount, invoiceCount] = await Promise.all([
+      db.product.count({ where: { branchId } }),
+      db.debtor.count({ where: { branchId } }),
+      db.invoice.count({ where: { branchId } }),
+    ]);
+    const needsSeed = isNewOrSwitched || (productCount === 0 && debtorCount === 0 && invoiceCount === 0);
 
-  if (needsSeed) {
-    await resetAndSeedMarketerDemoBranch(branchId, rawMarketer.id, businessType);
+    if (needsSeed) {
+      await resetAndSeedMarketerDemoBranch(branchId, rawMarketer.id, businessType);
+    }
+
+    await db.session.update({
+      where: { id: user.sessionId },
+      data: { activeBranchId: branchId, activeViewRole: effectiveViewRole },
+    });
+  } catch (err) {
+    console.error("enterMarketerDemo failed:", err);
+    errorRedirect = "تعذر تجهيز العرض الوهمي الآن. حاول مرة أخرى.";
   }
 
-  await db.session.update({
-    where: { id: user.sessionId },
-    data: { activeBranchId: branchId, activeViewRole: effectiveViewRole },
-  });
+  if (errorRedirect) {
+    redirect("/marketer?e=" + encodeURIComponent(errorRedirect));
+  }
 
   redirect("/");
 }

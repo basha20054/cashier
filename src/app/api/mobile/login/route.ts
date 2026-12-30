@@ -69,16 +69,8 @@ export async function POST(req: Request) {
   if (user.role === "SUPER_ADMIN") {
     return mobileJson({ error: "حساب المدير العام يُدار من لوحة الويب (/admin/users)" }, 403);
   }
-  if (user.role === "FIELD_MARKETER") {
-    return mobileJson({ error: "حساب المسوق الميداني مخصّص لبوابة العرض التجريبي عبر الويب (/marketer)" }, 403);
-  }
 
   const now = new Date();
-  const subPlan = user.branch.subscriptionPlan || (user.branch.isTrial ? "TRIAL" : "PRO");
-  const subEnd = user.branch.subscriptionEndDate ?? (user.branch.isTrial ? user.branch.trialExpiresAt : null);
-  const subEndIso = subEnd ? subEnd.toISOString() : null;
-  const subSig = signSubscriptionPayload(user.branchId, subPlan, subEndIso, user.branch.isActive);
-
   const activeSessions = await db.session.findMany({
     where: { userId: user.id, expiresAt: { gte: now } },
     select: { id: true, deviceId: true },
@@ -105,6 +97,54 @@ export async function POST(req: Request) {
   await db.activityLog.create({
     data: { branchId: user.branchId, userId: user.id, action: "MOBILE_LOGIN", entity: "auth", entityId: username },
   });
+
+  // Field marketers ONLY get an isolated local offline demo account — zero access to real subscriber data.
+  if (user.role === "FIELD_MARKETER") {
+    const canAdmin = user.grants.includes("marketer:view_admin");
+    const canStaff = user.grants.includes("marketer:view_staff");
+    const demoAccountId = `marketer-demo-${user.id}`;
+    return mobileJson({
+      token,
+      deviceId,
+      account: {
+        id: demoAccountId,
+        userId: user.id,
+        shopName: "عرض تجريبي · محل وبقالة",
+        ownerName: user.name,
+        phone: user.phone ?? null,
+        username: user.username,
+        role: canAdmin ? "ADMIN" : "WAITER",
+        isMarketer: true,
+        marketerCanAdmin: canAdmin,
+        marketerCanStaff: canStaff,
+        businessType: "SHOP",
+        currency: "ILS",
+        isTrial: false,
+        trialExpiresAt: null,
+        subscriptionPlan: "PRO",
+        subscriptionEndDate: null,
+        isActive: true,
+        createdAt: user.createdAt.toISOString(),
+      },
+      snapshot: {
+        lastInvoiceNumber: 0,
+        categories: [],
+        products: [],
+        tables: [],
+        debtors: [],
+        debtEntries: [],
+        chargingTickets: [],
+        invoices: [],
+        expenses: [],
+        purchases: [],
+      },
+    });
+  }
+
+  const subPlan = user.branch.subscriptionPlan || (user.branch.isTrial ? "TRIAL" : "PRO");
+  const subEnd = user.branch.subscriptionEndDate ?? (user.branch.isTrial ? user.branch.trialExpiresAt : null);
+  const subEndIso = subEnd ? subEnd.toISOString() : null;
+  const subSig = signSubscriptionPayload(user.branchId, subPlan, subEndIso, user.branch.isActive);
 
   const snapshot = await loadBranchSnapshot(user.branchId, user);
 

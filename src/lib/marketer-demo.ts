@@ -139,7 +139,7 @@ type DemoTemplate = {
     hoursAgo: number;
   }[];
   expense?: { title: string; amountCents: number };
-  chargingTickets?: { customerNote: string; items: { kind: string; label: string; qty: number; unitPriceCents: number }[] }[];
+  chargingTickets?: { customerNote: string; items: { name: string; qty: number; unitPriceCents: number }[] }[];
 };
 
 const TEMPLATES: Record<BusinessType, DemoTemplate> = {
@@ -400,17 +400,17 @@ const TEMPLATES: Record<BusinessType, DemoTemplate> = {
     chargingTickets: [
       {
         customerNote: "عميل 1 (وهمي)",
-        items: [{ kind: "PHONE", label: "جوال", qty: 2, unitPriceCents: 500 }],
+        items: [{ name: "جوال", qty: 2, unitPriceCents: 500 }],
       },
       {
         customerNote: "عميل 2 (وهمي)",
-        items: [{ kind: "LAPTOP", label: "لابتوب", qty: 1, unitPriceCents: 1000 }],
+        items: [{ name: "لابتوب", qty: 1, unitPriceCents: 1000 }],
       },
       {
         customerNote: "عميل 3 (وهمي)",
         items: [
-          { kind: "POWERBANK", label: "باور بانك", qty: 1, unitPriceCents: 700 },
-          { kind: "FLASHLIGHT", label: "كشاف", qty: 1, unitPriceCents: 400 },
+          { name: "باور بانك", qty: 1, unitPriceCents: 700 },
+          { name: "كشاف", qty: 1, unitPriceCents: 400 },
         ],
       },
     ],
@@ -420,6 +420,7 @@ const TEMPLATES: Record<BusinessType, DemoTemplate> = {
 
 /**
  * Wipes and re-seeds ONLY an isolated marketer demo branch with realistic Arabic dummy data.
+ * Uses batch writes + generous transaction timeout so it never times out on serverless Postgres.
  */
 export async function resetAndSeedMarketerDemoBranch(
   branchId: string,
@@ -428,134 +429,223 @@ export async function resetAndSeedMarketerDemoBranch(
 ): Promise<void> {
   const tpl = TEMPLATES[businessType] ?? TEMPLATES.SHOP;
 
-  await db.$transaction(async (tx) => {
-    const safe = await isBranchIsolatedForMarketer(branchId, marketerUserId, tx);
-    if (!safe) {
-      throw new Error("SECURITY_BLOCK_NON_ISOLATED_BRANCH");
-    }
-
-    // Clear previous demo data inside this isolated sandbox branch only.
-    await tx.invoiceItem.deleteMany({ where: { invoice: { branchId } } });
-    await tx.payment.deleteMany({ where: { invoice: { branchId } } });
-    await tx.invoice.deleteMany({ where: { branchId } });
-    await tx.orderItem.deleteMany({ where: { order: { branchId } } });
-    await tx.order.deleteMany({ where: { branchId } });
-    await tx.inventoryMovement.deleteMany({ where: { branchId } });
-    await tx.purchaseItem.deleteMany({ where: { purchase: { branchId } } });
-    await tx.purchase.deleteMany({ where: { branchId } });
-    await tx.supplier.deleteMany({ where: { branchId } });
-    await tx.expense.deleteMany({ where: { branchId } });
-    await tx.debtEntry.deleteMany({ where: { branchId } });
-    await tx.debtor.deleteMany({ where: { branchId } });
-    await tx.chargingTicket.deleteMany({ where: { branchId } });
-    await tx.diningTable.deleteMany({ where: { branchId } });
-    await tx.product.deleteMany({ where: { branchId } });
-    await tx.category.deleteMany({ where: { branchId } });
-
-    const catMap = new Map<string, string>();
-    for (let i = 0; i < tpl.categories.length; i++) {
-      const cat = await tx.category.create({
-        data: { branchId, name: tpl.categories[i], sortOrder: i },
-      });
-      catMap.set(cat.name, cat.id);
-    }
-
-    const productMap = new Map<string, { id: string; priceCents: number }>();
-    for (const p of tpl.products) {
-      const categoryId = catMap.get(p.cat);
-      if (!categoryId) continue;
-      const created = await tx.product.create({
-        data: {
-          branchId,
-          categoryId,
-          name: p.name,
-          unit: p.unit,
-          priceCents: p.priceCents,
-          costCents: p.costCents,
-          stockQty: p.stockQty ?? 0,
-          tracksStock: p.tracksStock ?? false,
-          barcode: p.barcode ?? null,
-          stripsPerBox: p.stripsPerBox ?? 1,
-          stripPriceCents: p.stripPriceCents ?? null,
-          activeIngredient: p.activeIngredient ?? null,
-          available: true,
-        },
-      });
-      productMap.set(p.name, { id: created.id, priceCents: created.priceCents });
-    }
-
-    const tableMap = new Map<string, string>();
-    if (tpl.tables) {
-      for (const name of tpl.tables) {
-        const t = await tx.diningTable.create({
-          data: { branchId, name, status: "AVAILABLE" },
-        });
-        tableMap.set(name, t.id);
+  await db.$transaction(
+    async (tx) => {
+      const safe = await isBranchIsolatedForMarketer(branchId, marketerUserId, tx);
+      if (!safe) {
+        throw new Error("SECURITY_BLOCK_NON_ISOLATED_BRANCH");
       }
-    }
 
-    if (tpl.openTables) {
-      for (const ot of tpl.openTables) {
-        const tableId = tableMap.get(ot.name);
-        if (!tableId) continue;
-        await tx.diningTable.update({
-          where: { id: tableId },
-          data: { status: ot.status },
-        });
-        await tx.order.create({
-          data: {
+      // Clear previous demo data inside this isolated sandbox branch only.
+      await tx.invoiceItem.deleteMany({ where: { invoice: { branchId } } });
+      await tx.payment.deleteMany({ where: { invoice: { branchId } } });
+      await tx.invoice.deleteMany({ where: { branchId } });
+      await tx.orderItem.deleteMany({ where: { order: { branchId } } });
+      await tx.order.deleteMany({ where: { branchId } });
+      await tx.inventoryMovement.deleteMany({ where: { branchId } });
+      await tx.purchaseItem.deleteMany({ where: { purchase: { branchId } } });
+      await tx.purchase.deleteMany({ where: { branchId } });
+      await tx.supplier.deleteMany({ where: { branchId } });
+      await tx.expense.deleteMany({ where: { branchId } });
+      await tx.debtEntry.deleteMany({ where: { branchId } });
+      await tx.debtor.deleteMany({ where: { branchId } });
+      await tx.chargingTicket.deleteMany({ where: { branchId } });
+      await tx.diningTable.deleteMany({ where: { branchId } });
+      await tx.product.deleteMany({ where: { branchId } });
+      await tx.category.deleteMany({ where: { branchId } });
+
+      // Batch-create categories, products, and tables to stay fast over serverless DB connections.
+      const catRows = tpl.categories.map((name, i) => ({
+        id: crypto.randomUUID(),
+        branchId,
+        name,
+        sortOrder: i,
+      }));
+      if (catRows.length > 0) {
+        await tx.category.createMany({ data: catRows });
+      }
+      const catMap = new Map(catRows.map((c) => [c.name, c.id]));
+
+      const prodRows = tpl.products
+        .map((p) => {
+          const categoryId = catMap.get(p.cat);
+          if (!categoryId) return null;
+          return {
+            id: crypto.randomUUID(),
+            branchId,
+            categoryId,
+            name: p.name,
+            unit: p.unit,
+            priceCents: p.priceCents,
+            costCents: p.costCents,
+            stockQty: p.stockQty ?? 0,
+            tracksStock: p.tracksStock ?? false,
+            barcode: p.barcode ?? null,
+            stripsPerBox: p.stripsPerBox ?? 1,
+            stripPriceCents: p.stripPriceCents ?? null,
+            activeIngredient: p.activeIngredient ?? null,
+            available: true,
+          };
+        })
+        .filter((x): x is NonNullable<typeof x> => x !== null);
+      if (prodRows.length > 0) {
+        await tx.product.createMany({ data: prodRows });
+      }
+      const productMap = new Map(prodRows.map((p) => [p.name, { id: p.id, priceCents: p.priceCents }]));
+
+      const tableRows = (tpl.tables ?? []).map((name) => {
+        const open = tpl.openTables?.find((ot) => ot.name === name);
+        return {
+          id: crypto.randomUUID(),
+          branchId,
+          name,
+          status: open ? open.status : ("AVAILABLE" as const),
+        };
+      });
+      if (tableRows.length > 0) {
+        await tx.diningTable.createMany({ data: tableRows });
+      }
+      const tableMap = new Map(tableRows.map((t) => [t.name, t.id]));
+
+      const ordersToInsert: {
+        id: string;
+        branchId: string;
+        tableId: string | null;
+        waiterId: string;
+        status: "OPEN" | "PAID";
+        createdAt: Date;
+      }[] = [];
+      const orderItemsToInsert: {
+        id: string;
+        orderId: string;
+        productId: string | null;
+        productName: string;
+        qty: number;
+        unitPriceCents: number;
+      }[] = [];
+      const invoicesToInsert: {
+        id: string;
+        branchId: string;
+        number: number;
+        clientUuid: string;
+        orderId: string;
+        tableName: string;
+        status: "PAID";
+        subtotalCents: number;
+        taxCents: number;
+        totalCents: number;
+        cogsCents: number;
+        createdAt: Date;
+        createdById: string;
+      }[] = [];
+      const invoiceItemsToInsert: {
+        id: string;
+        invoiceId: string;
+        productId: string | null;
+        productName: string;
+        qty: number;
+        unitPriceCents: number;
+        unitCostCents: number;
+      }[] = [];
+      const paymentsToInsert: {
+        id: string;
+        invoiceId: string;
+        method: "CASH" | "DIGITAL" | "DEBT";
+        provider: string | null;
+        amountCents: number;
+        createdAt: Date;
+      }[] = [];
+      const debtorsToInsert: {
+        id: string;
+        branchId: string;
+        name: string;
+        phone: string;
+        balanceCents: number;
+        createdAt: Date;
+      }[] = [];
+      const debtEntriesToInsert: {
+        id: string;
+        branchId: string;
+        debtorId: string;
+        invoiceId: string;
+        amountCents: number;
+        note: string;
+        createdAt: Date;
+      }[] = [];
+
+      const nowMs = Date.now();
+      const nowDate = new Date(nowMs);
+
+      if (tpl.openTables) {
+        for (const ot of tpl.openTables) {
+          const tableId = tableMap.get(ot.name);
+          if (!tableId) continue;
+          const orderId = crypto.randomUUID();
+          ordersToInsert.push({
+            id: orderId,
             branchId,
             tableId,
             waiterId: marketerUserId,
             status: "OPEN",
-            items: {
-              create: ot.items
-                .map((it) => {
-                  const prod = productMap.get(it.productName);
-                  if (!prod) return null;
-                  return {
-                    productId: prod.id,
-                    productName: it.productName,
-                    qty: it.qty,
-                    unitPriceCents: prod.priceCents,
-                  };
-                })
-                .filter((x): x is NonNullable<typeof x> => x !== null),
-            },
-          },
-        });
+            createdAt: nowDate,
+          });
+          for (const it of ot.items) {
+            const prod = productMap.get(it.productName);
+            if (!prod) continue;
+            orderItemsToInsert.push({
+              id: crypto.randomUUID(),
+              orderId,
+              productId: prod.id,
+              productName: it.productName,
+              qty: it.qty,
+              unitPriceCents: prod.priceCents,
+            });
+          }
+        }
       }
-    }
 
-    let invNumber = 1;
-    const nowMs = Date.now();
+      let invNumber = 1;
+      for (const invTpl of tpl.invoices) {
+        const subtotal = invTpl.items.reduce((s, it) => s + Math.round(it.qty * it.unitPriceCents), 0);
+        const cogs = invTpl.items.reduce((s, it) => s + Math.round(it.qty * it.unitCostCents), 0);
+        const createdAt = new Date(nowMs - invTpl.hoursAgo * 3_600_000);
+        const orderId = crypto.randomUUID();
+        const invoiceId = crypto.randomUUID();
 
-    for (const invTpl of tpl.invoices) {
-      const subtotal = invTpl.items.reduce((s, it) => s + Math.round(it.qty * it.unitPriceCents), 0);
-      const cogs = invTpl.items.reduce((s, it) => s + Math.round(it.qty * it.unitCostCents), 0);
-      const createdAt = new Date(nowMs - invTpl.hoursAgo * 3_600_000);
-      const order = await tx.order.create({
-        data: {
+        ordersToInsert.push({
+          id: orderId,
           branchId,
+          tableId: null,
           waiterId: marketerUserId,
           status: "PAID",
           createdAt,
-          items: {
-            create: invTpl.items.map((it) => ({
-              productId: productMap.get(it.name)?.id ?? null,
-              productName: it.name,
-              qty: it.qty,
-              unitPriceCents: it.unitPriceCents,
-            })),
-          },
-        },
-      });
-      await tx.invoice.create({
-        data: {
+        });
+        for (const it of invTpl.items) {
+          const prodId = productMap.get(it.name)?.id ?? null;
+          orderItemsToInsert.push({
+            id: crypto.randomUUID(),
+            orderId,
+            productId: prodId,
+            productName: it.name,
+            qty: it.qty,
+            unitPriceCents: it.unitPriceCents,
+          });
+          invoiceItemsToInsert.push({
+            id: crypto.randomUUID(),
+            invoiceId,
+            productId: prodId,
+            productName: it.name,
+            qty: it.qty,
+            unitPriceCents: it.unitPriceCents,
+            unitCostCents: it.unitCostCents,
+          });
+        }
+        invoicesToInsert.push({
+          id: invoiceId,
           branchId,
           number: invNumber++,
           clientUuid: crypto.randomUUID(),
-          orderId: order.id,
+          orderId,
           tableName: invTpl.tableName,
           status: "PAID",
           subtotalCents: subtotal,
@@ -564,51 +654,54 @@ export async function resetAndSeedMarketerDemoBranch(
           cogsCents: cogs,
           createdAt,
           createdById: marketerUserId,
-          items: {
-            create: invTpl.items.map((it) => ({
-              productId: productMap.get(it.name)?.id ?? null,
-              productName: it.name,
-              qty: it.qty,
-              unitPriceCents: it.unitPriceCents,
-              unitCostCents: it.unitCostCents,
-            })),
-          },
-          payments: {
-            create: [{ method: invTpl.method, provider: invTpl.provider ?? null, amountCents: subtotal, createdAt }],
-          },
-        },
-      });
-    }
+        });
+        paymentsToInsert.push({
+          id: crypto.randomUUID(),
+          invoiceId,
+          method: invTpl.method,
+          provider: invTpl.provider ?? null,
+          amountCents: subtotal,
+          createdAt,
+        });
+      }
 
-    for (const d of tpl.debtors) {
-      const createdAt = new Date(nowMs - 86_400_000 * 2);
-      const debtor = await tx.debtor.create({
-        data: {
+      for (const d of tpl.debtors) {
+        const createdAt = new Date(nowMs - 86_400_000 * 2);
+        const debtorId = crypto.randomUUID();
+        const orderId = crypto.randomUUID();
+        const invoiceId = crypto.randomUUID();
+
+        debtorsToInsert.push({
+          id: debtorId,
           branchId,
           name: d.name,
           phone: d.phone,
           // Negative balance = debtor owes the shop (matches src/app/invoices/debts/actions.ts).
           balanceCents: -d.owedCents,
           createdAt,
-        },
-      });
-      const order = await tx.order.create({
-        data: {
+        });
+        ordersToInsert.push({
+          id: orderId,
           branchId,
+          tableId: null,
           waiterId: marketerUserId,
           status: "PAID",
           createdAt,
-          items: {
-            create: [{ productId: null, productName: d.note, qty: 1, unitPriceCents: d.owedCents }],
-          },
-        },
-      });
-      const inv = await tx.invoice.create({
-        data: {
+        });
+        orderItemsToInsert.push({
+          id: crypto.randomUUID(),
+          orderId,
+          productId: null,
+          productName: d.note,
+          qty: 1,
+          unitPriceCents: d.owedCents,
+        });
+        invoicesToInsert.push({
+          id: invoiceId,
           branchId,
           number: invNumber++,
           clientUuid: crypto.randomUUID(),
-          orderId: order.id,
+          orderId,
           tableName: `دين - ${d.name}`,
           status: "PAID",
           subtotalCents: d.owedCents,
@@ -617,54 +710,69 @@ export async function resetAndSeedMarketerDemoBranch(
           cogsCents: 0,
           createdAt,
           createdById: marketerUserId,
-          items: {
-            create: [{ productId: null, productName: d.note, qty: 1, unitPriceCents: d.owedCents, unitCostCents: 0 }],
-          },
-          payments: {
-            create: [{ method: "DEBT", amountCents: d.owedCents, createdAt }],
-          },
-        },
-      });
-      await tx.debtEntry.create({
-        data: {
+        });
+        invoiceItemsToInsert.push({
+          id: crypto.randomUUID(),
+          invoiceId,
+          productId: null,
+          productName: d.note,
+          qty: 1,
+          unitPriceCents: d.owedCents,
+          unitCostCents: 0,
+        });
+        paymentsToInsert.push({
+          id: crypto.randomUUID(),
+          invoiceId,
+          method: "DEBT",
+          provider: null,
+          amountCents: d.owedCents,
+          createdAt,
+        });
+        debtEntriesToInsert.push({
+          id: crypto.randomUUID(),
           branchId,
-          debtorId: debtor.id,
-          invoiceId: inv.id,
+          debtorId,
+          invoiceId,
           amountCents: -d.owedCents,
           note: d.note,
           createdAt,
-        },
-      });
-    }
+        });
+      }
 
-    if (tpl.chargingTickets) {
-      for (let i = 0; i < tpl.chargingTickets.length; i++) {
-        const tk = tpl.chargingTickets[i];
-        const total = tk.items.reduce((s, it) => s + it.qty * it.unitPriceCents, 0);
-        await tx.chargingTicket.create({
-          data: {
+      if (debtorsToInsert.length > 0) await tx.debtor.createMany({ data: debtorsToInsert });
+      if (ordersToInsert.length > 0) await tx.order.createMany({ data: ordersToInsert });
+      if (orderItemsToInsert.length > 0) await tx.orderItem.createMany({ data: orderItemsToInsert });
+      if (invoicesToInsert.length > 0) await tx.invoice.createMany({ data: invoicesToInsert });
+      if (invoiceItemsToInsert.length > 0) await tx.invoiceItem.createMany({ data: invoiceItemsToInsert });
+      if (paymentsToInsert.length > 0) await tx.payment.createMany({ data: paymentsToInsert });
+      if (debtEntriesToInsert.length > 0) await tx.debtEntry.createMany({ data: debtEntriesToInsert });
+
+      if (tpl.chargingTickets && tpl.chargingTickets.length > 0) {
+        await tx.chargingTicket.createMany({
+          data: tpl.chargingTickets.map((tk, i) => ({
             branchId,
             clientUuid: crypto.randomUUID(),
             customerNote: tk.customerNote,
             items: tk.items,
-            totalCents: total,
+            totalCents: tk.items.reduce((s, it) => s + it.qty * it.unitPriceCents, 0),
             status: "CHARGING",
             createdAt: new Date(nowMs - (i + 1) * 18 * 60_000),
+          })),
+        });
+      }
+
+      if (tpl.expense) {
+        await tx.expense.create({
+          data: {
+            branchId,
+            title: tpl.expense.title,
+            amountCents: tpl.expense.amountCents,
+            clientUuid: crypto.randomUUID(),
+            spentAt: new Date(nowMs - 3_600_000),
           },
         });
       }
-    }
-
-    if (tpl.expense) {
-      await tx.expense.create({
-        data: {
-          branchId,
-          title: tpl.expense.title,
-          amountCents: tpl.expense.amountCents,
-          clientUuid: crypto.randomUUID(),
-          spentAt: new Date(nowMs - 3_600_000),
-        },
-      });
-    }
-  });
+    },
+    { maxWait: 10_000, timeout: 25_000 },
+  );
 }
