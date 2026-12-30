@@ -7,7 +7,7 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import type { Lang } from "@/lib/i18n";
 import UserForm from "./UserForm";
 import { AddMemberForm, MemberRoleForm } from "./MemberForms";
-import MarketersSection, { type BranchOption, type MarketerRow } from "./MarketersSection";
+import MarketersSection, { type MarketerRow } from "./MarketersSection";
 import {
   approvePaymentRequest,
   deleteSubscriber,
@@ -277,7 +277,6 @@ export default function AdminDashboardClient({
   reviewedReceipts,
   codes,
   marketers,
-  branchOptions,
 }: {
   lang: Lang;
   realShops: AdminShopView[];
@@ -286,7 +285,6 @@ export default function AdminDashboardClient({
   reviewedReceipts: AdminReceiptView[];
   codes: AdminCodeView[];
   marketers: MarketerRow[];
-  branchOptions: BranchOption[];
 }) {
   const [section, setSection] = useState<AdminSection>("real");
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -750,7 +748,7 @@ export default function AdminDashboardClient({
 
       {/* SECONDARY: Field Marketers Management */}
       {section === "marketers" && (
-        <MarketersSection marketers={marketers} branches={branchOptions} />
+        <MarketersSection marketers={marketers} />
       )}
 
       {/* SECONDARY: Add Subscriber */}

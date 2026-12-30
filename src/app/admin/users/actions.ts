@@ -505,16 +505,7 @@ function buildMarketerGrants(fd: FormData): string[] {
   if (fd.get("canViewAdmin") === "1") grants.push("marketer:view_admin");
   if (fd.get("canViewStaff") === "1") grants.push("marketer:view_staff");
   if (grants.length === 0) grants.push("marketer:view_staff");
-
-  const accessMode = String(fd.get("accessMode") ?? "ALL");
-  if (accessMode === "ALL") {
-    grants.push("marketer:all_branches");
-  } else {
-    const branchIds = fd.getAll("branchIds").map((v) => String(v).trim()).filter(Boolean);
-    for (const bid of branchIds) {
-      grants.push(`branch:${bid}`);
-    }
-  }
+  // Marketers are strictly isolated to their own dummy demo account and never receive branch access grants.
   return Array.from(new Set(grants));
 }
 
@@ -531,12 +522,27 @@ export async function createMarketer(_prev: UserFormState, fd: FormData): Promis
   const { name, username, password } = parsed.data;
   const grants = buildMarketerGrants(fd);
 
+  let createdUserId = "";
+  let createdBranchId = "";
   try {
     const passwordHash = await hashPassword(password);
     await db.$transaction(async (tx) => {
+      // Dedicated isolated dummy sandbox branch — contains only this FIELD_MARKETER user,
+      // so it never appears among real/trial subscribers on /admin/users.
+      const demoBranch = await tx.branch.create({
+        data: {
+          name: "عرض تجريبي · محل وبقالة",
+          currency: "ILS",
+          businessType: "SHOP",
+          isTrial: false,
+          subscriptionPlan: "PRO",
+          isActive: true,
+        },
+        select: { id: true },
+      });
       const created = await tx.user.create({
         data: {
-          branchId: admin.branchId,
+          branchId: demoBranch.id,
           name,
           username,
           passwordHash,
@@ -546,6 +552,8 @@ export async function createMarketer(_prev: UserFormState, fd: FormData): Promis
           grants,
         },
       });
+      createdUserId = created.id;
+      createdBranchId = demoBranch.id;
       await tx.activityLog.create({
         data: {
           branchId: null,
@@ -553,13 +561,19 @@ export async function createMarketer(_prev: UserFormState, fd: FormData): Promis
           action: "MARKETER_CREATED",
           entity: "User",
           entityId: created.id,
-          details: { name, username, grants },
+          details: { name, username, grants, isolatedDemo: true },
         },
       });
     });
   } catch (e) {
     if ((e as { code?: string }).code === "P2002") return { error: "اسم المستخدم مستخدم مسبقاً" };
     throw e;
+  }
+
+  // Seed default dummy items & invoices inside the new marketer's isolated demo branch.
+  if (createdBranchId && createdUserId) {
+    const { resetAndSeedMarketerDemoBranch } = await import("@/lib/marketer-demo");
+    await resetAndSeedMarketerDemoBranch(createdBranchId, createdUserId, "SHOP").catch(() => undefined);
   }
 
   revalidatePath("/admin/users");

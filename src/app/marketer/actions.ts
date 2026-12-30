@@ -2,65 +2,102 @@
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { marketerCanAccessBranch } from "@/lib/session";
+import type { BusinessType } from "@/lib/business";
+import {
+  MARKETER_DEMO_BUSINESS_TYPES,
+  ensureMarketerDemoBranch,
+  isBranchIsolatedForMarketer,
+  resetAndSeedMarketerDemoBranch,
+} from "@/lib/marketer-demo";
 
-export async function switchMarketerBranch(fd: FormData): Promise<void> {
+function parseBusinessType(raw: string): BusinessType | null {
+  return (MARKETER_DEMO_BUSINESS_TYPES as readonly string[]).includes(raw)
+    ? (raw as BusinessType)
+    : null;
+}
+
+export async function enterMarketerDemo(fd: FormData): Promise<void> {
   const user = await requireUser();
   if (user.baseRole !== "FIELD_MARKETER") {
     redirect("/");
   }
 
-  const branchId = String(fd.get("branchId") ?? "").trim();
+  const businessType = parseBusinessType(String(fd.get("businessType") ?? "").trim());
   const requestedRole = String(fd.get("viewRole") ?? "WAITER") === "ADMIN" ? "ADMIN" : "WAITER";
-  if (!branchId) redirect("/marketer");
+  if (!businessType) {
+    redirect("/marketer?e=" + encodeURIComponent("اختر نوع الواجهة المطلوبة"));
+  }
 
   const rawMarketer = await db.user.findUnique({
     where: { id: user.id },
-    select: { active: true, deleted: true, role: true, grants: true },
+    select: { id: true, active: true, deleted: true, role: true, grants: true },
   });
   if (!rawMarketer || !rawMarketer.active || rawMarketer.deleted || rawMarketer.role !== "FIELD_MARKETER") {
     redirect("/login");
   }
 
-  if (!marketerCanAccessBranch(rawMarketer.grants, branchId)) {
-    redirect("/marketer?e=" + encodeURIComponent("ليس لديك صلاحية الدخول إلى هذا الحساب"));
-  }
-
-  const branch = await db.branch.findUnique({
-    where: { id: branchId },
-    select: { id: true, name: true, isActive: true },
-  });
-  if (!branch || !branch.isActive) {
-    redirect("/marketer?e=" + encodeURIComponent("الحساب غير متاح حالياً"));
-  }
-
   const canAdmin = rawMarketer.grants.includes("marketer:view_admin");
   const canStaff = rawMarketer.grants.includes("marketer:view_staff");
   if (requestedRole === "ADMIN" && !canAdmin) {
-    redirect("/marketer?e=" + encodeURIComponent("غير مسموح لك بواجهة المدير لهذا الحساب"));
+    redirect("/marketer?e=" + encodeURIComponent("غير مسموح لك بواجهة المدير"));
+  }
+  if (requestedRole === "WAITER" && businessType === "DEBT_BOOK" && !canAdmin) {
+    redirect("/marketer?e=" + encodeURIComponent("واجهة دفتر الديون متاحة للمدير فقط"));
   }
   if (requestedRole === "WAITER" && !canStaff && !canAdmin) {
-    redirect("/marketer?e=" + encodeURIComponent("لا توجد واجهات مفعلة لحسابك"));
+    redirect("/marketer?e=" + encodeURIComponent("لا توجد واجهات مفعّلة لحسابك"));
   }
-  const effectiveViewRole = requestedRole === "ADMIN" && canAdmin ? "ADMIN" : canStaff ? "WAITER" : "ADMIN";
 
-  await db.$transaction([
-    db.session.update({
-      where: { id: user.sessionId },
-      data: { activeBranchId: branch.id, activeViewRole: effectiveViewRole },
-    }),
-    db.activityLog.create({
-      data: {
-        branchId: branch.id,
-        userId: user.id,
-        action: "MARKETER_SWITCHED_BRANCH",
-        entity: "Branch",
-        entityId: branch.id,
-        details: { branchName: branch.name, viewRole: effectiveViewRole },
-      },
-    }),
-  ]);
+  const effectiveViewRole =
+    businessType === "DEBT_BOOK"
+      ? "ADMIN"
+      : requestedRole === "ADMIN" && canAdmin
+        ? "ADMIN"
+        : canStaff
+          ? "WAITER"
+          : "ADMIN";
 
+  const { branchId, isNewOrSwitched } = await ensureMarketerDemoBranch(rawMarketer.id, businessType);
+
+  const productCount = await db.product.count({ where: { branchId } });
+  const debtorCount = await db.debtor.count({ where: { branchId } });
+  const invoiceCount = await db.invoice.count({ where: { branchId } });
+  const needsSeed = isNewOrSwitched || (productCount === 0 && debtorCount === 0 && invoiceCount === 0);
+
+  if (needsSeed) {
+    await resetAndSeedMarketerDemoBranch(branchId, rawMarketer.id, businessType);
+  }
+
+  await db.session.update({
+    where: { id: user.sessionId },
+    data: { activeBranchId: branchId, activeViewRole: effectiveViewRole },
+  });
+
+  redirect("/");
+}
+
+export async function resetMarketerDemo(): Promise<void> {
+  const user = await requireUser();
+  if (user.baseRole !== "FIELD_MARKETER") redirect("/");
+
+  const marketer = await db.user.findUnique({
+    where: { id: user.id },
+    select: { id: true, branchId: true },
+  });
+  if (!marketer) redirect("/login");
+
+  const safe = await isBranchIsolatedForMarketer(marketer.branchId, marketer.id);
+  if (!safe) {
+    redirect("/marketer");
+  }
+
+  const branch = await db.branch.findUnique({
+    where: { id: marketer.branchId },
+    select: { id: true, businessType: true },
+  });
+  if (!branch) redirect("/marketer");
+
+  await resetAndSeedMarketerDemoBranch(branch.id, marketer.id, branch.businessType);
   redirect("/");
 }
 

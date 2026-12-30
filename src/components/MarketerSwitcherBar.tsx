@@ -1,4 +1,4 @@
-import { exitMarketerBranch, switchMarketerRole } from "@/app/marketer/actions";
+import { exitMarketerBranch, resetMarketerDemo, switchMarketerRole } from "@/app/marketer/actions";
 
 export default function MarketerSwitcherBar({
   branchName,
@@ -18,7 +18,7 @@ export default function MarketerSwitcherBar({
     >
       <div className="ck-container flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="ck-badge ck-badge--info">مسوق ميداني</span>
+          <span className="ck-badge ck-badge--awaiting">حساب عرض وهمي</span>
           <b className="truncate text-[var(--ck-text)]">{branchName}</b>
           <span className="text-[var(--ck-text-muted)]">
             ({currentRole === "ADMIN" ? "واجهة المدير" : "واجهة الموظف"})
@@ -29,13 +29,18 @@ export default function MarketerSwitcherBar({
             <form action={switchMarketerRole}>
               <input type="hidden" name="viewRole" value={currentRole === "ADMIN" ? "WAITER" : "ADMIN"} />
               <button className="min-h-8 rounded-lg border border-[var(--ck-border)] bg-[var(--ck-emerald-50)] px-2.5 text-[11px] font-bold text-[var(--ck-accent)]">
-                {currentRole === "ADMIN" ? "التبديل لواجهة الموظف" : "التبديل لواجهة المدير"}
+                {currentRole === "ADMIN" ? "واجهة الموظف" : "واجهة المدير"}
               </button>
             </form>
           )}
+          <form action={resetMarketerDemo}>
+            <button className="min-h-8 rounded-lg border border-[#ffc7ad] bg-[#fff0ea] px-2.5 text-[11px] font-bold text-[#c95224]">
+              تصفير البيانات
+            </button>
+          </form>
           <form action={exitMarketerBranch}>
             <button className="min-h-8 rounded-lg bg-[#0b888f] px-3 text-[11px] font-bold text-white">
-              تبديل المنشأة
+              تبديل الواجهة
             </button>
           </form>
         </div>

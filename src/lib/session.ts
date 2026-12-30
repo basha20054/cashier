@@ -75,9 +75,11 @@ export type SessionUser = {
   marketerCanStaff?: boolean;
 };
 
-export function marketerCanAccessBranch(grants: readonly string[], branchId: string): boolean {
-  if (grants.includes("marketer:all_branches")) return true;
-  return grants.includes(`branch:${branchId}`);
+export function marketerCanAccessBranch(_grants: readonly string[], _branchId: string): boolean {
+  // Marketers are strictly restricted to their own isolated demo branch and can never access subscriber branches.
+  void _grants;
+  void _branchId;
+  return false;
 }
 
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
@@ -102,11 +104,18 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     const canAdmin = grants.includes("marketer:view_admin");
     const canStaff = grants.includes("marketer:view_staff");
 
-    if (s.activeBranchId && marketerCanAccessBranch(grants, s.activeBranchId)) {
-      const targetBranch = await db.branch.findUnique({
-        where: { id: s.activeBranchId },
-        select: { id: true, name: true, businessType: true, currency: true, isTrial: true, trialExpiresAt: true, isActive: true },
+    // Marketer may ONLY view their own isolated demo branch (zero real ADMIN/WAITER/SUPER_ADMIN users).
+    if (s.activeBranchId && s.activeBranchId === branchId) {
+      const nonMarketerCount = await db.user.count({
+        where: { branchId: s.activeBranchId, role: { not: "FIELD_MARKETER" } },
       });
+      const targetBranch =
+        nonMarketerCount === 0
+          ? await db.branch.findUnique({
+              where: { id: s.activeBranchId },
+              select: { id: true, name: true, businessType: true, currency: true, isTrial: true, trialExpiresAt: true, isActive: true },
+            })
+          : null;
       if (targetBranch && targetBranch.isActive) {
         const requestedAdmin = s.activeViewRole === "ADMIN";
         const effectiveRole: Role = requestedAdmin && canAdmin
@@ -129,8 +138,8 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
           businessType: targetBranch.businessType,
           currency: targetBranch.currency,
           grants: [],
-          isTrial: targetBranch.isTrial,
-          trialExpiresAt: targetBranch.trialExpiresAt ? targetBranch.trialExpiresAt.toISOString() : null,
+          isTrial: false,
+          trialExpiresAt: null,
           createdAt: createdAt.toISOString(),
           isMarketerSession: true,
           marketerCanAdmin: canAdmin,
@@ -148,10 +157,10 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
       role: "FIELD_MARKETER",
       baseRole: "FIELD_MARKETER",
       branchId,
-      branchName: branch.name,
+      branchName: "حساب عرض تجريبي",
       businessType: branch.businessType,
       currency: branch.currency,
-      grants,
+      grants: [],
       isTrial: false,
       trialExpiresAt: null,
       createdAt: createdAt.toISOString(),

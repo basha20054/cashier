@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { marketerCanAccessBranch } from "@/lib/session";
 import UserAccountMenu from "@/components/UserAccountMenu";
 import MarketerPortalClient from "./MarketerPortalClient";
 
@@ -24,36 +23,6 @@ export default async function MarketerPage({
   });
   if (!marketer) redirect("/login");
 
-  const allBranches = await db.branch.findMany({
-    where: {
-      isActive: true,
-      users: { some: { role: { in: ["ADMIN", "WAITER"] }, deleted: false } },
-    },
-    include: {
-      users: {
-        where: { role: { in: ["ADMIN", "WAITER"] }, deleted: false },
-        orderBy: { createdAt: "asc" },
-        take: 1,
-        select: { name: true },
-      },
-      _count: { select: { invoices: true } },
-    },
-    orderBy: { name: "asc" },
-  });
-
-  const allowedBranches = allBranches
-    .filter((b) => marketerCanAccessBranch(marketer.grants, b.id))
-    .map((b) => ({
-      id: b.id,
-      name: b.name,
-      businessType: b.businessType,
-      currency: b.currency,
-      isTrial: b.isTrial,
-      isActive: b.isActive,
-      ownerName: b.users[0]?.name ?? "—",
-      invoiceCount: b._count.invoices,
-    }));
-
   const canAdmin = marketer.grants.includes("marketer:view_admin");
   const canStaff = marketer.grants.includes("marketer:view_staff");
 
@@ -75,7 +44,7 @@ export default async function MarketerPage({
                   بوابة المسوق الميداني
                 </h1>
                 <p className="ck-header__subtitle truncate">
-                  اختر حساب العميل والواجهة المطلوبة · {marketer.name}
+                  حساب عرض وهمي للشرح الميداني · {marketer.name}
                 </p>
               </div>
             </div>
@@ -84,7 +53,7 @@ export default async function MarketerPage({
                 name: marketer.name,
                 username: marketer.username,
                 phone: marketer.phone,
-                branchName: "المسوقين الميدانيين",
+                branchName: "حساب عرض وهمي",
                 businessLabel: "مسوق ميداني",
                 role: "FIELD_MARKETER",
                 createdAt: marketer.createdAt.toISOString(),
@@ -96,7 +65,6 @@ export default async function MarketerPage({
 
       <main className="ck-container flex flex-1 flex-col gap-4 pt-4">
         <MarketerPortalClient
-          branches={allowedBranches}
           canAdmin={canAdmin}
           canStaff={canStaff}
           error={e}

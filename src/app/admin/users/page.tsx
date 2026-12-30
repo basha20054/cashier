@@ -9,7 +9,7 @@ import AdminDashboardClient, {
   type AdminReceiptView,
   type AdminShopView,
 } from "./AdminDashboardClient";
-import type { BranchOption, MarketerRow } from "./MarketersSection";
+import type { MarketerRow } from "./MarketersSection";
 
 export default async function UsersPage() {
   const admin = await requirePermission("users:manage");
@@ -149,11 +149,6 @@ export default async function UsersPage() {
     createdAtLabel: fmtDateTime(m.createdAt),
   }));
 
-  const branchOptions: BranchOption[] = allShops.map((s) => ({
-    id: s.branchId,
-    name: s.branchName,
-  }));
-
   return (
     <AppShell user={admin} title="إدارة المشتركين">
       <AdminDashboardClient
@@ -164,7 +159,6 @@ export default async function UsersPage() {
         reviewedReceipts={reviewedReceipts}
         codes={codeViews}
         marketers={marketers}
-        branchOptions={branchOptions}
       />
     </AppShell>
   );

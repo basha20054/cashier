@@ -69,6 +69,9 @@ export async function POST(req: Request) {
   if (user.role === "SUPER_ADMIN") {
     return mobileJson({ error: "حساب المدير العام يُدار من لوحة الويب (/admin/users)" }, 403);
   }
+  if (user.role === "FIELD_MARKETER") {
+    return mobileJson({ error: "حساب المسوق الميداني مخصّص لبوابة العرض التجريبي عبر الويب (/marketer)" }, 403);
+  }
 
   const now = new Date();
   const subPlan = user.branch.subscriptionPlan || (user.branch.isTrial ? "TRIAL" : "PRO");
