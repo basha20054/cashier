@@ -47,3 +47,10 @@ export async function apiAuthorize(permission: Permission): Promise<SessionUser 
   if (!userCan(user, permission)) return Response.json({ error: "forbidden" }, { status: 403 });
   return user;
 }
+
+export const READ_ONLY_SALE_ERROR = "انتهى الاشتراك والحساب الآن للقراءة فقط. جدّد الاشتراك لإصدار فواتير جديدة.";
+
+/** For actions that create a sale invoice: null when allowed, otherwise the message to show. */
+export function saleBlockedReason(user: SessionUser): string | null {
+  return user.canSell ? null : READ_ONLY_SALE_ERROR;
+}

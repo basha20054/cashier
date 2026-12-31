@@ -79,6 +79,7 @@ export async function addDebtAction(fd: FormData): Promise<void> {
   const label = note || "تسجيل دين";
 
   await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "Branch" WHERE id = ${user.branchId} FOR UPDATE`;
     const agg = await tx.invoice.aggregate({
       where: { branchId: user.branchId },
       _max: { number: true },
@@ -177,6 +178,7 @@ export async function payDebtor(fd: FormData): Promise<void> {
   const label = note || defaultLabel;
 
   await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "Branch" WHERE id = ${user.branchId} FOR UPDATE`;
     const agg = await tx.invoice.aggregate({
       where: { branchId: user.branchId },
       _max: { number: true },

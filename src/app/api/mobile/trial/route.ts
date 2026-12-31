@@ -16,6 +16,8 @@ const schema = z.object({
   businessType: z.enum(["RESTAURANT", "SHOP", "PRODUCE", "PHARMACY", "DEBT_BOOK", "CHARGING_POINT"]),
   shopName: z.string().trim().max(60).optional(),
   deviceId: z.string().trim().min(6).max(80).optional(),
+  /** The phone's own id from newer app versions: survives clearing data and reinstalling. */
+  hardwareId: z.string().trim().min(6).max(80).optional(),
 });
 
 export function OPTIONS() {
@@ -40,8 +42,11 @@ export async function POST(req: Request) {
   const branchName = shopName?.trim() || `تجربة · ${biz.shortLabel}`;
   const expiresAt = new Date(Date.now() + TRIAL_DURATION_MS);
   const deviceId = parsed.data.deviceId || `mob-${randomBytes(8).toString("hex")}`;
-  // Key trials by persistent deviceId (not shared router IP) so each device gets one 14-day trial.
-  const claimKey = parsed.data.deviceId ? hashDeviceClaim(parsed.data.deviceId) : await getClientIpHash();
+  // One free month per phone. Newer apps send the phone's own id; older ones only the id saved in the app.
+  // A trial started before this change is still found by its old app id, so it is not lost.
+  const hardwareKey = parsed.data.hardwareId ? hashDeviceClaim(parsed.data.hardwareId) : null;
+  const legacyKey = parsed.data.deviceId ? hashDeviceClaim(parsed.data.deviceId) : null;
+  const claimKey = hardwareKey ?? legacyKey ?? (await getClientIpHash());
 
   let result: {
     userId: string;
@@ -55,7 +60,9 @@ export async function POST(req: Request) {
   };
   try {
     result = await db.$transaction(async (tx) => {
-      const existing = await tx.trialClaim.findUnique({ where: { ipHash: claimKey } });
+      const existing =
+        (await tx.trialClaim.findUnique({ where: { ipHash: claimKey } })) ??
+        (legacyKey && legacyKey !== claimKey ? await tx.trialClaim.findUnique({ where: { ipHash: legacyKey } }) : null);
       if (existing) {
         if (existing.expiresAt.getTime() <= Date.now()) {
           throw new Error("TRIAL_EXPIRED");

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Device } from "@capacitor/device";
 import { BUSINESS_OPTIONS, type BusinessType, type LocalAccount, type LocalDB, type MobileSnapshot } from "../types";
 import { API_BASE, mergeSnapshotIntoDB, newId } from "../store";
 import { WhatsAppSupportCard } from "../components/SharedUI";
@@ -48,6 +49,18 @@ export function AuthView({
       return next;
     } catch {
       return db.deviceId || `mob-${newId()}`;
+    }
+  };
+
+  // The phone's own id (Android ID / iOS vendor id). It stays the same after clearing data or
+  // reinstalling, so one phone gets one free month. Falls back to nothing in a plain browser.
+  const getHardwareId = async (): Promise<string | undefined> => {
+    try {
+      const { identifier } = await Device.getId();
+      const id = (identifier || "").trim();
+      return id.length >= 6 ? `hw-${id}`.slice(0, 80) : undefined;
+    } catch {
+      return undefined;
     }
   };
 
@@ -101,6 +114,7 @@ export function AuthView({
     setLoading(true);
     try {
       const deviceId = ensureDeviceId();
+      const hardwareId = await getHardwareId();
       const res = await fetch(`${API_BASE}/api/mobile/trial`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -108,6 +122,7 @@ export function AuthView({
           businessType: trialBusiness,
           shopName: trialShopName.trim() || undefined,
           deviceId,
+          hardwareId,
         }),
       });
       const data = (await res.json().catch(() => ({}))) as Partial<AuthSuccessPayload> & { error?: string };

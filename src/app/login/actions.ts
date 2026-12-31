@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { loginGuard } from "@/lib/login-guard";
 import { DUMMY_HASH, verifyPassword } from "@/lib/password";
 import { createSession, destroySession, getOrCreateDeviceId, getSessionUser } from "@/lib/session";
 
@@ -17,20 +18,19 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   if (!parsed.success) return { error: "أدخل اسم المستخدم وكلمة المرور" };
   const { username, password } = parsed.data;
 
-  // Brute-force guard: 5 failures per username in 15 minutes.
-  const since = new Date(Date.now() - 15 * 60 * 1000);
-  const failures = await db.activityLog.count({
-    where: { action: "LOGIN_FAILED", entityId: username, createdAt: { gte: since } },
-  });
-  if (failures >= 5) return { error: "محاولات كثيرة. حاول بعد 15 دقيقة" };
+  // Brute-force guard: per username and network, so a stranger cannot lock the owner out.
+  const guard = await loginGuard();
+  if (await guard.isBlocked(username)) return { error: "محاولات كثيرة. حاول بعد 15 دقيقة" };
 
-  const user = await db.user.findUnique({ where: { username } });
+  const user = await db.user.findUnique({ where: { username }, include: { branch: { select: { isActive: true } } } });
   const passwordOk = await verifyPassword(user?.passwordHash ?? DUMMY_HASH, password);
   if (!user || !user.active || user.deleted || !passwordOk) {
-    await db.activityLog.create({
-      data: { branchId: user?.branchId ?? null, userId: user?.id ?? null, action: "LOGIN_FAILED", entity: "auth", entityId: username },
-    });
+    await guard.recordFailure(username, user ? { id: user.id, branchId: user.branchId } : null);
     return { error: "اسم المستخدم أو كلمة المرور غير صحيحة" };
+  }
+
+  if (user.role !== "SUPER_ADMIN" && !user.branch.isActive) {
+    return { error: "هذا الحساب موقوف. تواصل مع الإدارة لإعادة تفعيله." };
   }
 
   const deviceId = await getOrCreateDeviceId();

@@ -33,8 +33,14 @@ const DAY_MS = 86_400_000;
 const GRACE_DAYS = 3;
 const WARN_DAYS = 5;
 
+let warnedMissingSecret = false;
 function getSignSecret(): string {
-  return process.env.AUTH_SECRET || process.env.SESSION_SECRET || "cashier-offline-sub-key-v1";
+  const secret = process.env.AUTH_SECRET || process.env.SESSION_SECRET;
+  if (!secret && process.env.NODE_ENV === "production" && !warnedMissingSecret) {
+    warnedMissingSecret = true;
+    console.error("SESSION_SECRET is not set: subscription signatures use a public fallback key. Set it in the hosting settings.");
+  }
+  return secret || "cashier-offline-sub-key-v1";
 }
 
 export function signSubscriptionPayload(

@@ -27,8 +27,24 @@ export async function POST(req: Request) {
     return mobileJson({ error: "أدخل كود التفعيل الصحيح" }, 400);
   }
 
+  if (auth.role === "FIELD_MARKETER") {
+    return mobileJson({ error: "لا يمكن تفعيل اشتراك على حساب العرض التجريبي" }, 403);
+  }
+
   const codeStr = parsed.data.code.toUpperCase();
   const now = new Date();
+
+  // Guessing guard: 5 wrong codes per shop in 15 minutes.
+  const failures = await db.activityLog.count({
+    where: {
+      action: "ACTIVATION_FAILED",
+      branchId: auth.branchId,
+      createdAt: { gte: new Date(now.getTime() - 15 * 60 * 1000) },
+    },
+  });
+  if (failures >= 5) {
+    return mobileJson({ error: "محاولات كثيرة لإدخال كود غير صحيح. حاول بعد 15 دقيقة." }, 429);
+  }
 
   try {
     const updated = await db.$transaction(async (tx) => {
@@ -48,10 +64,14 @@ export async function POST(req: Request) {
       const baseMs = Math.max(now.getTime(), currentEnd.getTime());
       const newEndDate = new Date(baseMs + codeRow.durationDays * 86_400_000);
 
-      await tx.activationCode.update({
-        where: { id: codeRow.id },
+      // Claim the code only if it is still unused, so two requests at once cannot both use it.
+      const claimed = await tx.activationCode.updateMany({
+        where: { id: codeRow.id, usedAt: null },
         data: { usedByBranchId: auth.branchId, usedAt: now },
       });
+      if (claimed.count !== 1) {
+        throw new Error("ALREADY_USED");
+      }
 
       const updatedBranch = await tx.branch.update({
         where: { id: auth.branchId },
@@ -102,6 +122,19 @@ export async function POST(req: Request) {
       },
     });
   } catch (e) {
+    if (e instanceof Error && (e.message === "NOT_FOUND" || e.message === "ALREADY_USED")) {
+      await db.activityLog
+        .create({
+          data: {
+            branchId: auth.branchId,
+            userId: auth.id,
+            action: "ACTIVATION_FAILED",
+            entity: "ActivationCode",
+            entityId: codeStr.slice(0, 40),
+          },
+        })
+        .catch(() => undefined);
+    }
     if (e instanceof Error && e.message === "NOT_FOUND") {
       return mobileJson({ error: "كود التفعيل غير موجود. تأكد من كتابته بشكل صحيح." }, 404);
     }

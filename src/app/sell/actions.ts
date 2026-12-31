@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { requirePermission } from "@/lib/auth";
+import { requirePermission, saleBlockedReason } from "@/lib/auth";
 import { recordDebtCharge } from "@/lib/debt";
 
 class UserError extends Error {}
@@ -32,6 +32,8 @@ export type QuickSaleInput = z.input<typeof quickSaleSchema>;
 export async function createQuickSale(input: QuickSaleInput): Promise<{ invoiceId?: string; error?: string }> {
   await requirePermission("orders:write");
   const user = await requirePermission("payments:create");
+  const blocked = saleBlockedReason(user);
+  if (blocked) return { error: blocked };
   if (user.businessType === "RESTAURANT") return { error: "هذه الواجهة غير مفعلة لحساب المطعم" };
 
   const parsed = quickSaleSchema.safeParse(input);

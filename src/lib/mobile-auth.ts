@@ -77,6 +77,11 @@ export async function authenticateMobileBearer(req: Request): Promise<MobileAuth
     return mobileJson({ error: "الحساب موقوف أو انتهت الجلسة", code: "ACCOUNT_DISABLED" }, 401);
   }
 
+  // A suspended shop is signed out of the app, the same as on the website.
+  if (s.user.role !== "FIELD_MARKETER" && s.user.role !== "SUPER_ADMIN" && !s.user.branch.isActive) {
+    return mobileJson({ error: "هذا الحساب موقوف. تواصل مع الإدارة لإعادة تفعيله.", code: "ACCOUNT_SUSPENDED" }, 401);
+  }
+
   const subPlan = (s.user.branch.subscriptionPlan || (s.user.branch.isTrial ? "TRIAL" : "PRO")) as SubscriptionPlan;
   const subEnd = s.user.branch.subscriptionEndDate ?? (s.user.branch.isTrial ? s.user.branch.trialExpiresAt : null);
   const subEndIso = subEnd ? subEnd.toISOString() : null;

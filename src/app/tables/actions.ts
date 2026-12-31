@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { requirePermission } from "@/lib/auth";
+import { requirePermission, saleBlockedReason } from "@/lib/auth";
 import { recordDebtCharge } from "@/lib/debt";
 
 class UserError extends Error {}
@@ -108,6 +108,8 @@ export async function payOrder(
   provider?: string,
 ): Promise<Result & { invoiceId?: string }> {
   const user = await requirePermission("payments:create");
+  const blocked = saleBlockedReason(user);
+  if (blocked) return { error: blocked };
   const parsed = paySchema.safeParse({ orderId, method, clientUuid, debtorId, provider });
   if (!parsed.success) return { error: "بيانات غير صالحة" };
   if (method === "DEBT" && !parsed.data.debtorId) {

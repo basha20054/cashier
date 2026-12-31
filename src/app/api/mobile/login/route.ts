@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { loginGuard } from "@/lib/login-guard";
 import { DUMMY_HASH, verifyPassword } from "@/lib/password";
 import { loadBranchSnapshot, mobileJson, mobileOptions } from "@/lib/mobile-auth";
 import { signSubscriptionPayload } from "@/lib/subscription";
@@ -33,11 +34,9 @@ export async function POST(req: Request) {
   const { username, password } = parsed.data;
   const deviceId = parsed.data.deviceId || `mob-${randomBytes(8).toString("hex")}`;
 
-  const since = new Date(Date.now() - 15 * 60 * 1000);
-  const failures = await db.activityLog.count({
-    where: { action: "LOGIN_FAILED", entityId: username, createdAt: { gte: since } },
-  });
-  if (failures >= 5) {
+  // Brute-force guard: per username and network, so a stranger cannot lock the owner out.
+  const guard = await loginGuard();
+  if (await guard.isBlocked(username)) {
     return mobileJson({ error: "محاولات كثيرة. حاول بعد 15 دقيقة" }, 429);
   }
 
@@ -60,14 +59,16 @@ export async function POST(req: Request) {
   });
   const passwordOk = await verifyPassword(user?.passwordHash ?? DUMMY_HASH, password);
   if (!user || !user.active || user.deleted || !passwordOk) {
-    await db.activityLog.create({
-      data: { branchId: user?.branchId ?? null, userId: user?.id ?? null, action: "LOGIN_FAILED", entity: "auth", entityId: username },
-    });
+    await guard.recordFailure(username, user ? { id: user.id, branchId: user.branchId } : null);
     return mobileJson({ error: "اسم المستخدم أو كلمة المرور غير صحيحة" }, 401);
   }
 
   if (user.role === "SUPER_ADMIN") {
     return mobileJson({ error: "حساب المدير العام يُدار من لوحة الويب (/admin/users)" }, 403);
+  }
+
+  if (user.role !== "FIELD_MARKETER" && !user.branch.isActive) {
+    return mobileJson({ error: "هذا الحساب موقوف. تواصل مع الإدارة لإعادة تفعيله.", code: "ACCOUNT_SUSPENDED" }, 403);
   }
 
   const now = new Date();

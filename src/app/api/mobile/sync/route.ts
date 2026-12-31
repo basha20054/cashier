@@ -67,7 +67,8 @@ export async function POST(req: Request) {
         subscriptionEndDate: user.subscriptionEndDate,
       });
       if (!sub.canCreateInvoices) {
-        return mobileJson({ error: "الحساب في وضع القراءة فقط. يرجى تجديد الاشتراك لإصدار فواتير جديدة.", code: "READ_ONLY" }, 403);
+        // 402, not 403: the app keeps the sale queued and the user signed in (read-only, not locked out).
+        return mobileJson({ error: "الحساب في وضع القراءة فقط. يرجى تجديد الاشتراك لإصدار فواتير جديدة.", code: "READ_ONLY" }, 402);
       }
       const parsed = saleSchema.safeParse(payload);
       if (!parsed.success) return mobileJson({ error: "بيانات الفاتورة غير صالحة" }, 400);
@@ -216,6 +217,7 @@ export async function POST(req: Request) {
           (await tx.debtor.findFirst({ where: { branchId: user.branchId, name: d.debtorName } })) ??
           (await tx.debtor.create({ data: { branchId: user.branchId, name: d.debtorName, balanceCents: 0 } }));
         const label = d.note || (provObj ? `سداد دين - ${provObj.label}` : "سداد دين نقدي");
+        await tx.$queryRaw`SELECT id FROM "Branch" WHERE id = ${user.branchId} FOR UPDATE`;
         const agg = await tx.invoice.aggregate({ where: { branchId: user.branchId }, _max: { number: true } });
         const number = (agg._max.number ?? 0) + 1;
         const order = await tx.order.create({

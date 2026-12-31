@@ -398,9 +398,12 @@ export async function generateActivationCode(fd: FormData) {
   const cycle = fd.get("cycle") === "YEARLY" ? "YEARLY" : "MONTHLY";
   const durationDays = cycle === "YEARLY" ? 365 : 30;
   const maxDevices = SUBSCRIPTION_PLANS[plan].maxDevices;
-  const part1 = crypto.randomBytes(2).toString("hex").toUpperCase();
-  const part2 = crypto.randomBytes(2).toString("hex").toUpperCase();
-  const code = `CASH-${part1}-${part2}`;
+  // 12 characters from a 32-letter alphabet (~60 bits) with no look-alike letters (0/O, 1/I/L).
+  // Older CASH-XXXX-XXXX codes already handed out keep working: activation looks codes up as typed.
+  const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+  const bytes = crypto.randomBytes(12);
+  const chars = Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join("");
+  const code = `CASH-${chars.slice(0, 4)}-${chars.slice(4, 8)}-${chars.slice(8, 12)}`;
 
   await db.activationCode.create({
     data: { code, plan, durationDays, maxDevices },

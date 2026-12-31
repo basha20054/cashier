@@ -190,6 +190,7 @@ export async function POST(req: Request) {
           debtor = await tx.debtor.create({ data: { branchId: user.branchId, name: d.debtorName, balanceCents: 0 } });
         }
         const label = d.note || "تسجيل دين";
+        await tx.$queryRaw`SELECT id FROM "Branch" WHERE id = ${user.branchId} FOR UPDATE`;
         const agg = await tx.invoice.aggregate({ where: { branchId: user.branchId }, _max: { number: true } });
         const number = (agg._max.number ?? 0) + 1;
         const order = await tx.order.create({
@@ -252,6 +253,7 @@ export async function POST(req: Request) {
           debtor = await tx.debtor.create({ data: { branchId: user.branchId, name: d.debtorName, balanceCents: 0 } });
         }
         const label = d.note || (provObj ? `سداد دين - ${provObj.label}` : "سداد دين نقدي");
+        await tx.$queryRaw`SELECT id FROM "Branch" WHERE id = ${user.branchId} FOR UPDATE`;
         const agg = await tx.invoice.aggregate({ where: { branchId: user.branchId }, _max: { number: true } });
         const number = (agg._max.number ?? 0) + 1;
         const order = await tx.order.create({

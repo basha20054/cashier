@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { requirePermission } from "@/lib/auth";
+import { requirePermission, saleBlockedReason } from "@/lib/auth";
 import { recordDebtCharge } from "@/lib/debt";
 
 const itemSchema = z.object({
@@ -65,6 +65,8 @@ export async function completeChargingTicket(
 ): Promise<{ invoiceId?: string; error?: string }> {
   await requirePermission("orders:write");
   const user = await requirePermission("payments:create");
+  const blocked = saleBlockedReason(user);
+  if (blocked) return { error: blocked };
   const parsed = completeTicketSchema.safeParse(input);
   if (!parsed.success) return { error: "بيانات الدفع غير صالحة" };
 

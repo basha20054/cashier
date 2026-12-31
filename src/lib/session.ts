@@ -5,6 +5,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
 import type { Role } from "@/lib/permissions";
 import type { BusinessType } from "@/lib/business";
+import { computeSubscriptionStatus, type SubscriptionState } from "@/lib/subscription";
 
 export const SESSION_COOKIE = "cashier_session";
 export const DEVICE_COOKIE = "cashier_device_id";
@@ -70,6 +71,9 @@ export type SessionUser = {
   isTrial: boolean;
   trialExpiresAt: string | null;
   createdAt: string;
+  /** false once the subscription is past its grace period: the shop can still sign in and read, but not sell. */
+  canSell: boolean;
+  subscriptionState: SubscriptionState;
   isMarketerSession?: boolean;
   marketerCanAdmin?: boolean;
   marketerCanStaff?: boolean;
@@ -90,7 +94,18 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     include: {
       user: {
         include: {
-          branch: { select: { name: true, businessType: true, currency: true, isTrial: true, trialExpiresAt: true } },
+          branch: {
+            select: {
+              name: true,
+              businessType: true,
+              currency: true,
+              isTrial: true,
+              trialExpiresAt: true,
+              isActive: true,
+              subscriptionPlan: true,
+              subscriptionEndDate: true,
+            },
+          },
         },
       },
     },
@@ -141,6 +156,8 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
           isTrial: false,
           trialExpiresAt: null,
           createdAt: createdAt.toISOString(),
+          canSell: true,
+          subscriptionState: "ACTIVE",
           isMarketerSession: true,
           marketerCanAdmin: canAdmin,
           marketerCanStaff: canStaff,
@@ -164,6 +181,8 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
       isTrial: false,
       trialExpiresAt: null,
       createdAt: createdAt.toISOString(),
+      canSell: true,
+      subscriptionState: "ACTIVE",
       isMarketerSession: true,
       marketerCanAdmin: canAdmin,
       marketerCanStaff: canStaff,
@@ -173,6 +192,23 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   if (branch.isTrial && (!branch.trialExpiresAt || branch.trialExpiresAt <= now)) {
     return null;
   }
+  // A shop the platform owner suspended cannot use the site at all.
+  if (role !== "SUPER_ADMIN" && !branch.isActive) {
+    return null;
+  }
+  const sub =
+    role === "SUPER_ADMIN"
+      ? null
+      : computeSubscriptionStatus(
+          {
+            isActive: branch.isActive,
+            isTrial: branch.isTrial,
+            trialExpiresAt: branch.trialExpiresAt,
+            subscriptionPlan: branch.subscriptionPlan,
+            subscriptionEndDate: branch.subscriptionEndDate,
+          },
+          now.getTime(),
+        );
   return {
     id,
     sessionId: s.id,
@@ -189,6 +225,8 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     isTrial: branch.isTrial,
     trialExpiresAt: branch.trialExpiresAt ? branch.trialExpiresAt.toISOString() : null,
     createdAt: createdAt.toISOString(),
+    canSell: sub ? sub.canCreateInvoices : true,
+    subscriptionState: sub ? sub.state : "ACTIVE",
   };
 });
 
