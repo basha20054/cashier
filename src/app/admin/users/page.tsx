@@ -10,6 +10,7 @@ import AdminDashboardClient, {
   type AdminShopView,
 } from "./AdminDashboardClient";
 import type { MarketerRow } from "./MarketersSection";
+import "@/styles/admin.css";
 
 export default async function UsersPage() {
   const admin = await requirePermission("users:manage");
@@ -34,7 +35,12 @@ export default async function UsersPage() {
         },
         _count: { select: { invoices: true, logs: true } },
         logs: { orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true } },
-        sessions: { orderBy: { createdAt: "desc" }, select: { id: true, deviceId: true, createdAt: true, expiresAt: true } },
+        // Only sessions still open: expired ones are not devices in use and only slow the page
+        sessions: {
+          where: { expiresAt: { gte: new Date() } },
+          orderBy: { createdAt: "desc" },
+          select: { id: true, deviceId: true, createdAt: true, expiresAt: true },
+        },
       },
       orderBy: { createdAt: "desc" },
     }),
@@ -48,10 +54,24 @@ export default async function UsersPage() {
       take: 30,
       include: { usedByBranch: { select: { name: true } } },
     }),
+    // The receipt photo (up to a few MB each) is not sent with the page: it loads on its own
+    // from /api/admin/receipts/[id] when a receipt is opened.
     db.subscriptionPaymentRequest.findMany({
       orderBy: { createdAt: "desc" },
       take: 50,
-      include: { branch: { select: { name: true } } },
+      select: {
+        id: true,
+        branchId: true,
+        senderShopName: true,
+        plan: true,
+        billingCycle: true,
+        paymentMethod: true,
+        amountCents: true,
+        note: true,
+        status: true,
+        createdAt: true,
+        branch: { select: { name: true } },
+      },
     }),
   ]);
 
@@ -122,7 +142,6 @@ export default async function UsersPage() {
     billingCycle: r.billingCycle,
     paymentMethod: r.paymentMethod,
     amountCents: r.amountCents,
-    receiptImageUrl: r.receiptImageUrl,
     note: r.note,
     status: r.status,
     createdAtLabel: fmtDateTime(r.createdAt),

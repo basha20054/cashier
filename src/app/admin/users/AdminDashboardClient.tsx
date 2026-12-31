@@ -63,7 +63,6 @@ export type AdminReceiptView = {
   billingCycle: string;
   paymentMethod: string;
   amountCents: number;
-  receiptImageUrl: string;
   note: string | null;
   status: string;
   createdAtLabel: string;
@@ -80,8 +79,6 @@ export type AdminCodeView = {
 
 type AdminSection = "real" | "trial" | "receipts" | "marketers" | "add" | "codes";
 
-const field = "min-h-10 rounded-xl border border-[var(--ck-border)] bg-white px-3 text-xs";
-
 function methodLabel(m: string) {
   return m === "PALPAY"
     ? "PalPay محفظتي"
@@ -95,10 +92,10 @@ function methodLabel(m: string) {
 function ShopCard({ shop }: { shop: AdminShopView }) {
   return (
     <div className="ck-card flex flex-col gap-3">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <b className="text-sm text-[var(--ck-text)]">{shop.branchName}</b>
+      <div className="ck-adm-card-head flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <b className="ck-adm-title text-sm">{shop.branchName}</b>
             <span className="ck-badge ck-badge--info">{shop.businessLabel}</span>
             {shop.isTrial && (
               <span className="ck-badge ck-badge--awaiting">
@@ -109,37 +106,28 @@ function ShopCard({ shop }: { shop: AdminShopView }) {
               {shop.mainActive ? "فعّال" : "موقوف"}
             </span>
           </div>
-          <div className="mt-0.5 text-xs text-[var(--ck-text-muted)]">
+          <div className="ck-adm-muted mt-0.5 truncate text-xs">
             {shop.mainName} · <span dir="ltr">{shop.mainUsername}</span>
           </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[var(--ck-text-muted)]">
-            <span className="rounded-lg bg-[var(--ck-emerald-50)] px-2 py-0.5">
-              المدة: {shop.daysJoined === 0 ? "اليوم" : `${shop.daysJoined} يوم`}
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <span className="ck-adm-chip">المدة: {shop.daysJoined === 0 ? "اليوم" : `${shop.daysJoined} يوم`}</span>
+            <span className="ck-adm-chip">
+              <b className="ck-num">{shop.invoiceCount}</b> فاتورة · <b className="ck-num">{shop.mainLogsCount}</b> نشاط
             </span>
-            <span className="rounded-lg bg-[var(--ck-emerald-50)] px-2 py-0.5">
-              الاستخدام: <b className="ck-num text-[var(--ck-accent)]">{shop.invoiceCount}</b> فاتورة ·{" "}
-              <b className="ck-num text-[var(--ck-accent)]">{shop.mainLogsCount}</b> نشاط
-            </span>
-            <span className="rounded-lg bg-[var(--ck-emerald-50)] px-2 py-0.5">
-              آخر نشاط: {shop.lastUsedLabel ? <span dir="ltr">{shop.lastUsedLabel}</span> : "لم يستخدم بعد"}
-            </span>
-            <span className="rounded-lg bg-[var(--ck-emerald-50)] px-2 py-0.5 text-[var(--ck-accent)]">
+            <span className="ck-adm-chip">
               الأجهزة: <b className="ck-num">{shop.mainActiveDevices}</b> / <b className="ck-num">{shop.mainMaxDevices}</b>
+            </span>
+            <span className="ck-adm-chip">
+              آخر نشاط: {shop.lastUsedLabel ? <span dir="ltr">{shop.lastUsedLabel}</span> : "لم يستخدم بعد"}
             </span>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="ck-adm-card-actions flex shrink-0 items-center gap-1.5">
           <form action={setUserActive}>
             <input type="hidden" name="id" value={shop.mainUserId} />
             <input type="hidden" name="active" value={shop.mainActive ? "0" : "1"} />
             <input type="hidden" name="wholeShop" value="1" />
-            <button
-              className={`min-h-9 rounded-xl border px-3 text-xs font-bold ${
-                shop.mainActive
-                  ? "border-[#ffc7ad] bg-[#fff0ea] text-[#c95224]"
-                  : "border-[#a9e5d7] bg-[#e8faf5] text-[#0b888f]"
-              }`}
-            >
+            <button className={`ck-adm-btn ck-adm-btn--sm ${shop.mainActive ? "ck-adm-btn--warn" : "ck-adm-btn--ok"}`}>
               {shop.mainActive ? "إيقاف" : "تفعيل"}
             </button>
           </form>
@@ -148,7 +136,7 @@ function ShopCard({ shop }: { shop: AdminShopView }) {
             <input type="hidden" name="wholeShop" value="1" />
             <ConfirmButton
               message={`هل أنت متأكد من حذف محل «${shop.branchName}» وكل حساباته (${shop.members.length}) نهائياً؟`}
-              className="min-h-9 rounded-xl border border-[#f5c6cf] bg-[#fde8ec] px-3 text-xs font-bold text-[#c0334d]"
+              className="ck-adm-btn ck-adm-btn--sm ck-adm-btn--danger"
             >
               حذف
             </ConfirmButton>
@@ -156,93 +144,89 @@ function ShopCard({ shop }: { shop: AdminShopView }) {
         </div>
       </div>
 
-      <form action={updateSubscriber} className="flex flex-wrap gap-2 border-t border-[var(--ck-border)] pt-2.5">
+      <form action={updateSubscriber} className="ck-adm-row border-t border-[var(--ck-border)] pt-3">
         <input type="hidden" name="id" value={shop.mainUserId} />
         <input
           name="shopName"
           defaultValue={shop.branchName}
           required
           aria-label="اسم المحل"
-          className={`${field} min-w-0 flex-1`}
+          placeholder="اسم المحل"
+          className="ck-adm-field ck-adm-grow"
         />
-        <select name="businessType" defaultValue={shop.businessType} aria-label="نوع الخدمة" className={field}>
+        <select name="businessType" defaultValue={shop.businessType} aria-label="نوع الخدمة" className="ck-adm-field sm:w-auto">
           {BUSINESS_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>{opt.label}</option>
           ))}
         </select>
-        <select name="currency" defaultValue={shop.currency} aria-label="العملة" className={field}>
+        <select name="currency" defaultValue={shop.currency} aria-label="العملة" className="ck-adm-field sm:w-auto">
           <option value="ILS">₪ شيكل</option>
           <option value="EUR">€ يورو</option>
         </select>
-        <button className="min-h-10 rounded-xl bg-[#0b888f] px-3 text-xs font-bold text-white">
-          حفظ الخدمة
-        </button>
+        <button className="ck-adm-btn ck-adm-btn--primary">حفظ الخدمة</button>
       </form>
 
-      <form action={extendBranchSubscription} className="flex flex-wrap items-center gap-2 border-t border-[var(--ck-border)]/60 pt-2">
+      <form action={extendBranchSubscription} className="ck-adm-row border-t border-[var(--ck-border)] pt-3">
         <input type="hidden" name="branchId" value={shop.branchId} />
-        <span className="text-[11px] font-bold text-[var(--ck-text-muted)]">
+        <span className="ck-adm-full ck-adm-muted text-xs font-bold">
           الاشتراك: {shop.subscriptionPlan === "TRIAL" ? "تجريبي" : shop.subscriptionPlan === "PRO" ? "متقدمة" : "أساسية"}
-          {shop.subscriptionEndLabel ? ` · ينتهي ${shop.subscriptionEndLabel}` : ""}
+          {shop.subscriptionEndLabel ? (
+            <>
+              {" · ينتهي "}
+              <span dir="ltr">{shop.subscriptionEndLabel}</span>
+            </>
+          ) : null}
         </span>
-        <select name="plan" defaultValue={shop.subscriptionPlan === "PRO" ? "PRO" : "BASIC"} className="min-h-8 rounded-lg border border-[var(--ck-border)] bg-white px-2 text-[11px]">
+        <select name="plan" defaultValue={shop.subscriptionPlan === "PRO" ? "PRO" : "BASIC"} aria-label="الباقة" className="ck-adm-field ck-adm-field--sm sm:w-auto">
           <option value="BASIC">أساسية</option>
           <option value="PRO">متقدمة</option>
         </select>
-        <select name="days" defaultValue="30" className="min-h-8 rounded-lg border border-[var(--ck-border)] bg-white px-2 text-[11px]">
+        <select name="days" defaultValue="30" aria-label="المدة" className="ck-adm-field ck-adm-field--sm sm:w-auto">
           <option value="30">+30 يوم (شهر)</option>
           <option value="365">+365 يوم (سنة)</option>
         </select>
-        <button className="min-h-8 rounded-lg bg-[#1c8a5f] px-3 text-[11px] font-bold text-white">
+        <button className="ck-adm-btn ck-adm-btn--sm ck-adm-btn--success">
           {shop.isTrial ? "تحويل وتفعيل" : "تجديد الاشتراك"}
         </button>
       </form>
 
       {shop.mainActiveDevices > 0 && (
-        <form action={revokeUserSessions} className="flex justify-end">
+        <form action={revokeUserSessions} className="flex sm:justify-end">
           <input type="hidden" name="id" value={shop.mainUserId} />
-          <button className="min-h-8 rounded-lg border border-[var(--ck-border)] bg-[var(--ck-emerald-50)] px-3 text-[11px] font-bold text-[var(--ck-text-muted)] hover:text-[#d64545]">
+          <button className="ck-adm-btn ck-adm-btn--sm ck-adm-btn--ghost w-full sm:w-auto">
             تسجيل خروج الأجهزة النشطة ({shop.mainActiveDevices})
           </button>
         </form>
       )}
 
-      <details className="rounded-xl border border-[var(--ck-border)] bg-[var(--ck-emerald-50)]/40 px-3 py-2">
-        <summary className="cursor-pointer select-none text-xs font-black text-[var(--ck-text)]">
+      <details className="ck-adm-box px-3 py-2">
+        <summary className="ck-adm-title cursor-pointer select-none py-1 text-xs font-black">
           حسابات المحل ({shop.members.length})
         </summary>
         <div className="mt-2.5 flex flex-col gap-2">
           {shop.members.map((m) => {
             const isMain = m.id === shop.mainUserId;
             return (
-              <div key={m.id} className="flex flex-col gap-2 rounded-xl border border-[var(--ck-border)] bg-white/80 p-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
-                    <b className="text-[var(--ck-text)]">{m.name}</b>
-                    <span dir="ltr" className="text-[var(--ck-text-muted)]">{m.username}</span>
+              <div key={m.id} className="flex flex-col gap-2 rounded-xl border border-[var(--ck-border)] bg-[var(--ck-surface)] p-2.5">
+                <div className="ck-adm-card-head flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs">
+                    <b className="ck-adm-title">{m.name}</b>
+                    <span dir="ltr" className="ck-adm-muted">{m.username}</span>
                     <span className="ck-badge ck-badge--info">{m.role === "WAITER" ? "بيّاع فقط" : "مدير وبيّاع"}</span>
                     {!m.active && <span className="ck-badge ck-badge--unpaid">موقوف</span>}
                   </div>
                   {!isMain && (
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="ck-adm-card-actions flex flex-wrap items-center gap-1.5">
                       {m.onlineDevices > 0 && (
                         <form action={revokeUserSessions}>
                           <input type="hidden" name="id" value={m.id} />
-                          <button className="min-h-8 rounded-lg border border-[var(--ck-border)] px-2.5 text-[11px] font-bold text-[var(--ck-text-muted)]">
-                            تسجيل خروج ({m.onlineDevices})
-                          </button>
+                          <button className="ck-adm-btn ck-adm-btn--sm ck-adm-btn--ghost">خروج ({m.onlineDevices})</button>
                         </form>
                       )}
                       <form action={setUserActive}>
                         <input type="hidden" name="id" value={m.id} />
                         <input type="hidden" name="active" value={m.active ? "0" : "1"} />
-                        <button
-                          className={`min-h-8 rounded-lg border px-2.5 text-[11px] font-bold ${
-                            m.active
-                              ? "border-[#ffc7ad] bg-[#fff0ea] text-[#c95224]"
-                              : "border-[#a9e5d7] bg-[#e8faf5] text-[#0b888f]"
-                          }`}
-                        >
+                        <button className={`ck-adm-btn ck-adm-btn--sm ${m.active ? "ck-adm-btn--warn" : "ck-adm-btn--ok"}`}>
                           {m.active ? "إيقاف" : "تفعيل"}
                         </button>
                       </form>
@@ -250,7 +234,7 @@ function ShopCard({ shop }: { shop: AdminShopView }) {
                         <input type="hidden" name="id" value={m.id} />
                         <ConfirmButton
                           message={`حذف حساب «${m.name}» (${m.username})؟ فواتيره القديمة بتضل محفوظة.`}
-                          className="min-h-8 rounded-lg border border-[#f5c6cf] bg-[#fde8ec] px-2.5 text-[11px] font-bold text-[#c0334d]"
+                          className="ck-adm-btn ck-adm-btn--sm ck-adm-btn--danger"
                         >
                           حذف
                         </ConfirmButton>
@@ -527,23 +511,26 @@ export default function AdminDashboardClient({
       {/* Primary 3-tab switcher */}
       <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[var(--glass-line)] bg-[var(--glass)] p-1.5">
         {([
-          ["real", "المشتركون الحقيقيون", realShops.length],
-          ["trial", "المشتركون التجريبيون", trialShops.length],
-          ["receipts", "إيصالات الاشتراكات", pendingReceipts.length],
-        ] as const).map(([id, label, count]) => {
+          ["real", "المشتركون الحقيقيون", "الحقيقيون", realShops.length],
+          ["trial", "المشتركون التجريبيون", "التجريبيون", trialShops.length],
+          ["receipts", "إيصالات الاشتراكات", "الإيصالات", pendingReceipts.length],
+        ] as const).map(([id, label, short, count]) => {
           const active = section === id;
           return (
             <button
               key={id}
               type="button"
               onClick={() => setSection(id)}
-              className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-[11px] font-black transition sm:flex-row sm:gap-2 sm:text-xs ${
+              className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-xs font-black transition sm:flex-row sm:gap-2 ${
                 active
                   ? "bg-[#0b888f] text-white shadow-sm"
                   : "text-[var(--ck-text)] hover:bg-[var(--ck-emerald-50)]/60"
               }`}
             >
-              <span className="truncate">{label}</span>
+              <span className="max-w-full truncate">
+                <span className="ck-adm-tab__long">{label}</span>
+                <span className="ck-adm-tab__short">{short}</span>
+              </span>
               <span
                 className={`ck-num rounded-full px-1.5 py-0.5 text-[10px] font-black ${
                   active
@@ -562,20 +549,21 @@ export default function AdminDashboardClient({
 
       {/* Search / Filter / Sort bar for real & trial views */}
       {(section === "real" || section === "trial") && (
-        <div className="ck-card flex flex-wrap gap-2">
+        <div className="ck-card ck-adm-row">
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="ابحث باسم المحل أو المستخدم أو النشاط..."
-            className={`${field} min-w-0 flex-1`}
+            aria-label="بحث"
+            className="ck-adm-field ck-adm-grow"
           />
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "ALL" | "ACTIVE" | "STOPPED")} className={field} aria-label="الحالة">
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "ALL" | "ACTIVE" | "STOPPED")} className="ck-adm-field sm:w-auto" aria-label="الحالة">
             <option value="ALL">كل الحالات</option>
             <option value="ACTIVE">فعّال فقط</option>
             <option value="STOPPED">موقوف فقط</option>
           </select>
-          <select value={sortBy} onChange={(e) => setSortBy(e.target.value as "NEWEST" | "OLDEST" | "NAME" | "INVOICES")} className={field} aria-label="الفرز">
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value as "NEWEST" | "OLDEST" | "NAME" | "INVOICES")} className="ck-adm-field sm:w-auto" aria-label="الفرز">
             <option value="NEWEST">الأحدث أولاً</option>
             <option value="OLDEST">الأقدم أولاً</option>
             <option value="NAME">حسب الاسم</option>
@@ -592,7 +580,7 @@ export default function AdminDashboardClient({
             <button
               type="button"
               onClick={() => setSection("add")}
-              className="min-h-9 rounded-xl bg-[#0b888f] px-3.5 text-xs font-bold text-white"
+              className="ck-adm-btn ck-adm-btn--sm ck-adm-btn--primary"
             >
               + إضافة مشترك
             </button>
@@ -663,13 +651,13 @@ export default function AdminDashboardClient({
                     {isOpen && (
                       <div className="flex flex-col gap-2.5 border-t border-amber-500/30 pt-3">
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="rounded-lg border border-[var(--ck-border)] bg-white/80 px-2.5 py-1 font-bold text-[#0b888f]">
+                          <span className="rounded-lg border border-[var(--ck-border)] bg-[var(--ck-surface)] px-2.5 py-1 font-bold text-[var(--ck-emerald-700)]">
                             {req.plan === "PRO" ? "الباقة المتقدمة" : "الباقة الأساسية"} ({req.billingCycle === "YEARLY" ? "سنوي" : "شهري"})
                           </span>
-                          <span className="rounded-lg border border-[var(--ck-border)] bg-white/80 px-2.5 py-1 font-bold text-[#1c8a5f]">
+                          <span className="rounded-lg border border-[var(--ck-border)] bg-[var(--ck-surface)] px-2.5 py-1 font-bold text-[#1c8a5f]">
                             ₪{(req.amountCents / 100).toFixed(0)}
                           </span>
-                          <span className="rounded-lg border border-[var(--ck-border)] bg-white/80 px-2.5 py-1 font-bold text-[var(--ck-text)]">
+                          <span className="rounded-lg border border-[var(--ck-border)] bg-[var(--ck-surface)] px-2.5 py-1 font-bold text-[var(--ck-text)]">
                             {methodLabel(req.paymentMethod)}
                           </span>
                           <span className="text-[11px] font-bold text-[var(--ck-text-muted)]" dir="ltr">
@@ -678,30 +666,31 @@ export default function AdminDashboardClient({
                         </div>
 
                         {req.note && (
-                          <div className="rounded-xl border border-[var(--ck-border)] bg-white/80 px-3 py-2 text-xs text-[var(--ck-text)] whitespace-pre-wrap">
+                          <div className="rounded-xl border border-[var(--ck-border)] bg-[var(--ck-surface)] px-3 py-2 text-xs text-[var(--ck-text)] whitespace-pre-wrap break-words">
                             <b className="text-[var(--ck-text-muted)]">الرسالة: </b>{req.note}
                           </div>
                         )}
 
-                        <a href={req.receiptImageUrl} target="_blank" rel="noreferrer" className="block w-fit">
+                        <a href={`/api/admin/receipts/${req.id}`} target="_blank" rel="noreferrer" className="block w-fit max-w-full">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={req.receiptImageUrl}
+                            src={`/api/admin/receipts/${req.id}`}
                             alt="إيصال الدفع"
-                            className="max-h-64 w-auto rounded-xl border border-[var(--ck-border)] bg-white object-contain"
+                            loading="lazy"
+                            className="max-h-72 max-w-full rounded-xl border border-[var(--ck-border)] bg-[var(--ck-surface)] object-contain"
                           />
                         </a>
 
-                        <div className="flex flex-wrap gap-2 pt-1">
-                          <form action={approvePaymentRequest}>
+                        <div className="ck-adm-row pt-1">
+                          <form action={approvePaymentRequest} className="ck-adm-full sm:w-auto">
                             <input type="hidden" name="id" value={req.id} />
-                            <button className="min-h-10 rounded-xl bg-[#1c8a5f] px-4 text-xs font-bold text-white">
+                            <button className="ck-adm-btn ck-adm-btn--success w-full">
                               {req.branchId ? "الموافقة وتفعيل الاشتراك" : "الموافقة وتأكيد الاستلام"}
                             </button>
                           </form>
-                          <form action={rejectPaymentRequest}>
+                          <form action={rejectPaymentRequest} className="ck-adm-full sm:w-auto">
                             <input type="hidden" name="id" value={req.id} />
-                            <button className="min-h-10 rounded-xl bg-[#fdeaea] px-4 text-xs font-bold text-[#d64545]">
+                            <button className="ck-adm-btn ck-adm-btn--danger w-full">
                               رفض الإيصال
                             </button>
                           </form>
@@ -768,24 +757,24 @@ export default function AdminDashboardClient({
       {section === "codes" && (
         <div className="ck-card flex flex-col gap-3">
           <h2 className="text-sm font-black text-[var(--ck-text)]">توليد أكواد التفعيل (كاش أو تحويل)</h2>
-          <form action={generateActivationCode} className="flex flex-wrap gap-2">
-            <select name="plan" className={field} defaultValue="BASIC">
+          <form action={generateActivationCode} className="ck-adm-row">
+            <select name="plan" aria-label="الباقة" className="ck-adm-field ck-adm-grow" defaultValue="BASIC">
               <option value="BASIC">الباقة الأساسية (جهاز واحد)</option>
               <option value="PRO">الباقة المتقدمة (5 أجهزة + تقارير)</option>
             </select>
-            <select name="cycle" className={field} defaultValue="MONTHLY">
+            <select name="cycle" aria-label="المدة" className="ck-adm-field ck-adm-grow" defaultValue="MONTHLY">
               <option value="MONTHLY">شهري (30 يوم)</option>
               <option value="YEARLY">سنوي (365 يوم - خصم)</option>
             </select>
-            <button className="min-h-10 rounded-xl bg-[#0b888f] px-4 text-xs font-bold text-white">
+            <button className="ck-adm-btn ck-adm-btn--primary">
               + توليد كود جديد
             </button>
           </form>
           {codes.length > 0 && (
             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
               {codes.map((c) => (
-                <div key={c.id} className="flex items-center justify-between rounded-xl border border-[var(--ck-border)] bg-[var(--ck-emerald-50)]/50 px-3 py-2 text-xs">
-                  <span dir="ltr" className="font-mono font-black text-[var(--ck-text)]">{c.code}</span>
+                <div key={c.id} className="flex flex-wrap items-center justify-between gap-1.5 rounded-xl border border-[var(--ck-border)] bg-[var(--ck-emerald-50)] px-3 py-2 text-xs">
+                  <span dir="ltr" className="select-all font-mono font-black text-[var(--ck-text)]">{c.code}</span>
                   <span className={c.usedAt ? "text-[var(--ck-text-muted)]" : "font-bold text-[#1c8a5f]"}>
                     {c.usedAt ? `مستخدم (${c.usedByName ?? ""})` : `${c.plan === "PRO" ? "متقدمة" : "أساسية"} · ${c.durationDays}ي`}
                   </span>

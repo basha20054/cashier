@@ -29,7 +29,7 @@ export default async function AppShell({
     return (
       <div className="ck-glass flex min-h-dvh flex-col print:block" style={{ paddingBlockEnd: "32px" }}>
         <div className="ck-glass__glow print:hidden" aria-hidden="true"><i /><i /></div>
-        <header className="ck-header print:hidden">
+        <header className="ck-header ck-adm-header print:hidden">
           <div className="ck-container">
             <div className="ck-header__top">
               <div className="flex items-center gap-2.5 min-w-0">

@@ -20,7 +20,7 @@ export type MarketerRow = {
   createdAtLabel: string;
 };
 
-const field = "min-h-10 rounded-xl border border-[var(--ck-border)] bg-white px-3 text-xs";
+const field = "ck-adm-field";
 
 function MarketerCard({ m }: { m: MarketerRow }) {
   const [editing, setEditing] = useState(false);
@@ -33,8 +33,8 @@ function MarketerCard({ m }: { m: MarketerRow }) {
 
   return (
     <div className="ck-card flex flex-col gap-3">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
+      <div className="ck-adm-card-head flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <b className="text-sm text-[var(--ck-text)]">{m.name}</b>
             <span className={`ck-badge ${m.active ? "ck-badge--paid" : "ck-badge--unpaid"}`}>
@@ -47,20 +47,18 @@ function MarketerCard({ m }: { m: MarketerRow }) {
           <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px] font-bold">
             {canAdmin && <span className="ck-badge ck-badge--info">واجهة المدير</span>}
             {canStaff && <span className="ck-badge ck-badge--info">واجهة الموظف</span>}
-            <span className="rounded-lg bg-[var(--ck-emerald-50)] px-2 py-0.5 text-[var(--ck-accent)]">
-              حساب عرض وهمي معزول فقط
-            </span>
+            <span className="ck-adm-chip">العرض من تطبيق الجوال (أوفلاين)</span>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="ck-adm-card-actions flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => {
               setEditing((v) => !v);
               setResetting(false);
             }}
-            className="min-h-9 rounded-xl border border-[var(--ck-border)] bg-[var(--ck-emerald-50)] px-3 text-xs font-bold text-[var(--ck-accent)]"
+            className="ck-adm-btn ck-adm-btn--sm ck-adm-btn--soft"
           >
             {editing ? "إغلاق" : "تعديل"}
           </button>
@@ -70,20 +68,14 @@ function MarketerCard({ m }: { m: MarketerRow }) {
               setResetting((v) => !v);
               setEditing(false);
             }}
-            className="min-h-9 rounded-xl border border-[var(--ck-border)] bg-white px-3 text-xs font-bold text-[var(--ck-text)]"
+            className="ck-adm-btn ck-adm-btn--sm ck-adm-btn--ghost"
           >
             كلمة المرور
           </button>
           <form action={setMarketerActive}>
             <input type="hidden" name="id" value={m.id} />
             <input type="hidden" name="active" value={m.active ? "0" : "1"} />
-            <button
-              className={`min-h-9 rounded-xl border px-3 text-xs font-bold ${
-                m.active
-                  ? "border-[#ffc7ad] bg-[#fff0ea] text-[#c95224]"
-                  : "border-[#a9e5d7] bg-[#e8faf5] text-[#0b888f]"
-              }`}
-            >
+            <button className={`ck-adm-btn ck-adm-btn--sm ${m.active ? "ck-adm-btn--warn" : "ck-adm-btn--ok"}`}>
               {m.active ? "إيقاف" : "تفعيل"}
             </button>
           </form>
@@ -91,7 +83,7 @@ function MarketerCard({ m }: { m: MarketerRow }) {
             <input type="hidden" name="id" value={m.id} />
             <ConfirmButton
               message={`هل أنت متأكد من حذف حساب المسوق الميداني «${m.name}»؟`}
-              className="min-h-9 rounded-xl border border-[#f5c6cf] bg-[#fde8ec] px-3 text-xs font-bold text-[#c0334d]"
+              className="ck-adm-btn ck-adm-btn--sm ck-adm-btn--danger"
             >
               حذف
             </ConfirmButton>
@@ -106,23 +98,23 @@ function MarketerCard({ m }: { m: MarketerRow }) {
             <input name="name" defaultValue={m.name} required placeholder="اسم المسوق" className={field} />
             <input name="username" defaultValue={m.username} dir="ltr" required placeholder="username" className={`${field} text-left`} />
           </div>
-          <div className="flex flex-wrap gap-3 text-xs font-bold text-[var(--ck-text)]">
-            <label className="flex items-center gap-1.5">
-              <input type="checkbox" name="canViewAdmin" value="1" defaultChecked={canAdmin} className="size-4 accent-[#0b888f]" />
+          <div className="grid grid-cols-1 gap-2 text-xs font-bold text-[var(--ck-text)] sm:grid-cols-2">
+            <label className="ck-adm-option items-center">
+              <input type="checkbox" name="canViewAdmin" value="1" defaultChecked={canAdmin} className="size-4 shrink-0 accent-[var(--ck-emerald-700)]" />
               <span>دخول كـ مدير (في العرض الوهمي)</span>
             </label>
-            <label className="flex items-center gap-1.5">
-              <input type="checkbox" name="canViewStaff" value="1" defaultChecked={canStaff} className="size-4 accent-[#0b888f]" />
+            <label className="ck-adm-option items-center">
+              <input type="checkbox" name="canViewStaff" value="1" defaultChecked={canStaff} className="size-4 shrink-0 accent-[var(--ck-emerald-700)]" />
               <span>دخول كـ موظف (في العرض الوهمي)</span>
             </label>
           </div>
           {updateState?.error && (
-            <p className="rounded-xl bg-[#fdeaea] p-2.5 text-xs font-bold text-[#d64545]">{updateState.error}</p>
+            <p className="ck-adm-note ck-adm-note--error">{updateState.error}</p>
           )}
           {updateState?.ok && (
-            <p className="rounded-xl bg-[#e8faf5] p-2.5 text-xs font-bold text-[#0b888f]">تم حفظ تعديلات المسوق ✓</p>
+            <p className="ck-adm-note ck-adm-note--ok">تم حفظ تعديلات المسوق ✓</p>
           )}
-          <button disabled={updating} className="min-h-10 rounded-xl bg-[#0b888f] px-4 text-xs font-bold text-white disabled:opacity-60">
+          <button disabled={updating} className="ck-adm-btn ck-adm-btn--primary ck-adm-btn--block">
             {updating ? "جاري الحفظ..." : "حفظ التعديلات"}
           </button>
         </form>
@@ -131,7 +123,7 @@ function MarketerCard({ m }: { m: MarketerRow }) {
       {resetting && (
         <form action={resetAction} className="flex flex-col gap-2 border-t border-[var(--ck-border)] pt-3">
           <input type="hidden" name="id" value={m.id} />
-          <div className="flex flex-wrap gap-2">
+          <div className="ck-adm-row">
             <input
               type="password"
               name="password"
@@ -139,17 +131,17 @@ function MarketerCard({ m }: { m: MarketerRow }) {
               minLength={8}
               required
               placeholder="كلمة المرور الجديدة (8 أحرف على الأقل)"
-              className={`${field} min-w-0 flex-1 text-left`}
+              className={`${field} ck-adm-grow text-left`}
             />
-            <button disabled={resettingPending} className="min-h-10 rounded-xl bg-[#0b888f] px-4 text-xs font-bold text-white disabled:opacity-60">
+            <button disabled={resettingPending} className="ck-adm-btn ck-adm-btn--primary">
               {resettingPending ? "جاري التحديث..." : "تعيين كلمة المرور"}
             </button>
           </div>
           {resetState?.error && (
-            <p className="rounded-xl bg-[#fdeaea] p-2.5 text-xs font-bold text-[#d64545]">{resetState.error}</p>
+            <p className="ck-adm-note ck-adm-note--error">{resetState.error}</p>
           )}
           {resetState?.ok && (
-            <p className="rounded-xl bg-[#e8faf5] p-2.5 text-xs font-bold text-[#0b888f]">
+            <p className="ck-adm-note ck-adm-note--ok">
               تم إعادة تعيين كلمة المرور وتسجيل خروج الجلسات السابقة ✓
             </p>
           )}
@@ -167,8 +159,8 @@ export default function MarketersSection({ marketers }: { marketers: MarketerRow
       <form action={action} className="ck-card flex flex-col gap-3">
         <div>
           <h2 className="text-base font-black text-[var(--ck-text)]">إضافة مسوق ميداني جديد</h2>
-          <p className="text-xs text-[var(--ck-text-muted)]">
-            يحصل المسوق الميداني على حساب عرض وهمي معزول بأصناف وفواتير تجريبية للشرح الميداني فقط، ويمكنه التبديل بين جميع أنواع الواجهات دون أي صلاحية للوصول إلى حسابات المشتركين الحقيقيين ودون إنشاء حسابات إضافية في لوحة المدير.
+          <p className="text-xs leading-6 text-[var(--ck-text-muted)]">
+            يدخل المسوق الميداني على تطبيق الجوال ويعرض كل أنواع الخدمات ببيانات وهمية محفوظة على جواله وبدون إنترنت، بدون أي وصول لحسابات المشتركين.
           </p>
         </div>
 
@@ -178,27 +170,27 @@ export default function MarketersSection({ marketers }: { marketers: MarketerRow
           <input name="password" type="password" dir="ltr" minLength={8} required placeholder="كلمة المرور (8 أحرف+)" className={`${field} text-left`} />
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-[var(--ck-text)]">
-          <label className="flex items-center gap-1.5">
-            <input type="checkbox" name="canViewAdmin" value="1" defaultChecked className="size-4 accent-[#0b888f]" />
+        <div className="grid grid-cols-1 gap-2 text-xs font-bold text-[var(--ck-text)] sm:grid-cols-2">
+          <label className="ck-adm-option items-center">
+            <input type="checkbox" name="canViewAdmin" value="1" defaultChecked className="size-4 shrink-0 accent-[var(--ck-emerald-700)]" />
             <span>السماح بواجهة المدير (عرض وهمي)</span>
           </label>
-          <label className="flex items-center gap-1.5">
-            <input type="checkbox" name="canViewStaff" value="1" defaultChecked className="size-4 accent-[#0b888f]" />
+          <label className="ck-adm-option items-center">
+            <input type="checkbox" name="canViewStaff" value="1" defaultChecked className="size-4 shrink-0 accent-[var(--ck-emerald-700)]" />
             <span>السماح بواجهة الموظف (عرض وهمي)</span>
           </label>
         </div>
 
         {state?.error && (
-          <p role="alert" className="rounded-xl bg-[#fdeaea] p-3 text-xs font-bold text-[#d64545]">{state.error}</p>
+          <p role="alert" className="ck-adm-note ck-adm-note--error">{state.error}</p>
         )}
         {state?.ok && (
-          <p role="status" className="rounded-xl bg-[#e8faf5] p-3 text-xs font-bold text-[#0b888f]">
+          <p role="status" className="ck-adm-note ck-adm-note--ok">
             تم إنشاء حساب المسوق الميداني بحساب عرض وهمي معزول بنجاح ✓
           </p>
         )}
 
-        <button disabled={pending} className="min-h-11 rounded-xl bg-[#0b888f] px-4 text-sm font-bold text-white disabled:opacity-60">
+        <button disabled={pending} className="ck-adm-btn ck-adm-btn--primary ck-adm-btn--block min-h-11 text-sm">
           {pending ? "جاري الإنشاء..." : "+ إنشاء حساب مسوق ميداني"}
         </button>
       </form>

@@ -1,0 +1,197 @@
+/* Platform owner's dashboard (/admin/users).
+   One set of fields, buttons and chips that follows the app's colours in light and dark,
+   and a phone layout (iPhone 11 = 414px wide) where every form row lines up. */
+
+.cashier-app .ck-adm-field {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--ck-border);
+  background: var(--ck-surface);
+  color: var(--ck-text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.cashier-app .ck-adm-field::placeholder { color: var(--ck-text-muted); opacity: 0.8; }
+.cashier-app .ck-adm-field:focus {
+  border-color: var(--ck-emerald-700);
+  box-shadow: 0 0 0 3px rgba(11, 136, 143, 0.18);
+}
+.cashier-app select.ck-adm-field {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-inline-end: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23547276' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 10px center;
+}
+[dir="ltr"] .cashier-app select.ck-adm-field { background-position: right 10px center; }
+.cashier-app .ck-adm-field--sm { min-height: 36px; font-size: 13px; border-radius: 10px; }
+.cashier-app .ck-adm-field--num { width: 64px; text-align: center; padding-inline: 4px; font-weight: 800; }
+.cashier-app .ck-adm-field--num.ck-adm-field { padding-inline-end: 4px; }
+
+.cashier-app .ck-adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 100ms ease, opacity 140ms ease;
+}
+.cashier-app .ck-adm-btn:active { transform: scale(0.97); }
+.cashier-app .ck-adm-btn:disabled { opacity: 0.6; cursor: default; }
+.cashier-app .ck-adm-btn--sm { min-height: 36px; padding: 0 11px; font-size: 12px; border-radius: 10px; }
+.cashier-app .ck-adm-btn--block { width: 100%; }
+.cashier-app .ck-adm-btn--primary {
+  background: linear-gradient(135deg, var(--ck-emerald-700), var(--ck-emerald-800));
+  color: #fff;
+  box-shadow: 0 6px 14px -6px rgba(11, 136, 143, 0.55);
+}
+.cashier-app .ck-adm-btn--success { background: #1c8a5f; color: #fff; }
+.cashier-app .ck-adm-btn--soft {
+  background: var(--ck-emerald-50);
+  border-color: var(--ck-border);
+  color: var(--ck-emerald-700);
+}
+.cashier-app .ck-adm-btn--ghost {
+  background: var(--ck-surface);
+  border-color: var(--ck-border);
+  color: var(--ck-text);
+}
+.cashier-app .ck-adm-btn--warn {
+  background: var(--ck-payable-bg);
+  border-color: var(--ck-payable-border);
+  color: var(--ck-payable-text);
+}
+.cashier-app .ck-adm-btn--ok {
+  background: var(--ck-receivable-bg);
+  border-color: var(--ck-receivable-border);
+  color: var(--ck-receivable-text);
+}
+.cashier-app .ck-adm-btn--danger {
+  background: #fde8ec;
+  border-color: #f5c6cf;
+  color: #c0334d;
+}
+
+.cashier-app .ck-adm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--ck-emerald-50);
+  color: var(--ck-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.cashier-app .ck-adm-chip b { color: var(--ck-emerald-700); }
+
+.cashier-app .ck-adm-box {
+  border: 1px solid var(--ck-border);
+  border-radius: 12px;
+  background: var(--ck-bg);
+}
+.cashier-app .ck-adm-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--ck-border);
+  border-radius: 12px;
+  background: var(--ck-bg);
+  cursor: pointer;
+}
+.cashier-app .ck-adm-option:has(input:checked) {
+  border-color: var(--ck-emerald-700);
+  background: var(--ck-emerald-50);
+}
+.cashier-app .ck-adm-option input { accent-color: var(--ck-emerald-700); }
+
+.cashier-app .ck-adm-note { border-radius: 12px; padding: 10px; font-size: 12px; font-weight: 700; }
+.cashier-app .ck-adm-note--error { background: #fdeaea; color: #d64545; }
+.cashier-app .ck-adm-note--ok { background: var(--ck-emerald-50); color: var(--ck-emerald-700); }
+
+.cashier-app .ck-adm-muted { color: var(--ck-text-muted); }
+.cashier-app .ck-adm-title { color: var(--ck-text); }
+.cashier-app .ck-adm-devices {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 4px 0 10px;
+  border: 1.5px solid var(--ck-border);
+  border-radius: 12px;
+  background: var(--ck-surface);
+  color: var(--ck-text-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+.cashier-app .ck-adm-devices .ck-adm-field { min-height: 34px; border: 0; background: var(--ck-bg); }
+
+/* Form rows: a free flowing row on wide screens, a tidy grid on phones */
+.cashier-app .ck-adm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cashier-app .ck-adm-row > .ck-adm-grow { flex: 1 1 160px; min-width: 0; }
+@media (min-width: 640px) {
+  .cashier-app .ck-adm-row > select.ck-adm-field:not(.ck-adm-grow) { width: auto; }
+}
+
+/* Tabs: short names on phones so the three tabs never overlap */
+.cashier-app .ck-adm-tab__long { display: none; }
+.cashier-app .ck-adm-tab__short { display: inline; }
+@media (min-width: 640px) {
+  .cashier-app .ck-adm-tab__long { display: inline; }
+  .cashier-app .ck-adm-tab__short { display: none; }
+}
+
+@media (max-width: 639px) {
+  /* Every row becomes two even columns; marked items take the full width */
+  .cashier-app .ck-adm-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .cashier-app .ck-adm-row > * { min-width: 0; }
+  .cashier-app .ck-adm-row > .ck-adm-full,
+  .cashier-app .ck-adm-row > .ck-adm-grow,
+  .cashier-app .ck-adm-row > button[type="submit"],
+  .cashier-app .ck-adm-row > button:not([type]) { grid-column: 1 / -1; }
+  .cashier-app .ck-adm-row > button.ck-adm-half, .cashier-app .ck-adm-row > .ck-adm-half { grid-column: auto; }
+  .cashier-app .ck-adm-row > .ck-adm-btn { width: 100%; }
+  .cashier-app .ck-adm-row > form, .cashier-app .ck-adm-row > form > .ck-adm-btn { width: 100%; }
+
+  /* Card actions sit in their own row under the title */
+  .cashier-app .ck-adm-card-head { flex-direction: column; align-items: stretch; }
+  .cashier-app .ck-adm-card-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .cashier-app .ck-adm-card-actions > form, .cashier-app .ck-adm-card-actions > form > * { width: 100%; }
+  .cashier-app .ck-adm-card-actions .ck-adm-btn, .cashier-app .ck-adm-card-actions button { width: 100%; }
+
+  /* Header: keep the title readable next to the bell and the account button */
+  .cashier-app .ck-adm-header .ck-header__title { font-size: 1.05rem !important; }
+  .cashier-app .ck-adm-header .ck-account-btn > span:last-child { display: none; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .cashier-app .ck-adm-btn--danger { background: #381820; border-color: #5c2633; color: #fda4af; }
+  .cashier-app .ck-adm-note--error { background: #381820; color: #fda4af; }
+  .cashier-app select.ck-adm-field {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238cb6ba' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  }
+}
