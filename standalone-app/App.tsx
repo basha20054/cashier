@@ -52,6 +52,7 @@ import { AuthView } from "./views/AuthView";
 import { MarketerDemoView } from "./views/MarketerDemoView";
 import { SubscriptionModal } from "./views/SubscriptionModal";
 import { seedMarketerDemoIntoDB } from "./marketerDemo";
+import { forgetMarketerOffline } from "./marketerOffline";
 import TablesView from "./views/TablesView";
 import SellView from "./views/SellView";
 import DebtChargingView from "./views/DebtChargingView";
@@ -113,7 +114,15 @@ export default function App() {
 
   const updateDb = (updater: (prev: LocalDB) => LocalDB) => {
     setDb((prev) => {
-      const next = updater(prev);
+      let next = updater(prev);
+      // The marketer's demo never syncs, so its changes are dropped instead of piling up on the phone
+      const pending = next.pendingSync ?? [];
+      if (pending.length > 0) {
+        const demoIds = new Set(next.accounts.filter((a) => a.isMarketer).map((a) => a.id));
+        if (demoIds.size > 0 && pending.some((q) => demoIds.has(q.accountId))) {
+          next = { ...next, pendingSync: pending.filter((q) => !demoIds.has(q.accountId)) };
+        }
+      }
       saveDB(next);
       return next;
     });
@@ -435,6 +444,8 @@ export default function App() {
         const light = await get("?only=account");
         if (cancelled) return;
         if (light.status === 401) {
+          // A stopped marketer must not keep opening the demo offline either
+          if (loadDB().accounts.find((a) => a.id === activeId)?.isMarketer) forgetMarketerOffline();
           setAuthNotice(light.error || "تم إيقاف الحساب أو انتهت صلاحيته.");
           updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
           return;

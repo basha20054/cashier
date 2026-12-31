@@ -8,7 +8,6 @@ import BottomNav, { type NavItem } from "./BottomNav";
 import OfflineProvider from "./OfflineProvider";
 import UserAccountMenu from "./UserAccountMenu";
 import HeaderBackButton from "./HeaderBackButton";
-import MarketerSwitcherBar from "./MarketerSwitcherBar";
 import { AdminBellButton, AdminDrawerTrigger } from "@/app/admin/users/AdminTopBarControls";
 
 export default async function AppShell({
@@ -117,14 +116,6 @@ export default async function AppShell({
   return (
     <div className="ck-glass flex min-h-dvh flex-col print:block">
       <div className="ck-glass__glow print:hidden" aria-hidden="true"><i /><i /></div>
-      {user.isMarketerSession && (
-        <MarketerSwitcherBar
-          branchName={user.branchName}
-          currentRole={user.role === "ADMIN" ? "ADMIN" : "WAITER"}
-          canAdmin={Boolean(user.marketerCanAdmin)}
-          canStaff={Boolean(user.marketerCanStaff)}
-        />
-      )}
       {user.isTrial && (
         <div className="bg-gradient-to-l from-[#d98236] to-[#e87744] px-3 py-1.5 text-center text-xs font-extrabold text-white shadow-xs print:hidden">
           حساب تجريبي · متبقي {trialDaysLeft ?? 30} {trialDaysLeft === 1 ? "يوم" : "أيام"} من الشهر المجاني

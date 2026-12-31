@@ -2,19 +2,12 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import UserAccountMenu from "@/components/UserAccountMenu";
-import MarketerPortalClient from "./MarketerPortalClient";
 
-export default async function MarketerPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ e?: string }>;
-}) {
+export default async function MarketerPage() {
   const user = await requireUser();
   if (user.baseRole !== "FIELD_MARKETER") {
     redirect(user.baseRole === "SUPER_ADMIN" ? "/admin/users" : "/");
   }
-
-  const { e } = await searchParams;
 
   // Load fresh grants from DB so admin updates apply immediately.
   const marketer = await db.user.findUnique({
@@ -25,6 +18,7 @@ export default async function MarketerPage({
 
   const canAdmin = marketer.grants.includes("marketer:view_admin");
   const canStaff = marketer.grants.includes("marketer:view_staff");
+  const views = [canAdmin && "واجهة المدير", canStaff && "واجهة الموظف"].filter(Boolean).join(" و ");
 
   return (
     <div className="ck-glass flex min-h-dvh flex-col" style={{ paddingBlockEnd: "32px" }}>
@@ -64,11 +58,26 @@ export default async function MarketerPage({
       </header>
 
       <main className="ck-container flex flex-1 flex-col gap-4 pt-4">
-        <MarketerPortalClient
-          canAdmin={canAdmin}
-          canStaff={canStaff}
-          error={e}
-        />
+        <section className="ck-card flex flex-col gap-3" style={{ padding: 18 }}>
+          <span className="ck-badge ck-badge--info self-start">العرض الوهمي من تطبيق الجوال</span>
+          <h2 className="text-lg font-black" style={{ color: "var(--ck-text)" }}>
+            اشرح للزبائن من تطبيق كاشير على جوالك
+          </h2>
+          <p className="text-sm leading-7" style={{ color: "var(--ck-text-muted)" }}>
+            العرض الوهمي للمسوق الميداني صار داخل تطبيق الجوال فقط، ويشتغل كامل بدون إنترنت: كل أنواع
+            الخدمات ببيانات وهمية محفوظة على جوالك، ولا يُرسل أي شيء للسيرفر.
+          </p>
+          <ol className="flex list-decimal flex-col gap-1.5 ps-5 text-sm leading-6" style={{ color: "var(--ck-text)" }}>
+            <li>نزّل تطبيق كاشير على جوالك (اطلب النسخة من الإدارة إذا ما كانت عندك).</li>
+            <li>سجّل الدخول مرة وحدة وأنت متصل بالإنترنت باسم المستخدم وكلمة المرور نفسها.</li>
+            <li>بعدها بتقدر تفتح العرض وتدخل عليه حتى لو ما في إنترنت.</li>
+          </ol>
+          {views && (
+            <p className="text-xs font-bold" style={{ color: "var(--ck-text-muted)" }}>
+              الواجهات المسموحة لحسابك: {views}
+            </p>
+          )}
+        </section>
       </main>
     </div>
   );

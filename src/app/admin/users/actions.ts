@@ -525,8 +525,6 @@ export async function createMarketer(_prev: UserFormState, fd: FormData): Promis
   const { name, username, password } = parsed.data;
   const grants = buildMarketerGrants(fd);
 
-  let createdUserId = "";
-  let createdBranchId = "";
   try {
     const passwordHash = await hashPassword(password);
     await db.$transaction(async (tx) => {
@@ -555,8 +553,6 @@ export async function createMarketer(_prev: UserFormState, fd: FormData): Promis
           grants,
         },
       });
-      createdUserId = created.id;
-      createdBranchId = demoBranch.id;
       await tx.activityLog.create({
         data: {
           branchId: null,
@@ -571,12 +567,6 @@ export async function createMarketer(_prev: UserFormState, fd: FormData): Promis
   } catch (e) {
     if ((e as { code?: string }).code === "P2002") return { error: "اسم المستخدم مستخدم مسبقاً" };
     throw e;
-  }
-
-  // Seed default dummy items & invoices inside the new marketer's isolated demo branch.
-  if (createdBranchId && createdUserId) {
-    const { resetAndSeedMarketerDemoBranch } = await import("@/lib/marketer-demo");
-    await resetAndSeedMarketerDemoBranch(createdBranchId, createdUserId, "SHOP").catch(() => undefined);
   }
 
   revalidatePath("/admin/users");

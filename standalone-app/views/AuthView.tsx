@@ -4,6 +4,7 @@ import { BUSINESS_OPTIONS, type BusinessType, type LocalAccount, type LocalDB, t
 import { API_BASE, mergeSnapshotIntoDB, newId } from "../store";
 import { WhatsAppSupportCard } from "../components/SharedUI";
 import { SubscriptionModal } from "./SubscriptionModal";
+import { checkMarketerOffline, forgetMarketerOffline, rememberMarketerOffline } from "../marketerOffline";
 
 type AuthSuccessPayload = {
   token: string;
@@ -75,8 +76,19 @@ export function AuthView({
       setError("أدخل اسم المستخدم وكلمة المرور");
       return;
     }
+    // A field marketer can open the demo again with no internet, with the password of the last online sign-in
+    const tryMarketerOffline = async (): Promise<boolean> => {
+      const saved = await checkMarketerOffline(username, password);
+      const acc = saved ? db.accounts.find((a) => a.id === saved.accountId && a.isMarketer) : undefined;
+      if (!saved || !acc) return false;
+      triggerSuccessTransition({ ...db, activeAccountId: acc.id, authToken: saved.token }, acc.shopName);
+      return true;
+    };
     if (typeof navigator !== "undefined" && !navigator.onLine) {
-      setError("تسجيل الدخول لأول مرة يتطلب اتصالاً بالإنترنت لتفعيل الحساب على جهازك.");
+      setLoading(true);
+      const opened = await tryMarketerOffline();
+      setLoading(false);
+      if (!opened) setError("تسجيل الدخول لأول مرة يتطلب اتصالاً بالإنترنت لتفعيل الحساب على جهازك.");
       return;
     }
     setLoading(true);
@@ -93,6 +105,10 @@ export function AuthView({
       });
       const data = (await res.json().catch(() => ({}))) as Partial<AuthSuccessPayload> & { error?: string };
       if (!res.ok || !data.token || !data.account || !data.snapshot) {
+        // The server refused a password this phone knew: the marketer was stopped or changed it
+        if ((res.status === 401 || res.status === 403) && (await checkMarketerOffline(username, password))) {
+          forgetMarketerOffline();
+        }
         setError(data.error || "تعذر تسجيل الدخول. تأكد من البيانات أو تواصل مع الإدارة.");
         return;
       }
@@ -100,8 +116,15 @@ export function AuthView({
         authToken: data.token,
         deviceId: data.deviceId || deviceId,
       });
+      if (data.account.isMarketer) {
+        await rememberMarketerOffline(username, password, data.account.id, data.token);
+      } else {
+        forgetMarketerOffline();
+      }
       triggerSuccessTransition(nextDb, data.account.shopName);
     } catch {
+      // No answer from the server (weak or no signal): the marketer's demo still opens
+      if (await tryMarketerOffline()) return;
       setError("تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت وحاول مرة أخرى.");
     } finally {
       setLoading(false);

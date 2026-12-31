@@ -14,6 +14,7 @@ import ChangePasswordForm from "./ChangePasswordForm";
 export default async function MorePage() {
   const user = await requireUser();
   if (user.role === "SUPER_ADMIN") redirect("/admin/users");
+  if (user.role === "FIELD_MARKETER") redirect("/marketer");
 
   const lang = await getLang();
   const t = tDict(lang);

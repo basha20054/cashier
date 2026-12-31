@@ -116,54 +116,10 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const { id, name, phone, username, role, branchId, grants, createdAt, branch } = s.user;
 
   if (role === "FIELD_MARKETER") {
+    // Field marketers demo only in the phone app, fully offline. On the website they see only
+    // their portal page; no demo shop is built or opened on the server.
     const canAdmin = grants.includes("marketer:view_admin");
     const canStaff = grants.includes("marketer:view_staff");
-
-    // Marketer may ONLY view their own isolated demo branch (zero real ADMIN/WAITER/SUPER_ADMIN users).
-    if (s.activeBranchId && s.activeBranchId === branchId) {
-      const nonMarketerCount = await db.user.count({
-        where: { branchId: s.activeBranchId, role: { not: "FIELD_MARKETER" } },
-      });
-      const targetBranch =
-        nonMarketerCount === 0
-          ? await db.branch.findUnique({
-              where: { id: s.activeBranchId },
-              select: { id: true, name: true, businessType: true, currency: true, isTrial: true, trialExpiresAt: true, isActive: true },
-            })
-          : null;
-      if (targetBranch && targetBranch.isActive) {
-        const requestedAdmin = s.activeViewRole === "ADMIN";
-        const effectiveRole: Role = requestedAdmin && canAdmin
-          ? "ADMIN"
-          : canStaff
-            ? "WAITER"
-            : canAdmin
-              ? "ADMIN"
-              : "FIELD_MARKETER";
-        return {
-          id,
-          sessionId: s.id,
-          name,
-          phone: phone ?? null,
-          username,
-          role: effectiveRole,
-          baseRole: "FIELD_MARKETER",
-          branchId: targetBranch.id,
-          branchName: targetBranch.name,
-          businessType: targetBranch.businessType,
-          currency: targetBranch.currency,
-          grants: [],
-          isTrial: false,
-          trialExpiresAt: null,
-          createdAt: createdAt.toISOString(),
-          canSell: true,
-          subscriptionState: "ACTIVE",
-          isMarketerSession: true,
-          marketerCanAdmin: canAdmin,
-          marketerCanStaff: canStaff,
-        };
-      }
-    }
 
     return {
       id,

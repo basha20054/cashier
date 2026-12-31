@@ -1,5 +1,6 @@
 import type { ExportType } from "../src/lib/export-types";
-import { API_BASE } from "./store";
+import { API_BASE, loadDB } from "./store";
+import { buildDemoReport } from "./demoExport";
 
 type FileHosts = {
   Capacitor?: { nativePromise?: (plugin: string, method: string, options: object) => Promise<{ saved?: boolean }> };
@@ -40,6 +41,17 @@ async function handOver(blob: Blob, filename: string): Promise<string> {
 
 /** Gets the website's Excel file for this shop. The server builds it, so it needs internet. */
 export async function downloadReport(token: string | null | undefined, type: ExportType, from: string, to: string): Promise<{ ok: boolean; text: string }> {
+  // The field marketer's demo is built on the phone from the demo data, with no internet
+  const local = loadDB();
+  const active = local.accounts.find((a) => a.id === local.activeAccountId);
+  if (active?.isMarketer) {
+    try {
+      const blob = buildDemoReport(local, active.id, type, from, to);
+      return { ok: true, text: await handOver(blob, `cashier-demo-${type}-${from}_${to}.csv`) };
+    } catch {
+      return { ok: false, text: "تعذّر حفظ الملف على هذا الجهاز." };
+    }
+  }
   let res: Response;
   try {
     res = await fetch(`${API_BASE}/api/mobile/export?${new URLSearchParams({ type, from, to })}`, {
