@@ -52,9 +52,13 @@ export function AuthView({
     }
   };
 
-  // The phone's own id (Android ID / iOS vendor id). It stays the same after clearing data or
-  // reinstalling, so one phone gets one free month. Falls back to nothing in a plain browser.
+  // The phone's own id: Android ID on Android, a Keychain id set by the iPhone app on iOS.
+  // It stays the same after clearing data or reinstalling, so one phone gets one free month.
   const getHardwareId = async (): Promise<string | undefined> => {
+    const iosId = (window as unknown as { __cashierHardwareId?: string }).__cashierHardwareId;
+    if (typeof iosId === "string" && iosId.trim().length >= 6) {
+      return `ios-${iosId.trim()}`.slice(0, 80);
+    }
     try {
       const { identifier } = await Device.getId();
       const id = (identifier || "").trim();

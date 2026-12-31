@@ -3,6 +3,7 @@ import WebKit
 import UserNotifications
 import LocalAuthentication
 import AVFoundation
+import Security
 
 @MainActor final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     @MainActor static let shared = NotificationManager()
@@ -139,6 +140,49 @@ struct ContentView: View {
     }
 }
 
+/// A random id kept in the Keychain. Unlike app storage it survives deleting and reinstalling
+/// the app, so one iPhone gets one free month. The server only ever sees a hash of it.
+enum CashierHardwareId {
+    private static let service = "com.cashier.app.device"
+    private static let account = "hardware-id"
+
+    static func value() -> String {
+        if let existing = read() { return existing }
+        let fresh = UUID().uuidString
+        save(fresh)
+        return read() ?? fresh
+    }
+
+    private static func read() -> String? {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne,
+        ]
+        var item: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
+              let data = item as? Data,
+              let text = String(data: data, encoding: .utf8),
+              !text.isEmpty else {
+            return nil
+        }
+        return text
+    }
+
+    private static func save(_ text: String) {
+        let attrs: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+            kSecValueData as String: Data(text.utf8),
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+        ]
+        SecItemAdd(attrs as CFDictionary, nil)
+    }
+}
+
 struct CashierWebView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator {
         Coordinator()
@@ -158,6 +202,12 @@ struct CashierWebView: UIViewRepresentable {
         config.userContentController.add(context.coordinator, name: "cashierNotifyNow")
         config.userContentController.add(context.coordinator, name: "cashierPrint")
         config.userContentController.add(context.coordinator, name: "cashierDevice")
+        let hardwareScript = WKUserScript(
+            source: "window.__cashierHardwareId = \"\(CashierHardwareId.value())\";",
+            injectionTime: .atDocumentStart,
+            forMainFrameOnly: true
+        )
+        config.userContentController.addUserScript(hardwareScript)
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
