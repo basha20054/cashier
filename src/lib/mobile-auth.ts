@@ -139,8 +139,10 @@ export async function loadBranchSnapshot(branchId: string, viewer: { id: string;
       db.invoice.findMany({
         where: { branchId, createdAt: { gte: since90 }, ...(seller ? { createdById: viewer.id } : {}) },
         orderBy: { number: "desc" },
-        take: 300,
-        include: { items: true, payments: true },
+        // The manager's phone builds its reports from these, with every seller's sales, so a busy
+        // shop needs more than a few days of them. A seller only gets their own.
+        take: seller ? 300 : 3000,
+        include: { items: true, payments: { take: 1, select: { method: true, provider: true } } },
       }),
       seller ? [] : db.expense.findMany({ where: { branchId, spentAt: { gte: since90 } }, orderBy: { spentAt: "desc" }, take: 200 }),
       seller ? [] : db.purchase.findMany({

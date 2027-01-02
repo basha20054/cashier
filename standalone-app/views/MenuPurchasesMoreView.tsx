@@ -667,6 +667,9 @@ export function PurchasesView({
 export function MoreView({
   account,
   pendingSyncCount = 0,
+  lastSyncAt,
+  syncFailures = [],
+  onClearSyncFailures,
   statusNotice,
   onClearNotice,
   onSwitchAccount,
@@ -681,6 +684,9 @@ export function MoreView({
 }: {
   account: LocalAccount;
   pendingSyncCount?: number;
+  lastSyncAt?: string | null;
+  syncFailures?: { id: string; kind: string; error: string; at: string }[];
+  onClearSyncFailures?: () => void;
   statusNotice?: { type: "success" | "error"; text: string } | null;
   onClearNotice?: () => void;
   onSwitchAccount: () => void;
@@ -737,9 +743,41 @@ export function MoreView({
                 ? "متزامن تلقائياً مع حسابك"
                 : "محفوظ محلياً (بدون إنترنت)"}
           </div>
+          {lastSyncAt && (
+            <div style={{ fontSize: 11, color: "var(--ck-text-muted)", marginTop: 2 }}>
+              آخر مزامنة:{" "}
+              <span dir="ltr">
+                {new Date(lastSyncAt).toLocaleString("en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+              </span>
+            </div>
+          )}
         </div>
         <span className="ck-badge ck-badge--info">{biz?.shortLabel}</span>
       </div>
+
+      {syncFailures.length > 0 && (
+        <div className="ck-card" style={{ borderColor: "var(--ck-danger)", display: "flex", flexDirection: "column", gap: 6 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+            <b style={{ fontSize: 13, color: "var(--ck-danger)" }}>حركات ما انحفظت على السيرفر ({syncFailures.length})</b>
+            {onClearSyncFailures && (
+              <button type="button" className="ck-btn ck-btn--ghost" style={{ minHeight: 32, fontSize: 12 }} onClick={onClearSyncFailures}>
+                مسح
+              </button>
+            )}
+          </div>
+          <div style={{ fontSize: 12, color: "var(--ck-text-muted)" }}>
+            السيرفر رفض هذه الحركات لأن بياناتها غير صالحة أو قديمة. أعد إدخالها إذا لزم.
+          </div>
+          {syncFailures.slice(0, 5).map((f) => (
+            <div key={f.id} style={{ fontSize: 12, display: "flex", justifyContent: "space-between", gap: 8 }}>
+              <span>{f.error}</span>
+              <span dir="ltr" style={{ color: "var(--ck-text-muted)", whiteSpace: "nowrap" }}>
+                {new Date(f.at).toLocaleString("en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {onOpenSubscription && (
         <button

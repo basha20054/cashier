@@ -3,11 +3,37 @@ import type { LocalDB, LocalAccount, MobileSnapshot, CurrencyCode, Debtor, Dinin
 export const API_BASE = "https://cashier-pied.vercel.app";
 const STORAGE_KEY = "cashier_standalone_db_v1";
 
+/** Always a real UUID: the server only accepts UUIDs as sync keys, also on old phones without randomUUID */
 export function newId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
   }
-  return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9);
+  const b = new Uint8Array(16);
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    crypto.getRandomValues(b);
+  } else {
+    for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+  }
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Kinds the server makes safe to send twice when they carry a clientUuid */
+const KEYED_KINDS: readonly PendingSyncItem["kind"][] = ["EXPENSE", "PURCHASE", "CHARGING_START"];
+
+/**
+ * What goes to the server for one queued change. Expenses, purchases and charging tickets get the
+ * queue item's own id as their clientUuid, so a change sent again after a lost answer is not saved twice.
+ */
+export function syncBody(item: PendingSyncItem): { kind: PendingSyncItem["kind"]; payload: unknown } {
+  const payload = item.payload as Record<string, unknown> | null;
+  if (KEYED_KINDS.includes(item.kind) && payload && typeof payload === "object" && !payload.clientUuid && UUID_RE.test(item.id)) {
+    return { kind: item.kind, payload: { ...payload, clientUuid: item.id } };
+  }
+  return { kind: item.kind, payload: item.payload };
 }
 
 export const EMPTY_DB: LocalDB = {
@@ -120,6 +146,21 @@ export function mergeSnapshotIntoDB(
       ...db.purchases.filter((p) => p.accountId !== accId),
       ...(snapshot.purchases ?? []).map((p) => ({ ...p, accountId: accId })),
     ],
+  };
+}
+
+/**
+ * Takes the server's data without losing this phone's changes that are still waiting to be sent:
+ * while some wait, only the account itself (role, subscription) is updated, and the shop's data
+ * follows on the next sync round, once they have arrived.
+ */
+export function mergeSnapshotSafely(db: LocalDB, account: LocalAccount, snapshot: MobileSnapshot): LocalDB {
+  const mine = db.accounts.find((a) => a.id === account.id);
+  const waiting = (db.pendingSync ?? []).some((q) => canSend(q, mine) || canSend(q, account));
+  if (!waiting) return mergeSnapshotIntoDB(db, account, snapshot);
+  return {
+    ...db,
+    accounts: db.accounts.map((a) => (a.id === account.id ? { ...a, ...account, lastInvoiceNumber: a.lastInvoiceNumber } : a)),
   };
 }
 

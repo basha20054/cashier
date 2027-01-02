@@ -10,7 +10,6 @@ import {
   type MobileSnapshot,
   type PaymentMethod,
   type PaymentProviderId,
-  type PendingSyncItem,
 } from "./types";
 import {
   API_BASE,
@@ -21,6 +20,8 @@ import {
   getNextInvoiceNumber,
   loadDB,
   mergeSnapshotIntoDB,
+  mergeSnapshotSafely,
+  syncBody,
   newId,
   saveDB,
   todayYmd,
@@ -65,6 +66,8 @@ type Tab = "home" | "menu" | "sell" | "debts" | "invoices" | "purchases" | "repo
 
 const SELLER_TABS: readonly Tab[] = ["home", "sell", "invoices", "more"];
 const ROLE_CHECK_MS = 2 * 60 * 1000;
+/** How often an open app sends its changes and takes the other phones' sales */
+const SYNC_EVERY_MS = 30 * 1000;
 
 /** Lets the tile light up for a moment before its screen opens */
 const TILE_FLASH_MS = 170;
@@ -296,7 +299,7 @@ export default function App() {
                 snapshot?: MobileSnapshot;
               } | null;
               if (!cancelled && pData?.account && pData?.snapshot) {
-                updateDb((prev) => mergeSnapshotIntoDB(prev, pData.account!, pData.snapshot!));
+                updateDb((prev) => mergeSnapshotSafely(prev, pData.account!, pData.snapshot!));
               }
             }
           }
@@ -323,104 +326,122 @@ export default function App() {
     };
   }, []);
 
+  // Sends this phone's waiting changes one by one, then takes the shop's latest data (every
+  // seller's sales included). Runs at once, when the internet comes back, when the app is opened
+  // again, and every 30 seconds while it is open, because phones do not always report the
+  // internet coming back.
   useEffect(() => {
     const token = db.authToken;
     const activeId = db.activeAccountId;
     if (!token || !activeId) return;
 
-    let cancelled = false;
+    // True once another account signed in or this one signed out while a round was running
+    const stale = () => {
+      const d = loadDB();
+      return d.activeAccountId !== activeId || d.authToken !== token;
+    };
+    const signOut = (msg: string) => {
+      setAuthNotice(msg);
+      updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
+    };
 
     const runSyncAndPull = async () => {
-      if (syncingRef.current) return;
-      if (typeof navigator !== "undefined" && !navigator.onLine) return;
+      if (syncingRef.current || stale()) return;
+      if (typeof document !== "undefined" && document.hidden) return;
       syncingRef.current = true;
+      let sentIds = new Set<string>();
       try {
         const current = loadDB();
-        const allQueue = current.pendingSync ?? [];
         const me = current.accounts.find((a) => a.id === activeId);
         // Marketer demo accounts stay 100% local and never sync to server.
-        if (me?.isMarketer) return;
-        const queue = allQueue.filter((q) => canSend(q, me));
-        const otherQueues = allQueue.filter((q) => !canSend(q, me));
-        const remaining: PendingSyncItem[] = [];
-        let blockedMsg: string | null = null;
+        if (!me || me.isMarketer) return;
+        const queue = (current.pendingSync ?? []).filter((q) => canSend(q, me));
+        sentIds = new Set(queue.map((q) => q.id));
+        let keepWaiting = false;
 
-        for (let i = 0; i < queue.length; i++) {
-          const item = queue[i];
+        for (const item of queue) {
+          let res: Response;
           try {
-            const res = await fetch(`${API_BASE}/api/mobile/sync`, {
+            res = await fetch(`${API_BASE}/api/mobile/sync`, {
               method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
-              },
-              body: JSON.stringify({ kind: item.kind, payload: item.payload }),
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+              body: JSON.stringify(syncBody(item)),
             });
-            if (res.status === 401 || res.status === 403) {
-              const errData = (await res.json().catch(() => ({}))) as { error?: string };
-              blockedMsg = errData.error || "تم إيقاف الحساب أو انتهت صلاحيته.";
-              break;
-            }
-            if (!res.ok) {
-              remaining.push(item);
-            }
           } catch {
-            remaining.push(...queue.slice(i));
-            break;
+            return; // No internet: everything stays queued for the next try
           }
-        }
-
-        if (cancelled) return;
-
-        if (blockedMsg) {
-          setAuthNotice(blockedMsg);
-          updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
-          return;
-        }
-
-        if (remaining.length !== queue.length) {
-          updateDb((prev) => ({ ...prev, pendingSync: [...otherQueues, ...remaining] }));
-        }
-
-        if (remaining.length === 0) {
-          const pullRes = await fetch(`${API_BASE}/api/mobile/pull`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          if (pullRes.status === 401 || pullRes.status === 403) {
-            const errData = (await pullRes.json().catch(() => ({}))) as { error?: string };
-            if (!cancelled) {
-              setAuthNotice(errData.error || "تم إيقاف الحساب أو انتهت صلاحيته.");
-              updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
-            }
+          if (res.status === 401 || res.status === 403) {
+            const errData = (await res.json().catch(() => ({}))) as { error?: string };
+            if (!stale()) signOut(errData.error || "تم إيقاف الحساب أو انتهت صلاحيته.");
             return;
           }
-          if (pullRes.ok) {
-            const data = (await pullRes.json().catch(() => ({}))) as {
-              account?: LocalAccount;
-              snapshot?: MobileSnapshot;
-            };
-            if (!cancelled && data.account && data.snapshot) {
-              updateDb((prev) => {
-                const stillMine = (prev.pendingSync ?? []).some((q) => canSend(q, prev.accounts.find((a) => a.id === activeId)));
-                if (stillMine) return prev;
-                return mergeSnapshotIntoDB(prev, data.account!, data.snapshot!);
-              });
-            }
+          if (res.ok) {
+            // Each change leaves the queue as soon as the server has it, so nothing is sent twice
+            // and changes made meanwhile are never overwritten
+            updateDb((prev) => ({ ...prev, pendingSync: (prev.pendingSync ?? []).filter((q) => q.id !== item.id) }));
+            continue;
           }
+          if (res.status === 402) {
+            keepWaiting = true; // Read-only subscription: the sale waits for the renewal
+            continue;
+          }
+          if ([400, 404, 409, 410, 413, 422].includes(res.status)) {
+            // The server will never accept this one (bad or outdated data). Keeping it would block
+            // every later change and the shop's new data, so it is set aside and shown to the user.
+            const errData = (await res.json().catch(() => ({}))) as { error?: string };
+            const error = errData.error || `رفض السيرفر هذه الحركة (${res.status})`;
+            updateDb((prev) => ({
+              ...prev,
+              pendingSync: (prev.pendingSync ?? []).filter((q) => q.id !== item.id),
+              syncFailures: [{ id: item.id, kind: item.kind, error, at: new Date().toISOString() }, ...(prev.syncFailures ?? [])].slice(0, 20),
+            }));
+            setMoreNotice({ type: "error", text: `حركة ما انحفظت على السيرفر: ${error}` });
+            continue;
+          }
+          return; // Server busy or down (5xx, 429): try again on the next round, in the same order
         }
+
+        if (stale() || keepWaiting) return;
+
+        const pullRes = await fetch(`${API_BASE}/api/mobile/pull`, { headers: { Authorization: `Bearer ${token}` } });
+        if (pullRes.status === 401 || pullRes.status === 403) {
+          const errData = (await pullRes.json().catch(() => ({}))) as { error?: string };
+          if (!stale()) signOut(errData.error || "تم إيقاف الحساب أو انتهت صلاحيته.");
+          return;
+        }
+        if (!pullRes.ok) return;
+        const data = (await pullRes.json().catch(() => ({}))) as { account?: LocalAccount; snapshot?: MobileSnapshot };
+        if (stale() || !data.account || !data.snapshot) return;
+        updateDb((prev) => {
+          // A change made while the data was on its way is not in it yet: merge on the next round
+          const stillMine = (prev.pendingSync ?? []).some((q) => canSend(q, prev.accounts.find((a) => a.id === activeId)));
+          if (stillMine || prev.activeAccountId !== activeId) return prev;
+          return { ...mergeSnapshotIntoDB(prev, data.account!, data.snapshot!), lastSyncAt: new Date().toISOString() };
+        });
       } catch {
         // Offline or transient network error; keep working locally
       } finally {
         syncingRef.current = false;
+        // A change made during this round goes out right away instead of waiting for the timer
+        const d = loadDB();
+        const me = d.accounts.find((a) => a.id === activeId);
+        if (!stale() && (d.pendingSync ?? []).some((q) => canSend(q, me) && !sentIds.has(q.id))) {
+          window.setTimeout(() => void runSyncAndPull(), 300);
+        }
       }
     };
 
     void runSyncAndPull();
-    const onOnline = () => void runSyncAndPull();
-    window.addEventListener("online", onOnline);
+    const onWake = () => void runSyncAndPull();
+    const id = window.setInterval(onWake, SYNC_EVERY_MS);
+    window.addEventListener("online", onWake);
+    window.addEventListener("focus", onWake);
+    document.addEventListener("visibilitychange", onWake);
     return () => {
-      cancelled = true;
-      window.removeEventListener("online", onOnline);
+      window.clearInterval(id);
+      window.removeEventListener("online", onWake);
+      window.removeEventListener("focus", onWake);
+      document.removeEventListener("visibilitychange", onWake);
     };
   }, [db.activeAccountId, db.authToken, db.pendingSync?.length]);
 
@@ -481,7 +502,7 @@ export default function App() {
         if (!light.account || !mine || (light.account.role ?? "ADMIN") === (mine.role ?? "ADMIN")) return;
         const full = await get("");
         if (cancelled || !full.account || !full.snapshot) return;
-        updateDb((prev) => mergeSnapshotIntoDB(prev, full.account!, full.snapshot!));
+        updateDb((prev) => mergeSnapshotSafely(prev, full.account!, full.snapshot!));
       } catch {
         // Offline: keep working and ask again later
       } finally {
@@ -1808,6 +1829,9 @@ export default function App() {
             <MoreView
               account={account}
               pendingSyncCount={pendingCount}
+              lastSyncAt={db.lastSyncAt}
+              syncFailures={db.syncFailures}
+              onClearSyncFailures={() => updateDb((prev) => ({ ...prev, syncFailures: [] }))}
               statusNotice={moreNotice}
               onClearNotice={() => setMoreNotice(null)}
               onSwitchAccount={() => {

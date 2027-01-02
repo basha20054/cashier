@@ -207,6 +207,10 @@ export type LocalDB = {
   authToken?: string | null;
   deviceId?: string | null;
   pendingSync?: PendingSyncItem[];
+  /** When this phone last finished sending its changes and taking the shop's latest data */
+  lastSyncAt?: string | null;
+  /** Changes the server refused for good (bad data), kept so the user can see what did not arrive */
+  syncFailures?: { id: string; kind: PendingSyncItem["kind"]; error: string; at: string }[];
   lang: LangCode;
   categories: Category[];
   products: Product[];
