@@ -1414,6 +1414,11 @@ html, body {
   font-size: 12px;
   font-weight: 700;
 }
+/* On phones the bell sits next to the account button: keep just the picture so the title fits */
+@media (max-width: 480px) {
+  .cashier-app .ck-header__top .ck-account-btn { padding-inline-end: 4px; gap: 6px; }
+  .cashier-app .ck-header__top .ck-account-btn > span:last-child { display: none; }
+}
 .ck-account-btn__avatar {
   display: grid;
   place-items: center;
@@ -2050,6 +2055,116 @@ html, body {
   .ck-notif-backdrop,
   .ck-notif-panel { transition: none; }
 }
+
+/* Notices bell on every screen (website and app): messages from the platform owner and this
+   device's own sync alerts. Each kind has its own colour. */
+.ck-bell-btn__badge--error { background: linear-gradient(135deg, #ef4444, #b91c1c); box-shadow: 0 4px 10px rgba(185, 28, 28, 0.45); }
+.ck-notif-panel__title { font-size: 13px; font-weight: 900; color: var(--ck-text); }
+.ck-notif-panel__close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ck-text-muted);
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.ck-notif-item.ck-notif-item--update,
+.ck-notif-item.ck-notif-item--info,
+.ck-notif-item.ck-notif-item--warning,
+.ck-notif-item.ck-notif-item--error {
+  align-items: flex-start;
+  text-decoration: none;
+  cursor: default;
+  background: var(--ck-surface, #fff);
+  border-color: var(--ck-border, rgba(11, 136, 143, 0.18));
+}
+a.ck-notif-item { cursor: pointer; }
+.ck-notif-item.ck-notif-item--update.is-unread { background: rgba(11, 136, 143, 0.09); border-color: rgba(11, 136, 143, 0.35); }
+.ck-notif-item.ck-notif-item--info.is-unread { background: rgba(28, 138, 95, 0.08); border-color: rgba(28, 138, 95, 0.3); }
+.ck-notif-item.ck-notif-item--warning.is-unread { background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.4); }
+.ck-notif-item.ck-notif-item--error { border-color: rgba(220, 38, 38, 0.32); }
+.ck-notif-item.ck-notif-item--error.is-unread { background: rgba(220, 38, 38, 0.08); border-color: rgba(220, 38, 38, 0.45); }
+.ck-notif-item__dot.ck-notif-item__dot--update { margin-top: 4px; background: linear-gradient(135deg, #12a3a6, #0a7480); box-shadow: 0 0 0 4px rgba(11, 136, 143, 0.18); }
+.ck-notif-item__dot.ck-notif-item__dot--info { margin-top: 4px; background: #1c8a5f; box-shadow: 0 0 0 4px rgba(28, 138, 95, 0.18); }
+.ck-notif-item__dot.ck-notif-item__dot--warning { margin-top: 4px; }
+.ck-notif-item__dot.ck-notif-item__dot--error { margin-top: 4px; background: linear-gradient(135deg, #ef4444, #b91c1c); box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.18); }
+.ck-notif-item:not(.is-unread) .ck-notif-item__dot { opacity: 0.35; box-shadow: none; }
+.ck-notif-item__text { min-width: 0; flex: 1; }
+.ck-notif-item__title { font-size: 12px; font-weight: 900; color: var(--ck-text); line-height: 1.6; overflow-wrap: anywhere; }
+.ck-notif-item__body { margin-top: 2px; font-size: 11.5px; font-weight: 600; color: var(--ck-text-muted); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ck-notif-item__time { margin-top: 3px; font-size: 10px; font-weight: 600; color: var(--ck-text-muted); text-align: end; }
+.ck-notif-item__go { flex-shrink: 0; align-self: center; font-size: 11px; font-weight: 900; color: var(--ck-emerald-700, #0b888f); }
+.ck-notif-tag {
+  display: inline-block;
+  margin-inline-end: 6px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 900;
+  vertical-align: 1px;
+}
+.ck-notif-tag--update { background: rgba(11, 136, 143, 0.14); color: #0a7480; }
+.ck-notif-tag--info { background: rgba(28, 138, 95, 0.14); color: #1c8a5f; }
+.ck-notif-tag--warning { background: rgba(245, 158, 11, 0.18); color: #b45309; }
+.ck-notif-tag--error { background: rgba(220, 38, 38, 0.14); color: #b91c1c; }
+
+/* A new message from the platform owner, shown once at the top when the app opens */
+.ck-notice-banner {
+  position: fixed;
+  inset-inline: 12px;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  z-index: 140;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 520px;
+  margin-inline: auto;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(11, 136, 143, 0.3);
+  box-shadow: 0 18px 40px -14px rgba(6, 40, 46, 0.4);
+  color: var(--ck-text);
+  animation: ckNoticeIn 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ck-notice-banner--error { border-color: rgba(220, 38, 38, 0.4); }
+.ck-notice-banner__text { min-width: 0; flex: 1; }
+.ck-notice-banner__title { font-size: 13px; font-weight: 900; line-height: 1.5; overflow-wrap: anywhere; }
+.ck-notice-banner__body { font-size: 11.5px; font-weight: 600; color: var(--ck-text-muted); line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ck-notice-banner__btn {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #12a3a6, #0a7480);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.ck-notice-banner__x { flex-shrink: 0; border: 0; background: transparent; color: var(--ck-text-muted); font-size: 18px; font-weight: 900; cursor: pointer; padding: 0 2px; }
+@keyframes ckNoticeIn { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
+@media (prefers-color-scheme: dark) {
+  .ck-notif-tag--update { color: #5eead4; }
+  .ck-notif-tag--info { color: #6ee7b7; }
+  .ck-notif-tag--warning { color: #fcd34d; }
+  .ck-notif-tag--error { color: #fca5a5; }
+  .ck-notif-item.ck-notif-item--update,
+  .ck-notif-item.ck-notif-item--info,
+  .ck-notif-item.ck-notif-item--warning,
+  .ck-notif-item.ck-notif-item--error { background: rgba(255, 255, 255, 0.03); }
+  .ck-notice-banner { background: rgba(10, 36, 42, 0.97); border-color: rgba(94, 234, 212, 0.3); }
+}
+@media (prefers-reduced-motion: reduce) { .ck-notice-banner { animation: none; } }
 .cashier-app .ck-late-filter {
   display: flex;
   align-items: center;

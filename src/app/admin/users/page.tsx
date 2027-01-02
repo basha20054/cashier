@@ -11,12 +11,14 @@ import AdminDashboardClient, {
 } from "./AdminDashboardClient";
 import type { MarketerRow } from "./MarketersSection";
 import "@/styles/admin.css";
+import { listAllNotices } from "@/lib/notices";
+import type { AdminNoticeRow } from "./NoticesSection";
 
 export default async function UsersPage() {
   const admin = await requirePermission("users:manage");
   const lang = await getLang();
 
-  const [subscribers, marketerUsers, codes, paymentRequests] = await Promise.all([
+  const [subscribers, marketerUsers, codes, paymentRequests, sentNotices] = await Promise.all([
     db.user.findMany({
       where: { role: { in: ["ADMIN", "WAITER"] }, deleted: false },
       include: {
@@ -73,6 +75,7 @@ export default async function UsersPage() {
         branch: { select: { name: true } },
       },
     }),
+    listAllNotices().catch(() => []),
   ]);
 
   const nowDate = new Date();
@@ -168,6 +171,19 @@ export default async function UsersPage() {
     createdAtLabel: fmtDateTime(m.createdAt),
   }));
 
+  const noticeRows: AdminNoticeRow[] = sentNotices.map((n) => ({
+    id: n.id,
+    kind: n.kind,
+    title: n.title,
+    body: n.body,
+    link: n.link,
+    createdAtLabel: fmtDateTime(new Date(n.createdAt)),
+    targetLabel: n.branchId ? `محل: ${n.branchName ?? ""}` : "كل المحلات",
+  }));
+  const noticeShops = allShops
+    .map((s) => ({ id: s.branchId, name: s.branchName }))
+    .sort((a, b) => a.name.localeCompare(b.name, "ar"));
+
   return (
     <AppShell user={admin} title="إدارة المشتركين">
       <AdminDashboardClient
@@ -178,6 +194,8 @@ export default async function UsersPage() {
         reviewedReceipts={reviewedReceipts}
         codes={codeViews}
         marketers={marketers}
+        notices={noticeRows}
+        noticeShops={noticeShops}
       />
     </AppShell>
   );

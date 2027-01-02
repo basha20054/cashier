@@ -8,6 +8,7 @@ import {
   type LocalAccount,
   type LocalDB,
   type MobileSnapshot,
+  type ServerNotice,
   type PaymentMethod,
   type PaymentProviderId,
 } from "./types";
@@ -54,6 +55,7 @@ import { MarketerDemoView } from "./views/MarketerDemoView";
 import { SubscriptionModal } from "./views/SubscriptionModal";
 import { seedMarketerDemoIntoDB } from "./marketerDemo";
 import { forgetMarketerOffline } from "./marketerOffline";
+import NoticesBell, { NoticeBanner, loadSeenNotices, saveSeenNotices, type BellItem } from "../src/components/NoticesBell";
 import TablesView from "./views/TablesView";
 import SellView from "./views/SellView";
 import DebtChargingView from "./views/DebtChargingView";
@@ -68,6 +70,8 @@ const SELLER_TABS: readonly Tab[] = ["home", "sell", "invoices", "more"];
 const ROLE_CHECK_MS = 2 * 60 * 1000;
 /** How often an open app sends its changes and takes the other phones' sales */
 const SYNC_EVERY_MS = 30 * 1000;
+/** How often the timer takes the shop's full data when nothing else asked for it */
+const PULL_EVERY_MS = 2 * 60 * 1000;
 
 /** Lets the tile light up for a moment before its screen opens */
 const TILE_FLASH_MS = 170;
@@ -98,8 +102,12 @@ export default function App() {
     showBiometricStep: boolean;
   } | null>(null);
   const [reminderTick, setReminderTick] = useState(0);
+  const [seenNotices, setSeenNotices] = useState<Set<string>>(() => new Set());
+  const [noticeBanner, setNoticeBanner] = useState<BellItem | null>(null);
+  const bannerShownRef = useRef<Set<string>>(new Set());
   const [nowMs, setNowMs] = useState(() => Date.now());
   const syncingRef = useRef(false);
+  const lastPullRef = useRef(0);
   const navInnerRef = useRef<HTMLDivElement | null>(null);
   const navPillRef = useRef<HTMLDivElement | null>(null);
 
@@ -345,7 +353,7 @@ export default function App() {
       updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
     };
 
-    const runSyncAndPull = async () => {
+    const runSyncAndPull = async (force = true) => {
       if (syncingRef.current || stale()) return;
       if (typeof document !== "undefined" && document.hidden) return;
       syncingRef.current = true;
@@ -398,10 +406,17 @@ export default function App() {
             setMoreNotice({ type: "error", text: `حركة ما انحفظت على السيرفر: ${error}` });
             continue;
           }
-          return; // Server busy or down (5xx, 429): try again on the next round, in the same order
+          // Server busy or down (5xx, 429): try again on the next round, in the same order
+          const status = res.status;
+          updateDb((prev) => ({ ...prev, lastSyncError: prev.lastSyncError ?? { at: new Date().toISOString(), message: `السيرفر ما قبل الحركات (${status})` } }));
+          return;
         }
 
         if (stale() || keepWaiting) return;
+        // The shop's full data is taken at most every 2 minutes on the timer (it can be large),
+        // and at once after sending changes, opening the app or getting the internet back
+        if (!force && queue.length === 0 && Date.now() - lastPullRef.current < PULL_EVERY_MS) return;
+        lastPullRef.current = Date.now();
 
         const pullRes = await fetch(`${API_BASE}/api/mobile/pull`, { headers: { Authorization: `Bearer ${token}` } });
         if (pullRes.status === 401 || pullRes.status === 403) {
@@ -409,14 +424,24 @@ export default function App() {
           if (!stale()) signOut(errData.error || "تم إيقاف الحساب أو انتهت صلاحيته.");
           return;
         }
-        if (!pullRes.ok) return;
-        const data = (await pullRes.json().catch(() => ({}))) as { account?: LocalAccount; snapshot?: MobileSnapshot };
+        if (!pullRes.ok) {
+          if (pullRes.status >= 500) {
+            updateDb((prev) => ({ ...prev, lastSyncError: prev.lastSyncError ?? { at: new Date().toISOString(), message: `السيرفر ما رد (${pullRes.status})` } }));
+          }
+          return;
+        }
+        const data = (await pullRes.json().catch(() => ({}))) as { account?: LocalAccount; snapshot?: MobileSnapshot; notices?: ServerNotice[] };
         if (stale() || !data.account || !data.snapshot) return;
         updateDb((prev) => {
           // A change made while the data was on its way is not in it yet: merge on the next round
           const stillMine = (prev.pendingSync ?? []).some((q) => canSend(q, prev.accounts.find((a) => a.id === activeId)));
           if (stillMine || prev.activeAccountId !== activeId) return prev;
-          return { ...mergeSnapshotIntoDB(prev, data.account!, data.snapshot!), lastSyncAt: new Date().toISOString() };
+          return {
+            ...mergeSnapshotIntoDB(prev, data.account!, data.snapshot!),
+            lastSyncAt: new Date().toISOString(),
+            lastSyncError: null,
+            ...(data.notices ? { notices: data.notices } : {}),
+          };
         });
       } catch {
         // Offline or transient network error; keep working locally
@@ -433,7 +458,7 @@ export default function App() {
 
     void runSyncAndPull();
     const onWake = () => void runSyncAndPull();
-    const id = window.setInterval(onWake, SYNC_EVERY_MS);
+    const id = window.setInterval(() => void runSyncAndPull(false), SYNC_EVERY_MS);
     window.addEventListener("online", onWake);
     window.addEventListener("focus", onWake);
     document.addEventListener("visibilitychange", onWake);
@@ -455,7 +480,12 @@ export default function App() {
 
     const get = async (query: string) => {
       const res = await fetch(`${API_BASE}/api/mobile/pull${query}`, { headers: { Authorization: `Bearer ${token}` } });
-      const data = (await res.json().catch(() => ({}))) as { account?: LocalAccount; snapshot?: MobileSnapshot; error?: string };
+      const data = (await res.json().catch(() => ({}))) as {
+        account?: LocalAccount;
+        snapshot?: MobileSnapshot;
+        notices?: ServerNotice[];
+        error?: string;
+      };
       return { status: res.status, ...data };
     };
     const check = async () => {
@@ -472,6 +502,11 @@ export default function App() {
           return;
         }
         const mine = loadDB().accounts.find((a) => a.id === activeId);
+        // The platform owner's messages come with this check, for the bell
+        if (light.notices && !mine?.isMarketer && JSON.stringify(light.notices) !== JSON.stringify(loadDB().notices ?? [])) {
+          const notices = light.notices;
+          updateDb((prev) => (prev.activeAccountId === activeId ? { ...prev, notices } : prev));
+        }
         if (mine?.isMarketer) {
           if (light.account) {
             const nextCanAdmin = light.account.marketerCanAdmin;
@@ -510,17 +545,53 @@ export default function App() {
       }
     };
 
+    const first = window.setTimeout(() => void check(), 1500);
     const id = window.setInterval(() => void check(), ROLE_CHECK_MS);
     const onShow = () => void check();
     window.addEventListener("focus", onShow);
     document.addEventListener("visibilitychange", onShow);
     return () => {
       cancelled = true;
+      window.clearTimeout(first);
       window.clearInterval(id);
       window.removeEventListener("focus", onShow);
       document.removeEventListener("visibilitychange", onShow);
     };
   }, [db.activeAccountId, db.authToken]);
+
+  // Which bell items this person has already seen, kept per person on this phone
+  const seenKey = (() => {
+    const a = db.accounts.find((x) => x.id === db.activeAccountId);
+    return a ? `app:${a.userId ?? a.id}` : null;
+  })();
+  useEffect(() => {
+    if (!seenKey) return;
+    const t = window.setTimeout(() => setSeenNotices(loadSeenNotices(seenKey)), 0);
+    return () => window.clearTimeout(t);
+  }, [seenKey]);
+
+  // A new update or warning from the platform owner shows once at the top when it arrives
+  useEffect(() => {
+    if (!seenKey) return;
+    const next = (db.notices ?? []).find(
+      (n) => (n.kind === "UPDATE" || n.kind === "WARNING") && !seenNotices.has(n.id) && !bannerShownRef.current.has(n.id),
+    );
+    if (!next) return;
+    bannerShownRef.current.add(next.id);
+    const t = window.setTimeout(
+      () =>
+        setNoticeBanner({
+          id: next.id,
+          tone: next.kind === "UPDATE" ? "update" : "warning",
+          title: next.title,
+          body: next.body || undefined,
+          link: next.link,
+          unread: true,
+        }),
+      0,
+    );
+    return () => window.clearTimeout(t);
+  }, [db.notices, seenNotices, seenKey]);
 
   const account = db.accounts.find((a) => a.id === db.activeAccountId) ?? null;
 
@@ -720,6 +791,61 @@ export default function App() {
   const isLedgerOnly = isDebtBook || isCharging;
 
   const pendingCount = (db.pendingSync ?? []).filter((q) => canSend(q, account)).length;
+
+  // The bell: the platform owner's messages, and this phone's own sync alerts
+  const bellItems: BellItem[] = (() => {
+    const list: BellItem[] = [];
+    if (db.lastSyncError && pendingCount > 0) {
+      list.push({
+        id: `server-error:${db.lastSyncError.at}`,
+        tone: "error",
+        title: "السيرفر ما استلم الحركات",
+        body: `${db.lastSyncError.message}. ${pendingCount} حركة محفوظة على الجوال وبتنبعث لحالها لما يرجع السيرفر.`,
+        at: db.lastSyncError.at,
+        unread: true,
+      });
+    }
+    for (const f of db.syncFailures ?? []) {
+      list.push({
+        id: `sync-failure:${f.id}`,
+        tone: "error",
+        title: f.kind === "SALE" || f.kind === "DEBT_PAY" ? "فاتورة ما انحفظت على السيرفر" : "حركة ما انحفظت على السيرفر",
+        body: f.error,
+        at: f.at,
+        unread: true,
+      });
+    }
+    if (pendingCount > 0 && !db.lastSyncError && typeof navigator !== "undefined" && !navigator.onLine) {
+      list.push({
+        id: `waiting:${pendingCount}`,
+        tone: "warning",
+        title: `بدون إنترنت: ${pendingCount} حركة محفوظة على الجوال`,
+        body: "بتنبعث للسيرفر لحالها أول ما يرجع الإنترنت.",
+        unread: false,
+      });
+    }
+    for (const n of db.notices ?? []) {
+      list.push({
+        id: n.id,
+        tone: n.kind === "UPDATE" ? "update" : n.kind === "WARNING" ? "warning" : "info",
+        title: n.title,
+        body: n.body || undefined,
+        at: n.createdAt,
+        link: n.link,
+        unread: true,
+      });
+    }
+    return list.map((i) => ({ ...i, unread: i.unread && !seenNotices.has(i.id) }));
+  })();
+  const markNoticesSeen = (ids: string[]) => {
+    if (!seenKey) return;
+    setSeenNotices((prev) => {
+      const next = new Set(prev);
+      ids.forEach((id) => next.add(id));
+      saveSeenNotices(seenKey, next);
+      return next;
+    });
+  };
   const accCategories = db.categories.filter((c) => c.accountId === accId);
   const accProducts = db.products.filter((p) => p.accountId === accId);
   const accTables = db.tables.filter((t) => t.accountId === accId);
@@ -1026,6 +1152,15 @@ export default function App() {
             </div>
           </div>
         )}
+        {noticeBanner && !isMarketer && (
+          <NoticeBanner
+            item={noticeBanner}
+            onClose={() => {
+              markNoticesSeen([noticeBanner.id]);
+              setNoticeBanner(null);
+            }}
+          />
+        )}
         <header className="ck-header" style={isMarketer ? { paddingBlockStart: 10 } : undefined}>
           <div className="ck-container">
             <div className="ck-header__top">
@@ -1061,6 +1196,8 @@ export default function App() {
                   <p className="ck-header__subtitle ck-truncate">{account.shopName} · {biz.shortLabel}</p>
                 </div>
               </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+              {!isMarketer && <NoticesBell items={bellItems} onSeen={markNoticesSeen} />}
               <UserAccountMenu
                 account={account}
                 businessLabel={biz.shortLabel}
@@ -1078,6 +1215,7 @@ export default function App() {
                   updateDb((prev) => ({ ...prev, activeAccountId: null, authToken: null }));
                 }}
               />
+              </div>
             </div>
 
             {isHomeHero && (

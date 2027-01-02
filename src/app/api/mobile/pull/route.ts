@@ -1,4 +1,5 @@
 import { authenticateMobileBearer, loadBranchSnapshot, mobileJson, mobileOptions } from "@/lib/mobile-auth";
+import { listNoticesForBranch } from "@/lib/notices";
 
 export function OPTIONS() {
   return mobileOptions();
@@ -29,7 +30,11 @@ export async function GET(req: Request) {
 
   // "only=account" is the light check the app repeats to notice a role change
   const accountOnly = new URL(req.url).searchParams.get("only") === "account";
-  const snapshot = accountOnly ? undefined : await loadBranchSnapshot(auth.branchId, auth);
+  const [snapshot, notices] = await Promise.all([
+    accountOnly ? undefined : loadBranchSnapshot(auth.branchId, auth),
+    // The platform owner's messages ride along with the regular check, for the bell in the app
+    listNoticesForBranch(auth.branchId).catch(() => []),
+  ]);
   return mobileJson({
     account: {
       id: auth.branchId,
@@ -50,5 +55,6 @@ export async function GET(req: Request) {
       createdAt: auth.createdAt,
     },
     snapshot,
+    notices,
   });
 }

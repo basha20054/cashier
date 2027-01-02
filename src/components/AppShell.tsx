@@ -6,6 +6,7 @@ import { tDict } from "@/lib/i18n";
 import type { SessionUser } from "@/lib/session";
 import BottomNav, { type NavItem } from "./BottomNav";
 import OfflineProvider from "./OfflineProvider";
+import WebNoticesBell from "./WebNoticesBell";
 import UserAccountMenu from "./UserAccountMenu";
 import HeaderBackButton from "./HeaderBackButton";
 import { AdminBellButton, AdminDrawerTrigger } from "@/app/admin/users/AdminTopBarControls";
@@ -146,17 +147,20 @@ export default async function AppShell({
                 </p>
               </div>
             </div>
-            <UserAccountMenu
-              user={{
-                name: user.name,
-                username: user.username,
-                phone: user.phone,
-                branchName: user.branchName,
-                businessLabel: biz.shortLabel,
-                role: user.role,
-                createdAt: user.createdAt,
-              }}
-            />
+            <div className="flex shrink-0 items-center gap-2">
+              {user.role !== "FIELD_MARKETER" && <WebNoticesBell userKey={user.id} />}
+              <UserAccountMenu
+                user={{
+                  name: user.name,
+                  username: user.username,
+                  phone: user.phone,
+                  branchName: user.branchName,
+                  businessLabel: biz.shortLabel,
+                  role: user.role,
+                  createdAt: user.createdAt,
+                }}
+              />
+            </div>
           </div>
           {hero}
         </div>

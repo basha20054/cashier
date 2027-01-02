@@ -14,6 +14,8 @@ export type TableStatus = "AVAILABLE" | "OCCUPIED" | "AWAITING_PAYMENT";
 
 export type LocalAccount = {
   id: string;
+  /** The person's own user id (the account id is the shop's); sent by the server */
+  userId?: string;
   shopName: string;
   ownerName: string;
   phone?: string | null;
@@ -201,6 +203,15 @@ export type Purchase = {
   purchasedAt: string;
 };
 
+export type ServerNotice = {
+  id: string;
+  kind: "UPDATE" | "INFO" | "WARNING";
+  title: string;
+  body: string;
+  link: string | null;
+  createdAt: string;
+};
+
 export type LocalDB = {
   accounts: LocalAccount[];
   activeAccountId: string | null;
@@ -211,6 +222,10 @@ export type LocalDB = {
   lastSyncAt?: string | null;
   /** Changes the server refused for good (bad data), kept so the user can see what did not arrive */
   syncFailures?: { id: string; kind: PendingSyncItem["kind"]; error: string; at: string }[];
+  /** When the server last failed to take this phone's changes (down or busy), cleared on success */
+  lastSyncError?: { at: string; message: string } | null;
+  /** Messages from the platform owner for this shop, for the bell */
+  notices?: ServerNotice[];
   lang: LangCode;
   categories: Category[];
   products: Product[];

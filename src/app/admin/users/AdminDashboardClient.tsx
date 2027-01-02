@@ -6,6 +6,7 @@ import ConfirmButton from "@/app/menu/ConfirmButton";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import type { Lang } from "@/lib/i18n";
 import UserForm from "./UserForm";
+import NoticesSection, { type AdminNoticeRow } from "./NoticesSection";
 import { AddMemberForm, MemberRoleForm } from "./MemberForms";
 import MarketersSection, { type MarketerRow } from "./MarketersSection";
 import {
@@ -77,7 +78,7 @@ export type AdminCodeView = {
   usedByName: string | null;
 };
 
-type AdminSection = "real" | "trial" | "receipts" | "marketers" | "add" | "codes";
+type AdminSection = "real" | "trial" | "receipts" | "marketers" | "add" | "codes" | "notices";
 
 function methodLabel(m: string) {
   return m === "PALPAY"
@@ -261,6 +262,8 @@ export default function AdminDashboardClient({
   reviewedReceipts,
   codes,
   marketers,
+  notices,
+  noticeShops,
 }: {
   lang: Lang;
   realShops: AdminShopView[];
@@ -269,6 +272,8 @@ export default function AdminDashboardClient({
   reviewedReceipts: AdminReceiptView[];
   codes: AdminCodeView[];
   marketers: MarketerRow[];
+  notices: AdminNoticeRow[];
+  noticeShops: { id: string; name: string }[];
 }) {
   const [section, setSection] = useState<AdminSection>("real");
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -469,6 +474,16 @@ export default function AdminDashboardClient({
           >
             <span>أكواد التفعيل</span>
             <span className="ck-num text-xs opacity-85">{codes.length}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => openSection("notices")}
+            className={`flex min-h-11 items-center justify-between rounded-xl px-3 text-sm font-bold transition ${
+              section === "notices" ? "bg-[#0b888f] text-white" : "bg-[var(--ck-emerald-50)]/60 text-[var(--ck-text)]"
+            }`}
+          >
+            <span>إرسال إشعار للمشتركين</span>
+            <span className="ck-num text-xs opacity-85">{notices.length}</span>
           </button>
         </div>
 
@@ -752,6 +767,8 @@ export default function AdminDashboardClient({
           <UserForm />
         </div>
       )}
+
+      {section === "notices" && <NoticesSection notices={notices} shops={noticeShops} />}
 
       {/* SECONDARY: Activation Codes */}
       {section === "codes" && (
